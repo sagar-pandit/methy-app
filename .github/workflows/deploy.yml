@@ -31,11 +31,11 @@ jobs:
 #
 #     steps:
 #       - name: Checkout
-#         uses: actions/checkout@v4
+#         uses: actions/checkout@v7
 #
 #       # ─── Configure kubectl ───────────────────────────────────────────────
 #       # - name: Set up kubeconfig
-#       #   uses: azure/k8s-set-context@v4
+#       #   uses: azure/k8s-set-context@v5
 #       #   with:
 #       #     kubeconfig: ${{ secrets.KUBECONFIG }}
 #
