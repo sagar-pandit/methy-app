@@ -14,14 +14,21 @@ jobs:
 
     strategy:
       matrix:
-        service:
-          - Methy.Gateway
-          - Methy.Services.User
-          - Methy.Services.Restaurant
-          - Methy.Services.Order
-          - Methy.Services.Payment
-          - Methy.Services.Notification
-          - Methy.Services.Delivery
+        include:
+          - service: Methy.Gateway
+            image: methy-gateway
+          - service: Methy.Services.User
+            image: methy-user
+          - service: Methy.Services.Restaurant
+            image: methy-restaurant
+          - service: Methy.Services.Order
+            image: methy-order
+          - service: Methy.Services.Payment
+            image: methy-payment
+          - service: Methy.Services.Notification
+            image: methy-notification
+          - service: Methy.Services.Delivery
+            image: methy-delivery
 
     steps:
       - name: Checkout
@@ -36,6 +43,6 @@ jobs:
           context: backend
           file: backend/src/${{ matrix.service }}/Dockerfile
           push: false
-          tags: methy/${{ matrix.service }}:ci
+          tags: ${{ matrix.image }}:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
