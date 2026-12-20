@@ -124,7 +124,7 @@ Before starting this project, participants should have:
 - 💻 **Computer**: Windows 10/11, 8GB RAM minimum (16GB recommended for Docker)
 - 💻 **Required Software**: 
   - Visual Studio Code with extensions
-  - Node.js 20 LTS (pinned via `.nvmrc`)
+  - Node.js 26 LTS (pinned via `.nvmrc`)
   - .NET 10 SDK
   - Docker Desktop (primary development environment)
   - Git for Windows

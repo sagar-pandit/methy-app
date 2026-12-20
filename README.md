@@ -21,7 +21,7 @@ Methy is a full-stack food delivery application consisting of:
 | Tool           | Minimum Version | Install                                                           |
 | -------------- | --------------- | ----------------------------------------------------------------- |
 | .NET SDK       | 10.0.100        | [dot.net](https://dotnet.microsoft.com/download)                  |
-| Node.js        | 20.x LTS        | [nodejs.org](https://nodejs.org/)                                 |
+| Node.js        | 26.x LTS        | [nodejs.org](https://nodejs.org/)                                 |
 | Angular CLI    | 21.x            | `npm install -g @angular/cli@21`                                  |
 | Docker Desktop | 4.x             | [docker.com](https://www.docker.com/products/docker-desktop)      |
 | PowerShell     | 7.x             | [github.com/PowerShell](https://github.com/PowerShell/PowerShell) |
@@ -131,7 +131,7 @@ Ensure Docker Desktop has at least 2 GB RAM allocated. The SA_PASSWORD must meet
 
 ### `ng add @angular/material` fails
 
-Run `npm install` in `frontend/methy-app/` first. Ensure you are on Node.js 20.x.
+Run `npm install` in `frontend/methy-app/` first. Ensure you are on Node.js 26.x.
 
 ### `dotnet build` fails with version errors
 
