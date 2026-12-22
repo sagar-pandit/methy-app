@@ -51,10 +51,26 @@ jobs:
         run: >
           dotnet test backend/Methy.slnx
           --no-build -c Release
+          --settings backend/coverage.runsettings
           --collect:"XPlat Code Coverage"
           --results-directory TestResults/
 
+      - name: Check coverage is at least 70%
+        working-directory: backend
+        run: |
+          dotnet tool restore
+          dotnet reportgenerator \
+            "-reports:../TestResults/**/coverage.cobertura.xml" \
+            "-targetdir:../TestResults/report" \
+            "-reporttypes:TextSummary;MarkdownSummaryGithub" \
+            "minimumCoverageThresholds:lineCoverage=70"
+
+      - name: Show coverage in the run summary
+        if: always() && hashFiles('TestResults/report/SummaryGithub.md') != ''
+        run: cat TestResults/report/SummaryGithub.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload coverage
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: coverage
@@ -117,7 +133,7 @@ jobs:
         working-directory: frontend/methy-app
 
       - name: Test
-        run: npm test -- --watch=false
+        run: npm test -- --watch=false --coverage
         working-directory: frontend/methy-app
 
   angular-lint:
