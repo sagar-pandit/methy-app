@@ -7,9 +7,8 @@ IF DB_ID(N'methy') IS NULL
 GO
 
 -- Future tables (Phase 2+):
--- Users, Addresses, RefreshTokens (User Service)
--- Restaurants, MenuItems, Categories (Restaurant Service)
--- Orders, OrderItems, Carts (Order Service)
+-- Restaurants, MenuItems, Categories (Catalog Service)
+-- Orders, OrderItems, Carts (Ordering Service)
 -- Payments, Transactions (Payment Service)
 -- Notifications, NotificationTemplates (Notification Service)
 -- Deliveries, DriverLocations (Delivery Service)

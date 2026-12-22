@@ -14,36 +14,24 @@
       "group": "build"
     },
     {
-      "label": "build-user",
+      "label": "build-catalog",
       "command": "dotnet",
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/backend/src/Methy.Services.User/Methy.Services.User.csproj",
+        "${workspaceFolder}/backend/src/Methy.Services.Catalog/Methy.Services.Catalog.csproj",
         "/property:GenerateFullPaths=true"
       ],
       "problemMatcher": "$msCompile",
       "group": "build"
     },
     {
-      "label": "build-restaurant",
+      "label": "build-ordering",
       "command": "dotnet",
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/backend/src/Methy.Services.Restaurant/Methy.Services.Restaurant.csproj",
-        "/property:GenerateFullPaths=true"
-      ],
-      "problemMatcher": "$msCompile",
-      "group": "build"
-    },
-    {
-      "label": "build-order",
-      "command": "dotnet",
-      "type": "process",
-      "args": [
-        "build",
-        "${workspaceFolder}/backend/src/Methy.Services.Order/Methy.Services.Order.csproj",
+        "${workspaceFolder}/backend/src/Methy.Services.Ordering/Methy.Services.Ordering.csproj",
         "/property:GenerateFullPaths=true"
       ],
       "problemMatcher": "$msCompile",

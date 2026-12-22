@@ -30,7 +30,7 @@ This repo enforces [Conventional Commits](https://www.conventionalcommits.org/) 
 **Examples**:
 
 ```
-feat(user-service): add JWT authentication middleware
+feat(catalog-service): add restaurant search endpoint
 fix(docker): correct SQL Server health check command
 docs(readme): add troubleshooting section for port conflicts
 chore(deps): update @angular/material to 19.2.0
@@ -63,7 +63,7 @@ ng lint                          # ESLint passes
 
 # Docker
 cd infra/docker
-docker compose build             # All 7 images build
+docker compose build             # All 6 images build
 ```
 
 **No TODO items** may be merged without a linked GitHub issue number.

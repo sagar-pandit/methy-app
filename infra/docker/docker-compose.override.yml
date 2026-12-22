@@ -11,21 +11,14 @@ services:
       ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
       RabbitMQ__Host: rabbitmq
 
-  methy-user:
+  methy-catalog:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Kestrel__Endpoints__Http__Url: 'http://+:8080'
       ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
       RabbitMQ__Host: rabbitmq
 
-  methy-restaurant:
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      Kestrel__Endpoints__Http__Url: 'http://+:8080'
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
-      RabbitMQ__Host: rabbitmq
-
-  methy-order:
+  methy-ordering:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Kestrel__Endpoints__Http__Url: 'http://+:8080'

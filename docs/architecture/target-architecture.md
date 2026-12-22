@@ -1,7 +1,7 @@
 # Methy Target Architecture
 
 **Status**: Approved 2026-12-22. **Target design, not yet built.** The code today is the Phase 1
-scaffold: it still has User, Restaurant and Order services, and no business endpoints.
+scaffold: the services exist, but have no business endpoints.
 
 Decisions are recorded in the ADRs listed at the end.
 

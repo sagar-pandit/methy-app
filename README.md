@@ -17,7 +17,7 @@ RabbitMQ. **It is not built yet.** The rest of this file describes the code as i
 
 Methy is a full-stack food delivery application. The current scaffold consists of:
 
-- **7 ASP.NET Core microservices** — Gateway, User, Restaurant, Order, Payment, Notification, Delivery
+- **6 ASP.NET Core microservices** — Gateway, Catalog, Ordering, Payment, Notification, Delivery
 - **Angular 22 SPA** — standalone components, Material 3 design system, SCSS, ESLint
 - **SQL Server 2022** — one shared `methy` database today (one per service in the target design)
 - **RabbitMQ** — runs in Docker Compose; no service publishes or consumes yet
@@ -82,9 +82,8 @@ dotnet test backend/Methy.slnx
 | Service              | Host Port | Path                     |
 | -------------------- | --------- | ------------------------ |
 | API Gateway          | 5000      | `http://localhost:5000`  |
-| User Service         | 5001      | `http://localhost:5001`  |
-| Restaurant Service   | 5002      | `http://localhost:5002`  |
-| Order Service        | 5003      | `http://localhost:5003`  |
+| Catalog Service      | 5002      | `http://localhost:5002`  |
+| Ordering Service     | 5003      | `http://localhost:5003`  |
 | Payment Service      | 5004      | `http://localhost:5004`  |
 | Notification Service | 5005      | `http://localhost:5005`  |
 | Delivery Service     | 5006      | `http://localhost:5006`  |
@@ -99,12 +98,11 @@ dotnet test backend/Methy.slnx
 
 ```text
 methy/
-├── backend/                  # .NET solution — 7 services + 1 shared lib + 8 test projects
+├── backend/                  # .NET solution — 6 services + 1 shared lib + 7 test projects
 │   ├── src/
 │   │   ├── Methy.Gateway/
-│   │   ├── Methy.Services.User/
-│   │   ├── Methy.Services.Restaurant/
-│   │   ├── Methy.Services.Order/
+│   │   ├── Methy.Services.Catalog/
+│   │   ├── Methy.Services.Ordering/
 │   │   ├── Methy.Services.Payment/
 │   │   ├── Methy.Services.Notification/
 │   │   ├── Methy.Services.Delivery/

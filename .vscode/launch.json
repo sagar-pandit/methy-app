@@ -16,27 +16,13 @@
       }
     },
     {
-      "name": "User Service",
+      "name": "Catalog Service",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build-user",
-      "program": "${workspaceFolder}/backend/src/Methy.Services.User/bin/Debug/net10.0/Methy.Services.User.dll",
+      "preLaunchTask": "build-catalog",
+      "program": "${workspaceFolder}/backend/src/Methy.Services.Catalog/bin/Debug/net10.0/Methy.Services.Catalog.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Services.User",
-      "stopAtEntry": false,
-      "env": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "ASPNETCORE_URLS": "http://localhost:5001"
-      }
-    },
-    {
-      "name": "Restaurant Service",
-      "type": "coreclr",
-      "request": "launch",
-      "preLaunchTask": "build-restaurant",
-      "program": "${workspaceFolder}/backend/src/Methy.Services.Restaurant/bin/Debug/net10.0/Methy.Services.Restaurant.dll",
-      "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Restaurant",
+      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Catalog",
       "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -44,13 +30,13 @@
       }
     },
     {
-      "name": "Order Service",
+      "name": "Ordering Service",
       "type": "coreclr",
       "request": "launch",
-      "preLaunchTask": "build-order",
-      "program": "${workspaceFolder}/backend/src/Methy.Services.Order/bin/Debug/net10.0/Methy.Services.Order.dll",
+      "preLaunchTask": "build-ordering",
+      "program": "${workspaceFolder}/backend/src/Methy.Services.Ordering/bin/Debug/net10.0/Methy.Services.Ordering.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Order",
+      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Ordering",
       "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",

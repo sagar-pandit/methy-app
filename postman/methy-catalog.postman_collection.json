@@ -1,7 +1,7 @@
 {
   "info": {
-    "_postman_id": "methy-restaurant",
-    "name": "Methy - Restaurant Service",
+    "_postman_id": "methy-catalog",
+    "name": "Methy - Catalog Service",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -10,8 +10,8 @@
       "request": {
         "method": "GET",
         "url": {
-          "raw": "{{restaurantServiceUrl}}/health",
-          "host": ["{{restaurantServiceUrl}}"],
+          "raw": "{{catalogServiceUrl}}/health",
+          "host": ["{{catalogServiceUrl}}"],
           "path": ["health"]
         }
       }
@@ -21,8 +21,8 @@
       "request": {
         "method": "GET",
         "url": {
-          "raw": "{{restaurantServiceUrl}}/api/restaurants",
-          "host": ["{{restaurantServiceUrl}}"],
+          "raw": "{{catalogServiceUrl}}/api/restaurants",
+          "host": ["{{catalogServiceUrl}}"],
           "path": ["api", "restaurants"]
         }
       }

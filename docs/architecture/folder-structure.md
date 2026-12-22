@@ -1,8 +1,7 @@
 # Methy Platform — Folder Structure
 
 > The repository layout **as it is today** (Phase 1 scaffold). The approved design it is moving
-> towards is in [target-architecture.md](target-architecture.md). That design replaces the
-> Restaurant service with Catalog, renames Order to Ordering and removes the User service.
+> towards is in [target-architecture.md](target-architecture.md).
 
 ```
 methy-app/                               ← repository root
@@ -57,9 +56,8 @@ methy-app/                               ← repository root
 │   │   │   ├── Properties/launchSettings.json
 │   │   │   ├── appsettings.json
 │   │   │   └── appsettings.Development.json
-│   │   ├── Methy.Services.User/         ← port 5001 (same structure as Gateway)
-│   │   ├── Methy.Services.Restaurant/   ← port 5002
-│   │   ├── Methy.Services.Order/        ← port 5003
+│   │   ├── Methy.Services.Catalog/      ← port 5002
+│   │   ├── Methy.Services.Ordering/     ← port 5003
 │   │   ├── Methy.Services.Payment/      ← port 5004
 │   │   ├── Methy.Services.Notification/ ← port 5005
 │   │   ├── Methy.Services.Delivery/     ← port 5006
@@ -131,9 +129,8 @@ methy-app/                               ← repository root
 | --------------------- | ----- |
 | Angular Dev Server    | 4200  |
 | API Gateway           | 5000  |
-| User Service          | 5001  |
-| Restaurant Service    | 5002  |
-| Order Service         | 5003  |
+| Catalog Service       | 5002  |
+| Ordering Service      | 5003  |
 | Payment Service       | 5004  |
 | Notification Service  | 5005  |
 | Delivery Service      | 5006  |
