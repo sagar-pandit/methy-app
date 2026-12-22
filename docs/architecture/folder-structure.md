@@ -1,174 +1,131 @@
 # Methy Platform — Folder Structure
 
-> Canonical reference for the scaffolded repository layout.
-> Source of truth: [spec.md](../../specs/001-folder-structure-scaffolding/spec.md)
+> The repository layout **as it is today** (Phase 1 scaffold). The approved design it is moving
+> towards is in [target-architecture.md](target-architecture.md). That design replaces the
+> Restaurant service with Catalog, renames Order to Ordering and removes the User service.
 
 ```
-Methy/                                   ← repository root
+methy-app/                               ← repository root
 ├── .editorconfig
 ├── .env.example
+├── .gitattributes
 ├── .gitignore
-├── .husky/
-│   ├── pre-commit                       ← npx lint-staged
-│   └── commit-msg                       ← npx commitlint --edit $1
-├── .lintstagedrc.json                   ← lint-staged config
+├── .lintstagedrc.js                     ← lint-staged config
 ├── .nvmrc
 ├── .prettierrc                          ← formatting rules
 ├── .prettierignore
-├── .vscode/
-│   ├── extensions.json                  ← Recommended extensions
-│   ├── settings.json                    ← formatOnSave, rulers, EOL
-│   └── launch.json                      ← Debug configs (all services + Angular)
 ├── commitlint.config.js                 ← conventional commit rules
+├── CLAUDE.md                            ← project rules for Claude Code
 ├── CONTRIBUTING.md
-├── global.json
+├── global.json                          ← .NET SDK version
 ├── LICENSE                              ← MIT
 ├── package.json                         ← husky, lint-staged, commitlint (devDeps)
 ├── README.md
 │
-├── .github/
-│   ├── PULL_REQUEST_TEMPLATE.md          ← PR checklist
-│   ├── dependabot.yml                   ← Monthly dependency updates
-│   └── workflows/
-│       ├── build.yml                    ← .NET build + test
-│       ├── docker.yml                   ← Docker image builds
-│       └── deploy.yml                   ← Deployment (placeholder)
+├── .claude/skills/                      ← Spec Kit skills for Claude Code
+├── .specify/                            ← Spec Kit constitution, templates, scripts
+├── .husky/
+│   ├── pre-commit                       ← npx lint-staged
+│   └── commit-msg                       ← npx commitlint --edit $1
+├── .vscode/                             ← extensions, settings, launch and task configs
 │
-├── api/                                 ← Contract-first OpenAPI 3.0 stubs
-│   ├── README.md
-│   ├── gateway.openapi.yml
-│   ├── user-service.openapi.yml
-│   ├── restaurant-service.openapi.yml
-│   ├── order-service.openapi.yml
-│   ├── payment-service.openapi.yml
-│   ├── notification-service.openapi.yml
-│   └── delivery-service.openapi.yml
+├── .github/
+│   ├── CODEOWNERS
+│   ├── PULL_REQUEST_TEMPLATE.md         ← PR checklist
+│   ├── copilot-instructions.md
+│   ├── dependabot.yml                   ← dependency updates
+│   ├── ISSUE_TEMPLATE/                  ← bug report, feature request
+│   ├── agents/                          ← Spec Kit agents for Copilot
+│   ├── prompts/                         ← Spec Kit prompts for Copilot
+│   └── workflows/
+│       ├── build.yml                    ← build, test and lint
+│       ├── docker.yml                   ← Docker image builds
+│       └── deploy.yml                   ← deployment (placeholder)
+│
+├── api/                                 ← contract-first OpenAPI stubs, one per service
 │
 ├── backend/                             ← .NET 10 solution
+│   ├── .dockerignore                    ← used by every image build (context is backend/)
 │   ├── Methy.slnx
 │   ├── Directory.Build.props
 │   ├── Directory.Packages.props
 │   │
 │   ├── src/
-│   │   ├── Methy.Gateway/              ← API Gateway (port 5000)
+│   │   ├── Methy.Gateway/               ← API Gateway (port 5000)
 │   │   │   ├── Methy.Gateway.csproj
+│   │   │   ├── Methy.Gateway.http
 │   │   │   ├── Program.cs
 │   │   │   ├── Dockerfile
-│   │   │   ├── .dockerignore
+│   │   │   ├── Properties/launchSettings.json
 │   │   │   ├── appsettings.json
 │   │   │   └── appsettings.Development.json
-│   │   ├── Methy.Services.User/        ← User Service (port 5001)
-│   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Restaurant/  ← Restaurant Service (port 5002)
-│   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Order/       ← Order Service (port 5003)
-│   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Payment/     ← Payment Service (port 5004)
-│   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Notification/ ← Notification Service (port 5005)
-│   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Delivery/    ← Delivery Service (port 5006)
-│   │   │   └── (same structure as Gateway)
-│   │   └── Methy.Shared/              ← Class library (no Dockerfile, no port)
-│   │       ├── Methy.Shared.csproj
-│   │       └── (shared models, extensions, constants)
+│   │   ├── Methy.Services.User/         ← port 5001 (same structure as Gateway)
+│   │   ├── Methy.Services.Restaurant/   ← port 5002
+│   │   ├── Methy.Services.Order/        ← port 5003
+│   │   ├── Methy.Services.Payment/      ← port 5004
+│   │   ├── Methy.Services.Notification/ ← port 5005
+│   │   ├── Methy.Services.Delivery/     ← port 5006
+│   │   └── Methy.Shared/                ← class library for technical code (no Dockerfile)
 │   │
-│   └── tests/
-│       ├── Methy.Gateway.Tests/
-│       │   └── Methy.Gateway.Tests.csproj
-│       ├── Methy.Services.User.Tests/
-│       ├── Methy.Services.Restaurant.Tests/
-│       ├── Methy.Services.Order.Tests/
-│       ├── Methy.Services.Payment.Tests/
-│       ├── Methy.Services.Notification.Tests/
-│       ├── Methy.Services.Delivery.Tests/
-│       └── Methy.Shared.Tests/
+│   └── tests/                           ← one test project per project in src/
+│       └── Methy.<name>.Tests/
 │
-├── e2e/                                 ← Playwright E2E tests (.NET)
+├── e2e/                                 ← Playwright E2E tests in C# (not part of Methy.slnx)
 │   ├── Methy.E2E.csproj
-│   ├── playwright.config.ts
-│   ├── Tests/
-│   │   ├── OrderFlowTests.cs
-│   │   └── (test files per user journey)
-│   └── PageObjects/
-│       └── (page object models)
+│   ├── Tests/                           ← one file per user journey
+│   └── PageObjects/                     ← page object models
 │
 ├── frontend/                            ← Angular 21 + Material Design 3
 │   └── methy-app/
 │       ├── angular.json
+│       ├── eslint.config.js
 │       ├── package.json
 │       ├── tsconfig.json
+│       ├── public/
 │       └── src/
-│           ├── app/
-│           │   ├── app.config.ts        ← Providers (standalone-first)
-│           │   ├── app.routes.ts
-│           │   ├── app.component.ts
-│           │   ├── core/
-│           │   │   ├── interceptors/    ← HttpInterceptorFn stubs
-│           │   │   └── guards/          ← CanActivateFn stubs
-│           │   ├── shared/              ← Standalone shared components
-│           │   └── features/
-│           │       ├── restaurants/
-│           │       ├── orders/
-│           │       ├── delivery/
-│           │       ├── admin/
-│           │       └── profile/
+│           ├── main.ts
+│           ├── index.html
+│           ├── styles.scss
+│           ├── styles/_theme.scss       ← M3 custom theme
 │           ├── environments/
-│           │   ├── environment.ts
-│           │   └── environment.development.ts
-│           └── styles/
-│               └── _theme.scss          ← M3 custom theme (Orange/Violet)
+│           └── app/
+│               ├── app.ts               ← root component (app.html, app.scss)
+│               ├── app.config.ts        ← providers (standalone-first)
+│               ├── app.routes.ts        ← lazy-loaded feature routes
+│               ├── core/                ← guards and interceptors
+│               ├── shared/              ← standalone shared components
+│               └── features/
+│                   ├── restaurants/
+│                   ├── orders/
+│                   ├── delivery/
+│                   ├── admin/
+│                   └── profile/
 │
 ├── infra/
 │   ├── docker/
-│   │   ├── docker-compose.yml           ← Core services (profileless = default)
-│   │   ├── docker-compose.override.yml  ← Dev overrides (ports, volumes)
-│   │   ├── rabbitmq/
-│   │   │   └── definitions.json         ← vhost, exchange, queue stubs
-│   │   └── sql/
-│   │       └── init.sql                 ← CREATE DATABASE methy
-│   │
-│   ├── k8s/
-│   │   ├── namespace.yaml               ← methy namespace
-│   │   ├── deployments.yaml             ← Deployments for all services
-│   │   ├── services.yaml                ← ClusterIP services for all services
-│   │   └── ingress.yaml                 ← Nginx ingress → Gateway
-│   │
-│   └── observability/                   ← All under 'observability' compose profile
-│       ├── prometheus/
-│       │   └── prometheus.yml           ← Scrape configs for all services
-│       ├── grafana/
-│       │   └── provisioning/            ← Datasources, dashboard folders
-│       └── jaeger/                      ← All-in-one config
+│   │   ├── docker-compose.yml           ← all services; observability is a profile
+│   │   ├── docker-compose.override.yml  ← dev overrides
+│   │   ├── rabbitmq/definitions.json
+│   │   └── sql/init.sql                 ← creates the methy database
+│   ├── k8s/                             ← namespace, deployments, services, ingress
+│   └── observability/                   ← Prometheus, Grafana and Jaeger config
 │
-├── postman/                             ← API testing collections
-│   ├── methy-gateway.postman_collection.json
-│   ├── methy-user.postman_collection.json
-│   ├── methy-restaurant.postman_collection.json
-│   ├── methy-order.postman_collection.json
-│   ├── methy-payment.postman_collection.json
-│   ├── methy-notification.postman_collection.json
-│   ├── methy-delivery.postman_collection.json
-│   └── methy-local.postman_environment.json
+├── postman/                             ← API collections and local environment
 │
-├── scripts/                             ← Dev automation (PowerShell)
-│   ├── setup.ps1                        ← First-time environment setup
-│   ├── seed-db.ps1                      ← Insert test/sample data
-│   └── reset.ps1                        ← Nuke containers + rebuild
+├── scripts/                             ← dev automation (PowerShell)
+│   ├── setup.ps1                        ← first-time environment setup
+│   ├── seed-db.ps1                      ← sample data (placeholder)
+│   └── reset.ps1                        ← remove containers and data, then restart
 │
 ├── docs/
-│   ├── architecture/                    ← ADRs, diagrams
-│   │   └── README.md
-│   ├── guides/                          ← Setup, contribution guides
-│   │   └── README.md
-│   ├── folder-structure.md              ← This file
-│   └── product-vision.md
+│   ├── README.md
+│   ├── product-vision.md
+│   ├── architecture/                    ← target design, ADRs, flows/, this file
+│   ├── guides/                          ← setup and contribution guides
+│   └── prompts/                         ← prompts used in Spec Kit planning
 │
-└── specs/                               ← Speckit feature specifications
+└── specs/                               ← Spec Kit feature specifications
     └── 001-folder-structure-scaffolding/
-        ├── spec.md
-        └── checklists/
-            └── requirements.md
 ```
 
 ## Port Assignments
@@ -196,15 +153,18 @@ Methy/                                   ← repository root
 # Build all backend projects
 cd backend && dotnet build Methy.slnx
 
-# Run all tests
+# Run all backend tests
 cd backend && dotnet test Methy.slnx
 
-# Start core infrastructure (SQL Server, RabbitMQ, microservices)
+# Build the E2E tests
+dotnet build e2e/Methy.E2E.csproj
+
+# Start core infrastructure (SQL Server, RabbitMQ, services)
 cd infra/docker && docker compose up -d
 
-# Start with observability stack
+# Start with the observability stack
 cd infra/docker && docker compose --profile observability up -d
 
-# Start Angular dev server
-cd frontend/methy-app && ng serve
+# Start the Angular dev server
+cd frontend/methy-app && npm start
 ```
