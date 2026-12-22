@@ -61,7 +61,7 @@ Methy is an enterprise-grade food delivery platform designed as a comprehensive 
 
 This project bridges the gap between theoretical knowledge and practical expertise by implementing real-world patterns and technologies in a controlled, learning-focused environment.
 
-**Key Differentiator**: Methy uses a **100% local development approach**, allowing you to learn enterprise cloud patterns using free tools (Docker Desktop, Minikube, SQL Server Developer Edition, RabbitMQ, GitHub Actions) with **zero cloud costs**. 
+**Key Differentiator**: Methy uses a **100% local development approach**, allowing you to learn enterprise cloud patterns using free tools (Docker Desktop, Minikube, SQL Server Developer Edition, RabbitMQ, GitHub Actions) with **zero cloud costs**.
 ---
 
 ## Vision Statement
@@ -75,9 +75,11 @@ Methy empowers developers to progress from basic to senior-level proficiency acr
 ## Problem Statement
 
 ### The Challenge
+
 Developers often struggle to bridge the gap between learning isolated technologies and understanding how they work together in real-world, enterprise-grade systems. Traditional tutorials focus on toy examples, while production systems are too complex for learning purposes.
 
 ### Our Solution
+
 Methy provides a "Goldilocks" learning environment—complex enough to demonstrate industry best practices, simple enough to understand and implement progressively. It offers:
 
 - **Structured complexity**: Real-world patterns without production overhead
@@ -91,6 +93,7 @@ Methy provides a "Goldilocks" learning environment—complex enough to demonstra
 ## Target Audience
 
 ### Primary Users
+
 - **Aspiring Full-Stack Developers**: Building comprehensive skills
 - **Backend Developers**: Learning .NET 10 and microservices architecture
 - **Frontend Developers**: Advancing Angular 22 expertise
@@ -98,6 +101,7 @@ Methy provides a "Goldilocks" learning environment—complex enough to demonstra
 - **Self-learners**: Using GitHub Copilot and modern AI-assisted development
 
 ### Skill Level Progression
+
 - **Entry Point**: Basic understanding of web development
 - **Target Achievement**: Senior developer capabilities across the stack
 - **Advanced Topics**: Lead-level backend architecture and cloud-native patterns
@@ -109,20 +113,23 @@ Methy provides a "Goldilocks" learning environment—complex enough to demonstra
 Before starting this project, participants should have:
 
 ### Required Knowledge
+
 - ✅ **Programming Fundamentals**: Variables, loops, functions, OOP concepts
 - ✅ **Web Basics**: HTTP protocol, REST APIs, JSON
 - ✅ **Version Control**: Basic Git commands (clone, commit, push, pull)
 - ✅ **Command Line**: Navigation, running commands
 
 ### Recommended Experience
+
 - 📚 Basic exposure to any modern web framework (Angular, React, Vue)
 - 📚 Familiarity with C# or similar object-oriented language
 - 📚 Understanding of databases and SQL
 - 📚 Basic Docker concepts (helpful but not required)
 
 ### Technical Setup
+
 - 💻 **Computer**: Windows 10/11, 8GB RAM minimum (16GB recommended for Docker)
-- 💻 **Required Software**: 
+- 💻 **Required Software**:
   - Visual Studio Code with extensions
   - Node.js 26 LTS (pinned via `.nvmrc`)
   - .NET 10 SDK
@@ -141,6 +148,7 @@ Before starting this project, participants should have:
   - ✅ **Current Approach**: 100% local development with zero cloud costs
 
 ### Time Commitment
+
 - ⏰ **Estimated Total**: 300-400 hours (36 weeks × 8-12 hours/week)
 - ⏰ **Flexibility**: Self-paced learning with milestone checkpoints
 - ⏰ **Accelerated Path**: 6 months full-time equivalent
@@ -162,7 +170,7 @@ Before starting this project, participants should have:
    - Master Entity Framework Core and database design
    - Implement microservices architecture and design patterns
 
-3. **Cloud-Native Development** ⏸️ *Deferred for Future*
+3. **Cloud-Native Development** ⏸️ _Deferred for Future_
    - ⏸️ Azure integration deferred (reserved for AZ-900 practice)
    - ✅ Learn cloud-native patterns using local alternatives
    - ✅ Container orchestration with Minikube
@@ -197,6 +205,7 @@ Before starting this project, participants should have:
 ### Application Features (Food Delivery Domain)
 
 #### Customer Experience
+
 - Browse restaurants and menus with Material cards and lists
 - Search and filter options using Material form controls
 - Place and track orders with Material steppers and progress indicators
@@ -204,12 +213,14 @@ Before starting this project, participants should have:
 - Order history and favorites using Material tables and chips
 
 #### Restaurant Management
+
 - Menu management with Material CRUD forms
 - Order fulfillment with Material kanban boards
 - Real-time notifications using Material snackbars and badges
 - Analytics dashboard with Material charts and cards
 
 #### Delivery Operations
+
 - Driver assignment
 - Route optimization (out of scope for the current target design)
 - Real-time tracking
@@ -218,6 +229,7 @@ Before starting this project, participants should have:
 ### Technical Capabilities
 
 #### Frontend (Angular 22 + Material Design)
+
 - **UI Framework**: Material Design 3 components (buttons, cards, dialogs, tables, forms)
 - **Responsive Design**: Mobile-first approach with Material layout system (flexbox, grid)
 - **Accessibility**: WCAG 2.1 AA compliance, ARIA labels, keyboard navigation
@@ -229,6 +241,7 @@ Before starting this project, participants should have:
 - **Performance**: Lazy loading, virtual scrolling, optimized change detection
 
 #### Backend (.NET 10 Microservices)
+
 - RESTful Web APIs
 - Microservices decomposition:
   - Catalog Service
@@ -241,6 +254,7 @@ Before starting this project, participants should have:
 - Entity Framework Core with SQL Server 2022
 
 #### Cloud & Infrastructure (100% Local)
+
 - **Local Development Stack** (Active):
   - Docker Desktop for containerization
   - Minikube for Kubernetes orchestration
@@ -250,7 +264,7 @@ Before starting this project, participants should have:
   - Local secrets management (dotnet user-secrets, .env files)
   - Azure Functions Core Tools for local serverless development
 
-- **Azure Services** ⏸️ *Deferred for Future*:
+- **Azure Services** ⏸️ _Deferred for Future_:
   - ⏸️ **Status**: All Azure services deferred (budget reserved for AZ-900)
   - ⏸️ **Reason**: $50/month subscription dedicated to certification practice
   - 🔮 **Future Phase**: After AZ-900 completion
@@ -263,6 +277,7 @@ Before starting this project, participants should have:
   - ✅ **Learning Impact**: Zero - all patterns learned with local alternatives
 
 #### CI/CD Pipeline
+
 - Automated builds and testing
 - Docker image creation
 - Multi-stage deployments (dev → staging → production)
@@ -270,6 +285,7 @@ Before starting this project, participants should have:
 - Automated rollback capabilities
 
 #### Observability & Monitoring
+
 - Centralized logging (ILogger)
 - Distributed tracing (Jaeger)
 - Metrics and dashboards (Prometheus + Grafana)
@@ -277,6 +293,7 @@ Before starting this project, participants should have:
 - Real-time alerting
 
 #### Security
+
 - Keycloak login, session cookie in the browser, JWT between gateway and services
 - Role/policy-based authorization
 - HTTPS enforcement
@@ -289,6 +306,7 @@ Before starting this project, participants should have:
 ## Success Metrics
 
 ### Learning Outcomes
+
 - ✅ Complete working application demonstrating all technologies
 - ✅ Comprehensive test coverage (>70% code coverage)
 - ✅ Successful deployments through automated CI/CD
@@ -296,6 +314,7 @@ Before starting this project, participants should have:
 - ✅ Security best practices implemented throughout
 
 ### Technical Achievements
+
 - ✅ Microservices independently deployable
 - ✅ Zero-downtime deployments
 - ✅ Sub-second API response times
@@ -303,24 +322,27 @@ Before starting this project, participants should have:
 - ✅ Complete API documentation (Swagger/OpenAPI)
 
 ### Skill Development Milestones
-| Technology | Starting Level | Target Level | Key Competencies |
-|------------|---------------|--------------|------------------|
-| Angular | Basic | Senior | Component architecture, RxJS, state management, testing |
-| .NET/C# | Intermediate | Lead | Microservices, async patterns, EF Core, SOLID principles |
-| Docker/K8s | Novice | Advanced | Containerization, orchestration, deployments, troubleshooting |
-| CI/CD | Novice | Advanced | GitHub Actions, automated testing, deployment strategies |
-| Observability | Novice | Advanced | Logging, tracing, metrics, dashboards (Grafana/Prometheus) |
-| Azure Cloud | N/A | ⏸️ Deferred | (future consideration) |
+
+| Technology    | Starting Level | Target Level | Key Competencies                                              |
+| ------------- | -------------- | ------------ | ------------------------------------------------------------- |
+| Angular       | Basic          | Senior       | Component architecture, RxJS, state management, testing       |
+| .NET/C#       | Intermediate   | Lead         | Microservices, async patterns, EF Core, SOLID principles      |
+| Docker/K8s    | Novice         | Advanced     | Containerization, orchestration, deployments, troubleshooting |
+| CI/CD         | Novice         | Advanced     | GitHub Actions, automated testing, deployment strategies      |
+| Observability | Novice         | Advanced     | Logging, tracing, metrics, dashboards (Grafana/Prometheus)    |
+| Azure Cloud   | N/A            | ⏸️ Deferred  | (future consideration)                                        |
 
 ### Progress Tracking
 
 **Learning Metrics** (Self-Assessment):
+
 - 📊 **Code Reviews**: Peer feedback on completed features
 - 📊 **Knowledge Checks**: End-of-phase quizzes or practical exercises
 - 📊 **Portfolio**: Documented GitHub repository with commit history
 - 📊 **Reflection**: Weekly learning journals or blog posts
 
 **Milestone Celebrations**:
+
 - 🎯 **Phase Completion**: Mark each phase done with a summary
 - 🎯 **Feature Demos**: Record demos of working features
 - 🎯 **Skill Badges**: Create personal skill progression chart
@@ -352,18 +374,21 @@ flowchart LR
 ### Architecture Principles
 
 #### 1. Microservices Architecture
+
 - Domain-driven service boundaries
 - Independent deployment and scaling
 - API Gateway for unified entry point
 - Service-to-service communication only through RabbitMQ commands and events
 
 #### 2. Event-Driven Design
+
 - RabbitMQ for asynchronous messaging (local-first; Azure Service Bus deferred)
 - Saga pattern for distributed transactions
 - Transactional outbox and idempotent inbox
 - Dead-letter queues for failed messages
 
 #### 3. Design Patterns & Best Practices
+
 - **SOLID Principles**: Foundation for all code
 - **Repository Pattern**: Data access abstraction
 - **Factory Pattern**: Object creation management
@@ -371,6 +396,7 @@ flowchart LR
 - **Retry Policies**: Transient fault handling with Polly
 
 #### 4. API Design
+
 - RESTful conventions
 - OpenAPI for REST; AsyncAPI for messages and SignalR
 - Versioning strategy (URL or header-based)
@@ -378,6 +404,7 @@ flowchart LR
 - HATEOAS principles where applicable
 
 #### 5. Testing Strategy
+
 ```
 Frontend (Angular):
 ├── Unit Tests (Components, Services, Pipes)
@@ -394,6 +421,7 @@ Backend (.NET):
 ### Technology Decisions
 
 #### Why .NET 10?
+
 - Long-term support (LTS) release
 - Industry-leading performance
 - Comprehensive ecosystem
@@ -401,6 +429,7 @@ Backend (.NET):
 - Enterprise adoption
 
 #### Why Angular 22 + Material Design?
+
 - Enterprise framework with strong conventions
 - Angular Material provides production-ready, accessible UI components
 - Material Design 3 offers modern, consistent design language
@@ -411,6 +440,7 @@ Backend (.NET):
 - Long-term support (LTS)
 
 #### Why Defer Azure? ⏸️
+
 - **Primary Reason**: $50/month subscription dedicated to AZ-900 certification prep
 - **Learning Strategy**: Master cloud-native patterns locally first
 - **Local Equivalents**: RabbitMQ, Minikube, Docker provide identical learning
@@ -419,12 +449,14 @@ Backend (.NET):
 - **Cost Savings**: $0/month for entire development phase
 
 #### Why Local-First Development?
+
 - Learn at your own pace without cost pressure
 - Identical skills to cloud platforms (portable knowledge)
 - No distractions from certification studies
 - Easy migration path when Azure budget becomes available
 
 #### Why Docker + Kubernetes?
+
 - Industry-standard containerization
 - Consistent dev/prod environments
 - Orchestration capabilities
@@ -436,6 +468,7 @@ Backend (.NET):
 ## Development Environment & Tools
 
 ### Local Development
+
 - **IDE**: Visual Studio Code with GitHub Copilot (Speckit)
 - **Version Control**: Git + GitHub
 - **Frontend**: Angular CLI, Angular Material (npm packages)
@@ -446,12 +479,14 @@ Backend (.NET):
 ### Cloud Infrastructure
 
 #### Azure Services Status ⏸️ DEFERRED
+
 - **Azure Subscription**: $50/month reserved for AZ-900 certification practice
 - **Implementation Strategy**: 100% local development, zero Azure usage
 - **Future Migration**: After AZ-900 completion (estimated Phase 9+)
 - **Learning Impact**: None - local tools provide identical learning outcomes
 
 #### Active Local Infrastructure
+
 - **Container Registry**: Docker Hub (free)
 - **Orchestration**: Minikube (local Kubernetes)
 - **Messaging**: RabbitMQ (local message broker)
@@ -459,6 +494,7 @@ Backend (.NET):
 - **Static Hosting**: Local development server or Netlify/Vercel (free)
 
 ### DevOps Tools
+
 - **CI/CD**: GitHub Actions (free 2000 minutes/month)
 - **IaC**: Terraform (learn syntax, apply locally)
 - **Monitoring**: Grafana + Prometheus + Jaeger (all local)
@@ -492,6 +528,7 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ```
 
 **Key Principles**:
+
 - ✅ Each phase builds on previous learning
 - ✅ Phases can be adjusted based on learning pace
 - ✅ Major checkpoints at weeks 10, 20, 28, and 36
@@ -500,9 +537,11 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ---
 
 ### Phase 1: Foundation (Weeks 1-4)
+
 **Goal**: Establish core infrastructure and architecture
 
 **Deliverables**:
+
 - [ ] Project structure and repository setup
 - [ ] System architecture design and documentation
 - [ ] Database schema design
@@ -515,9 +554,11 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ---
 
 ### Phase 2: Browse and Sign In (Weeks 5-10)
+
 **Goal**: Deliver the first end-to-end slices
 
 **Deliverables**:
+
 - [ ] Gateway/BFF with YARP
 - [ ] Catalog service (restaurants, menus, staff) with its own database
 - [ ] Angular Material theme and restaurant browsing
@@ -531,9 +572,11 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ---
 
 ### Phase 3: Ordering and Payment (Weeks 11-14)
+
 **Goal**: Place and pay for an order reliably
 
 **Deliverables**:
+
 - [ ] Ordering service, including the Kitchen module
 - [ ] Payment service with a mock provider
 - [ ] RabbitMQ commands and events with outbox, inbox and dead-letter queues
@@ -547,9 +590,11 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ---
 
 ### Phase 4: Delivery and Live Updates (Weeks 15-20)
+
 **Goal**: Complete the order lifecycle
 
 **Deliverables**:
+
 - [ ] Delivery service with simulated drivers
 - [ ] Notification service (live order updates, email)
 - [ ] SignalR hubs with a Redis backplane
@@ -566,9 +611,11 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ---
 
 ### Phase 5: Cloud & Containerization (Weeks 21-24)
+
 **Goal**: Master containerization and orchestration (100% local)
 
 **Deliverables**:
+
 - [ ] Docker images for all microservices
 - [ ] Minikube setup for local Kubernetes cluster
 - [ ] Kubernetes manifests (deployments, services, ingress)
@@ -587,9 +634,11 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ---
 
 ### Phase 6: CI/CD & Automation (Weeks 25-28)
+
 **Goal**: Build automated pipeline using free tools
 
 **Deliverables**:
+
 - [ ] GitHub Actions workflows (build → test → deploy)
 - [ ] Automated testing in pipeline (free 2000 minutes/month)
 - [ ] Docker image building and pushing to Docker Hub (free)
@@ -608,9 +657,11 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ---
 
 ### Phase 7: Observability & Monitoring (Weeks 29-32)
+
 **Goal**: Implement comprehensive observability (locally)
 
 **Deliverables**:
+
 - [ ] Centralized logging with .NET ILogger and Serilog
 - [ ] Distributed tracing with Jaeger (local Docker container)
 - [ ] Metrics collection with Prometheus (local)
@@ -629,9 +680,11 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ---
 
 ### Phase 8: Optimization & Polish (Weeks 33-36)
+
 **Goal**: Refine, optimize, and document
 
 **Deliverables**:
+
 - [ ] Performance optimization
 - [ ] Security hardening
 - [ ] Code refactoring and cleanup
@@ -649,6 +702,7 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ### Assumptions
 
 **Project assumptions that impact planning**:
+
 - ✔️ Participant has access to a development machine meeting minimum specs
 - ✔️ Stable internet connection for documentation and package downloads
 - ✔️ Azure account with $50/month budget (reserved for AZ-900 certification, not for this project)
@@ -661,6 +715,7 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 ### Constraints
 
 **Known limitations and boundaries**:
+
 - ⚠️ **Time**: 36-week timeline is guideline, not strict requirement
 - ⚠️ **Budget**: $50/month Azure budget reserved for AZ-900; this project uses $0/month (100% local)
 - ⚠️ **Azure Integration**: Deferred until post-AZ-900 completion (future phase)
@@ -673,21 +728,21 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 
 ### Technical Risks
 
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| Azure costs | None | ✅ **Eliminated**: 100% local development; Azure deferred for AZ-900 certification |
-| Docker Desktop performance issues | Medium | Ensure 16GB RAM; optimize container resources; use lightweight images |
-| Microservices complexity overwhelming | Medium | Start with monolith, decompose gradually; focus on 2-3 core services first |
-| Learning curve too steep | Medium | Progressive approach, one technology at a time; extensive documentation |
-| Local environment setup issues | Medium | Detailed setup guides, community support, alternative tools available |
+| Risk                                  | Impact | Mitigation                                                                         |
+| ------------------------------------- | ------ | ---------------------------------------------------------------------------------- |
+| Azure costs                           | None   | ✅ **Eliminated**: 100% local development; Azure deferred for AZ-900 certification |
+| Docker Desktop performance issues     | Medium | Ensure 16GB RAM; optimize container resources; use lightweight images              |
+| Microservices complexity overwhelming | Medium | Start with monolith, decompose gradually; focus on 2-3 core services first         |
+| Learning curve too steep              | Medium | Progressive approach, one technology at a time; extensive documentation            |
+| Local environment setup issues        | Medium | Detailed setup guides, community support, alternative tools available              |
 
 ### Learning Risks
 
-| Risk | Impact | Mitigation |
-|------|--------|------------|
-| Scope creep delays learning goals | Medium | Strict adherence to MVP features |
-| Technology changes during development | Low | LTS versions minimize breaking changes |
-| Burnout from complexity | Medium | Clear milestones, celebrate small wins |
+| Risk                                  | Impact | Mitigation                             |
+| ------------------------------------- | ------ | -------------------------------------- |
+| Scope creep delays learning goals     | Medium | Strict adherence to MVP features       |
+| Technology changes during development | Low    | LTS versions minimize breaking changes |
+| Burnout from complexity               | Medium | Clear milestones, celebrate small wins |
 
 ---
 
@@ -705,18 +760,18 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 
 **Philosophy**: Learn all cloud-native patterns locally without any Azure costs. Preserve Azure budget for certification prep.
 
-| Component | Local Tool (Free) | Learning Value | Azure Migration (Future) |
-|-----------|-------------------|----------------|--------------------------|
-| **Kubernetes** | Minikube | ✅ Same kubectl, YAML, concepts | → Azure Kubernetes Service (AKS) |
-| **Database** | SQL Server 2022 Developer | ✅ 100% identical to Azure SQL | → Azure SQL Database |
-| **Message Queue** | RabbitMQ | ✅ Same pub/sub patterns | → Azure Service Bus |
-| **Container Registry** | Docker Hub (free) | ✅ Same docker push/pull | → Azure Container Registry |
-| **Serverless** | Functions Core Tools | ✅ Same function code | → Azure Functions |
-| **Secrets** | dotnet user-secrets | ✅ Same access patterns | → Azure Key Vault |
-| **Monitoring** | Grafana + Prometheus | ✅ Same dashboards/queries | → Azure Monitor/App Insights |
-| **CI/CD** | GitHub Actions | ✅ Production-quality | → Keep GitHub Actions (free) |
-| **Static Hosting** | Local dev server | ✅ Same app | → Azure Static Web Apps |
-| **Load Balancer** | Gateway API / YARP | ✅ Same concepts | → Azure Load Balancer |
+| Component              | Local Tool (Free)         | Learning Value                  | Azure Migration (Future)         |
+| ---------------------- | ------------------------- | ------------------------------- | -------------------------------- |
+| **Kubernetes**         | Minikube                  | ✅ Same kubectl, YAML, concepts | → Azure Kubernetes Service (AKS) |
+| **Database**           | SQL Server 2022 Developer | ✅ 100% identical to Azure SQL  | → Azure SQL Database             |
+| **Message Queue**      | RabbitMQ                  | ✅ Same pub/sub patterns        | → Azure Service Bus              |
+| **Container Registry** | Docker Hub (free)         | ✅ Same docker push/pull        | → Azure Container Registry       |
+| **Serverless**         | Functions Core Tools      | ✅ Same function code           | → Azure Functions                |
+| **Secrets**            | dotnet user-secrets       | ✅ Same access patterns         | → Azure Key Vault                |
+| **Monitoring**         | Grafana + Prometheus      | ✅ Same dashboards/queries      | → Azure Monitor/App Insights     |
+| **CI/CD**              | GitHub Actions            | ✅ Production-quality           | → Keep GitHub Actions (free)     |
+| **Static Hosting**     | Local dev server          | ✅ Same app                     | → Azure Static Web Apps          |
+| **Load Balancer**      | Gateway API / YARP        | ✅ Same concepts                | → Azure Load Balancer            |
 
 **Total Project Cost**: **$0/month** ✅  
 **Learning Coverage**: **100%** ✅  
@@ -730,17 +785,18 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 
 When AZ-900 is complete and Azure budget becomes available:
 
-| Azure Service | Estimated Cost | Migration Effort | Priority |
-|---------------|----------------|------------------|----------|
-| Azure Static Web Apps | Free tier | Low (1 day) | High |
-| Azure Container Registry | $5/month | Low (1 day) | Medium |
-| Azure Functions | $0-5/month (free tier) | Low (2 days) | Medium |
-| Azure Service Bus | $0-5/month (basic tier) | Medium (3 days) | Medium |
-| Azure SQL Database | $5-15/month | Medium (3 days) | Low (local works fine) |
-| Azure Kubernetes Service | $60-80/month | High (1-2 weeks) | Low (Minikube works) |
-| **Optional Total** | **$10-25/month** | **1-3 weeks** | **All optional** |
+| Azure Service            | Estimated Cost          | Migration Effort | Priority               |
+| ------------------------ | ----------------------- | ---------------- | ---------------------- |
+| Azure Static Web Apps    | Free tier               | Low (1 day)      | High                   |
+| Azure Container Registry | $5/month                | Low (1 day)      | Medium                 |
+| Azure Functions          | $0-5/month (free tier)  | Low (2 days)     | Medium                 |
+| Azure Service Bus        | $0-5/month (basic tier) | Medium (3 days)  | Medium                 |
+| Azure SQL Database       | $5-15/month             | Medium (3 days)  | Low (local works fine) |
+| Azure Kubernetes Service | $60-80/month            | High (1-2 weeks) | Low (Minikube works)   |
+| **Optional Total**       | **$10-25/month**        | **1-3 weeks**    | **All optional**       |
 
 **Decision Points**:
+
 - ✅ **After AZ-900**: Evaluate which services add value
 - ✅ **Cost-Benefit**: Only migrate if learning justifies cost
 - ✅ **Portfolio**: Cloud deployment nice-to-have, not required
@@ -751,13 +807,15 @@ When AZ-900 is complete and Azure budget becomes available:
 ### Why This Approach Works
 
 **Separation of Concerns**:
-| Purpose | Budget Allocation | Timeline |
-|---------|------------------|----------|
-| **AZ-900 Certification** | $50/month Azure | Current priority |
-| **Methy Development** | $0/month (local tools) | Current project |
-| **Azure Integration** | $10-25/month (optional) | Future consideration |
+
+| Purpose                  | Budget Allocation       | Timeline             |
+| ------------------------ | ----------------------- | -------------------- |
+| **AZ-900 Certification** | $50/month Azure         | Current priority     |
+| **Methy Development**    | $0/month (local tools)  | Current project      |
+| **Azure Integration**    | $10-25/month (optional) | Future consideration |
 
 **Benefits**:
+
 - ✅ **No Budget Conflict**: AZ-900 study undisturbed
 - ✅ **Zero Financial Risk**: No accidental cloud charges
 - ✅ **Full Learning**: All skills acquired locally
@@ -769,6 +827,7 @@ When AZ-900 is complete and Azure budget becomes available:
 ### Free Tools & Services (Everything You Need)
 
 **Complete Development Stack at $0/month**:
+
 - ✅ Docker Desktop (free for education/learning)
 - ✅ Minikube (free Kubernetes)
 - ✅ SQL Server Developer Edition (free)
@@ -830,6 +889,7 @@ To maintain focus on learning objectives, the following are explicitly **NOT** i
 ### Best Practices
 
 #### Development Workflow
+
 - 💻 **Commit Frequently**: Small, atomic commits with clear messages
 - 💻 **Branch Strategy**: Feature branches from main, PRs for review
 - 💻 **Code Reviews**: Self-review before pushing, peer review when possible
@@ -837,6 +897,7 @@ To maintain focus on learning objectives, the following are explicitly **NOT** i
 - 💻 **Documentation**: Update docs as you build features
 
 #### Learning Strategies
+
 - 📚 **Time Boxing**: Set specific time limits for research/debugging
 - 📚 **Active Learning**: Type code manually, don't just copy-paste
 - 📚 **Reflection**: Weekly review of what worked and what didn't
@@ -844,6 +905,7 @@ To maintain focus on learning objectives, the following are explicitly **NOT** i
 - 📚 **Breaks**: Take regular breaks to prevent burnout
 
 #### Technical Excellence
+
 - 🛠️ **Start Simple**: Get it working, then make it better
 - 🛠️ **Refactor Often**: Clean code as understanding improves
 - 🛠️ **Monitor Early**: Add logging and metrics from the start
@@ -857,6 +919,7 @@ To maintain focus on learning objectives, the following are explicitly **NOT** i
 ### Project Completion Checklist
 
 #### Functional Requirements
+
 - [ ] Complete food ordering workflow (browse → order → track)
 - [ ] Restaurant management interface
 - [ ] User authentication and authorization
@@ -864,6 +927,7 @@ To maintain focus on learning objectives, the following are explicitly **NOT** i
 - [ ] Real-time notifications
 
 #### Technical Requirements
+
 - [ ] All microservices deployed and running
 - [ ] CI/CD pipeline fully automated
 - [ ] Monitoring and observability operational
@@ -871,6 +935,7 @@ To maintain focus on learning objectives, the following are explicitly **NOT** i
 - [ ] API documentation complete
 
 #### Quality Metrics
+
 - [ ] >70% code coverage
 - [ ] <500ms average API response time
 - [ ] Zero critical security vulnerabilities
@@ -878,6 +943,7 @@ To maintain focus on learning objectives, the following are explicitly **NOT** i
 - [ ] Kubernetes health checks green
 
 #### Learning Outcomes
+
 - [ ] Demonstrable proficiency in all stack technologies
 - [ ] Understanding of microservices patterns
 - [ ] Ability to deploy and manage cloud infrastructure
@@ -893,6 +959,7 @@ Methy represents more than a food delivery platform—it's a **comprehensive lea
 ### Why This Matters
 
 In an industry where practical experience is valued above all, Methy provides:
+
 - 🎯 **Portfolio-Ready Project**: Demonstrate real-world capabilities to employers
 - 🎯 **Full-Stack Expertise**: Master the complete development lifecycle
 - 🎯 **Modern Technologies**: Work with current, in-demand tools and frameworks
@@ -936,12 +1003,13 @@ Ready to begin? Here's how to start:
 
 ### Version History
 
-| Version | Date | Author | Changes | Approved By |
-|---------|------|--------|---------|-------------|
-| 1.0 | April 30, 2026 | Sagar Pandit | Initial product vision document | - |
-| 1.1 | December 22, 2026 | Sagar Pandit | Approved target design: services, identity, messaging, roadmap | Sagar Pandit |
+| Version | Date              | Author       | Changes                                                        | Approved By  |
+| ------- | ----------------- | ------------ | -------------------------------------------------------------- | ------------ |
+| 1.0     | April 30, 2026    | Sagar Pandit | Initial product vision document                                | -            |
+| 1.1     | December 22, 2026 | Sagar Pandit | Approved target design: services, identity, messaging, roadmap | Sagar Pandit |
 
 ### Official Documentation
+
 - 📘 [Angular Documentation](https://angular.dev)
 - 📘 [Angular Material](https://material.angular.io)
 - 📘 [.NET Documentation](https://docs.microsoft.com/dotnet)
@@ -951,18 +1019,21 @@ Ready to begin? Here's how to start:
 - 📘 [Kubernetes Documentation](https://kubernetes.io/docs)
 
 ### Learning Resources
+
 - 🎓 [Microsoft Learn - Azure Fundamentals](https://docs.microsoft.com/learn/azure)
 - 🎓 [Pluralsight - .NET Microservices](https://www.pluralsight.com)
 - 🎓 [Angular University](https://angular-university.io)
 - 🎓 [GitHub Actions Documentation](https://docs.github.com/actions)
 
 ### Architecture Patterns
+
 - 📖 "Microservices Patterns" by Chris Richardson
 - 📖 "Clean Architecture" by Robert C. Martin
 - 📖 "Designing Data-Intensive Applications" by Martin Kleppmann
 - 📖 "Building Microservices" by Sam Newman
 
 ### Tools & Extensions
+
 - 🔧 [GitHub Copilot](https://github.com/features/copilot)
 - 🔧 [Azure CLI](https://docs.microsoft.com/cli/azure)
 - 🔧 [kubectl](https://kubernetes.io/docs/reference/kubectl)
@@ -970,6 +1041,7 @@ Ready to begin? Here's how to start:
 - 🔧 [DBeaver](https://dbeaver.io) or Azure Data Studio
 
 ### Community & Support
+
 - 💬 [Stack Overflow](https://stackoverflow.com)
 - 💬 [Angular Community Discord](https://discord.gg/angular)
 - 💬 [.NET Community Discord](https://discord.gg/dotnet)
@@ -1056,11 +1128,13 @@ A: Use GitHub Projects or a simple checklist. Document your learnings in a READM
 ---
 
 ### Document Review Schedule
+
 - **Next Review**: End of Phase 2 (Week 10)
 - **Review Frequency**: After each major phase or when significant changes occur
 - **Approval Required**: Architecture changes, technology stack modifications, scope adjustments
 
 ### Related Documents
+
 - 📄 System Architecture Design (TBD)
 - 📄 Database Schema & ERD (TBD)
 - 📄 API Specification (TBD)
@@ -1068,6 +1142,7 @@ A: Use GitHub Projects or a simple checklist. Document your learnings in a READM
 - 📄 Deployment Runbooks (TBD)
 
 ### Change Control Process
+
 1. **Propose**: Submit change request with rationale
 2. **Review**: Assess impact on timeline, cost, learning objectives
 3. **Approve**: Document owner approval required for major changes

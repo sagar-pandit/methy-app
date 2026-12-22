@@ -8,3 +8,14 @@ dist/
 package-lock.json
 yarn.lock
 pnpm-lock.yaml
+
+# Generated and updated by Spec Kit
+.claude/skills/
+.github/agents/
+.github/copilot-instructions.md
+.github/prompts/
+.specify/
+
+# Historical records
+docs/prompts/
+specs/
