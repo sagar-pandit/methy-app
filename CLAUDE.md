@@ -6,6 +6,11 @@ Learning project: .NET 10 microservices backend, Angular frontend. Project rules
 
 If the constitution's versions or tools disagree with the project files (`package.json`, `*.csproj`), the project files are current.
 
+## Target design
+
+`docs/architecture/target-architecture.md` and its ADRs are the approved design. The code is still
+the Phase 1 scaffold. Where older docs or specs disagree with the design, the design wins.
+
 ## Build
 
 ```sh

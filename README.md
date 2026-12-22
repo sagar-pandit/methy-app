@@ -4,14 +4,23 @@ A microservices-based food delivery platform built with .NET 10, Angular 21, and
 
 ---
 
+## Target Design
+
+The approved architecture is in
+[docs/architecture/target-architecture.md](docs/architecture/target-architecture.md): a YARP
+gateway, Catalog, Ordering, Payment, Delivery and Notification services, Keycloak, Redis and
+RabbitMQ. **It is not built yet.** The rest of this file describes the code as it is today.
+
+---
+
 ## Overview
 
-Methy is a full-stack food delivery application consisting of:
+Methy is a full-stack food delivery application. The current scaffold consists of:
 
 - **7 ASP.NET Core microservices** — Gateway, User, Restaurant, Order, Payment, Notification, Delivery
 - **Angular 21 SPA** — standalone components, Material 3 design system, SCSS, ESLint
-- **SQL Server 2022** — per-service databases (logical separation, shared container in dev)
-- **RabbitMQ** — async event bus for inter-service communication
+- **SQL Server 2022** — one shared `methy` database today (one per service in the target design)
+- **RabbitMQ** — runs in Docker Compose; no service publishes or consumes yet
 - **Docker Compose V2** — single-command local environment
 
 ---
@@ -41,8 +50,8 @@ cd methy-app
 ### 2. Configure environment variables
 
 ```bash
-cp .env.example .env
-# Edit .env and set SA_PASSWORD and RABBITMQ credentials
+cp .env.example infra/docker/.env
+# Edit infra/docker/.env and set SA_PASSWORD and RABBITMQ credentials
 ```
 
 ### 3. Start all services
