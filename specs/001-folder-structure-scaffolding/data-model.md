@@ -16,10 +16,10 @@ The top-level .NET build artifact that references all backend projects.
 
 | Field | Value |
 |-------|-------|
-| File | `backend/Methy.sln` |
-| Format | MSBuild Solution (`.sln`) |
+| File | `backend/Methy.slnx` |
+| Format | XML solution (`.slnx`) |
 | Solution folders | `src` (8 projects), `tests` (8 projects) |
-| Build command | `dotnet build Methy.sln` from `backend/` |
+| Build command | `dotnet build Methy.slnx` from `backend/` |
 | Test command | `dotnet test` from `backend/` |
 
 **Invariants**:
@@ -114,12 +114,13 @@ An XUnit project co-located (logically) with its source project, discovering and
 ```
 <ProjectName>.Tests/
 ├── <ProjectName>.Tests.csproj  ← references source project + xunit packages
-└── UnitTest1.cs                ← default placeholder test class
+├── ScaffoldTests.cs            ← placeholder test class
+└── ServiceEndpointTests.cs     ← /health and /metrics tests (FR-051; Web API projects only)
 ```
 
 **Invariants**:
 - Each test project references its corresponding source project via `<ProjectReference>`
-- All 8 test projects are included in `Methy.sln` under the `tests` solution folder
+- All 8 test projects are included in `Methy.slnx` under the `tests` solution folder
 - `dotnet test` from `backend/` discovers and runs all 8 test projects (even if empty)
 
 ---
@@ -133,7 +134,7 @@ A standalone .NET + Playwright project for browser-based end-to-end testing.
 | Project name | `Methy.E2E` |
 | Framework | XUnit + Microsoft.Playwright, .NET 10 |
 | Physical path | `e2e/Methy.E2E.csproj` |
-| Relationship to solution | **NOT in `Methy.sln`** — runs independently |
+| Relationship to solution | **NOT in `Methy.slnx`** — runs independently |
 
 **Structure**:
 ```
@@ -146,7 +147,7 @@ e2e/
 ```
 
 **Invariants**:
-- NOT referenced by `Methy.sln`
+- NOT referenced by `Methy.slnx`
 - Requires full running stack (`docker compose up`) before execution
 - `playwright.config.ts` configures Chromium as the default browser
 
@@ -158,7 +159,7 @@ The Angular CLI workspace containing the Methy frontend application.
 
 | Field | Value |
 |-------|-------|
-| Angular version | 19 LTS |
+| Angular version | 21 |
 | Angular Material | 3 (MDC-based) |
 | Architecture | Standalone-first (no NgModules) |
 | Physical path | `frontend/methy-app/` |
@@ -191,12 +192,12 @@ frontend/methy-app/
     │   ├── environment.ts                ← production (placeholder API URL)
     │   └── environment.development.ts   ← development (http://localhost:5000)
     └── styles/
-        └── _theme.scss                  ← Orange + Deep Purple M3 theme
+        └── _theme.scss                  ← Orange + Violet M3 theme
 ```
 
 **Theme configuration** (FR-014):
 - Primary palette: `mat.$orange-palette`
-- Tertiary palette: `mat.$deep-purple-palette`
+- Tertiary palette: `mat.$violet-palette`
 - Light theme: default
 - Dark theme: `prefers-color-scheme: dark` media query
 
@@ -250,31 +251,16 @@ YAML files describing the desired state of the system in a Kubernetes cluster (M
 **File inventory**:
 ```
 infra/k8s/
-├── namespace.yml                      ← apiVersion: v1, kind: Namespace
-├── deployments/
-│   ├── gateway-deployment.yml        ← 1 replica, image: methy-gateway:latest
-│   ├── user-deployment.yml
-│   ├── restaurant-deployment.yml
-│   ├── order-deployment.yml
-│   ├── payment-deployment.yml
-│   ├── notification-deployment.yml
-│   └── delivery-deployment.yml
-├── services/
-│   ├── gateway-service.yml           ← ClusterIP, targetPort matches FR-032
-│   ├── user-service.yml
-│   ├── restaurant-service.yml
-│   ├── order-service.yml
-│   ├── payment-service.yml
-│   ├── notification-service.yml
-│   └── delivery-service.yml
-└── ingress/
-    └── methy-ingress.yml             ← Nginx ingress, routes /* to gateway
+├── namespace.yaml      ← apiVersion: v1, kind: Namespace
+├── deployments.yaml    ← 7 Deployments, 1 replica each, containerPort 8080
+├── services.yaml       ← 7 ClusterIP Services, port 80 → targetPort 8080
+└── ingress.yaml        ← Nginx ingress: /api/<domain> to each service, everything else to the gateway
 ```
 
 **Invariants**:
 - All manifests use `namespace: methy`
 - All Deployment manifests reference the `methy` namespace
-- Ports in K8s service manifests match the FR-032 port table
+- Containers listen on 8080 inside the cluster; the FR-032 ports apply to local development only
 - All manifests are syntactically valid YAML (pods will CrashLoopBackOff until real code — acceptable at scaffold)
 
 ---
@@ -282,7 +268,7 @@ infra/k8s/
 ## Entity Relationships
 
 ```
-Solution (Methy.sln)
+Solution (Methy.slnx)
   ├── contains → MicroserviceProject[7]
   │     └── references → SharedLibrary (Methy.Shared)
   ├── contains → TestProject[8]

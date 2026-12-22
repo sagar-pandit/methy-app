@@ -94,7 +94,7 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 **Frontend Structure**
 
 - **FR-013**: The scaffold MUST create an Angular 21 workspace under `frontend/methy-app/` with Angular Material 3 installed and configured
-- **FR-014**: A custom Angular Material 3 theme MUST be defined in `_theme.scss` using the M3 theming API (`mat.define-theme()` with `mat.theme()` mixin) with Orange as the primary palette, Deep Purple as the tertiary palette, and system-default error/neutral palettes; both light and dark color schemes MUST be configured via `prefers-color-scheme` media query or class-based toggle
+- **FR-014**: A custom Angular Material 3 theme MUST be defined in `_theme.scss` using the M3 theming API (`mat.define-theme()` with `mat.theme()` mixin) with Orange as the primary palette, Violet as the tertiary palette, and system-default error/neutral palettes; both light and dark color schemes MUST be configured via `prefers-color-scheme` media query or class-based toggle
 - **FR-015**: The Angular app MUST use standalone-first architecture (Angular 21 default): no `AppModule`, `CoreModule`, or `SharedModule`; providers configured via `app.config.ts`; authentication interceptor stubbed as a functional `HttpInterceptorFn` and route guards stubbed as functional `CanActivateFn`/`CanMatchFn`; shared Material components declared as standalone components in a `shared/` folder
 - **FR-016**: Feature area placeholder folders MUST exist under `frontend/methy-app/src/app/features/` for: `restaurants`, `orders`, `delivery`, `admin`, `profile`; each folder MUST contain a placeholder `README.md` naming the feature area's domain responsibility (no NgModules — standalone-first architecture)
 - **FR-017**: Angular environments MUST be configured for `development` (local API gateway URL) and `production` (placeholder)
@@ -128,7 +128,7 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 - **FR-032**: Each service MUST use a fixed, documented port assignment across `appsettings.Development.json`, `docker-compose.yml`, and Prometheus scrape config: API Gateway=5000, User Service=5001, Restaurant Service=5002, Order Service=5003, Payment Service=5004, Notification Service=5005, Delivery Service=5006; `Methy.Shared` is a library with no port
 - **FR-033**: The repository MUST contain the following top-level structural directories: `docs/` with subdirectories `architecture/` (for ADRs and diagrams) and `guides/` (for setup and contribution guides); `api/` at the repository root (for hand-written, contract-first OpenAPI 3.0 YAML stubs per service — defined before implementation per Constitution Principle IV). Each subdirectory MUST contain a placeholder `README.md` describing its purpose
 - **FR-034**: A `.editorconfig` file MUST exist at the repository root defining: indent style (spaces), indent size (2 for JSON/YAML/HTML, 4 for C#/TypeScript), end-of-line (LF), charset (utf-8), and trim trailing whitespace
-- **FR-038**: A `.nvmrc` file MUST exist at the repository root pinning the Node.js version to `20` (LTS) for consistent frontend tooling across environments; Angular 21 officially supports Node 20 LTS
+- **FR-038**: A `.nvmrc` file MUST exist at the repository root pinning the Node.js version to `26` (LTS) for consistent frontend tooling across environments; Angular 21 supports Node 24 and later
 - **FR-039**: A `CONTRIBUTING.md` file MUST exist at the repository root documenting: branch naming conventions, commit message format (conventional commits), PR workflow, code quality gates (tests pass, lint clean, no TODOs without linked issues), and how to run the full local stack
 - **FR-040**: `infra/docker/docker-compose.yml` MUST use Docker Compose profiles: core services (SQL Server, RabbitMQ, microservices) have **no profile assigned** and start with a plain `docker compose up`; observability services (Prometheus, Grafana, Jaeger) are assigned to the `observability` profile and only start when explicitly requested via `docker compose --profile observability up`. This enables developers with 8GB RAM to run the essential stack without observability overhead
 
@@ -164,6 +164,11 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 **License**
 
 - **FR-049**: A `LICENSE` file MUST exist at the repository root containing the MIT license text with the current year and "Sagar Pandit" as the copyright holder
+
+**Service Observability & Tests**
+
+- **FR-050**: Every Web API project MUST write structured JSON logs through `ILogger` with Serilog, expose Prometheus metrics at `/metrics`, and create OpenTelemetry traces, exported over OTLP to Jaeger when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. The shared setup MUST live in `Methy.Shared`
+- **FR-051**: Every Web API project MUST have automated tests for its `/health` and `/metrics` endpoints that run without external services
 
 ### Placeholder Definitions
 
@@ -394,7 +399,7 @@ Physical layout under `backend/`:
 
 ## Assumptions
 
-- Developer has all prerequisites installed as listed in the product vision document (Docker Desktop, .NET 10 SDK, Node.js 20 LTS, Angular CLI 19, Git)
+- Developer has all prerequisites installed as listed in the product vision document (Docker Desktop, .NET 10 SDK, Node.js 26 LTS, Angular CLI 21, Git)
 - Docker Desktop has at least 8GB RAM allocated (16GB recommended for full stack including observability). Running `docker compose up` (no profile flag) starts core services comfortably on 8GB; adding `--profile observability` requires 16GB
 - Ports 4200 (Angular), 1433 (SQL Server), 5672/15672 (RabbitMQ), 5000 (Gateway), 5001 (User), 5002 (Restaurant), 5003 (Order), 5004 (Payment), 5005 (Notification), 5006 (Delivery), 9090 (Prometheus), 3000 (Grafana), 16686 (Jaeger) are available on the local machine
 - The project is being developed on Windows 10/11 with PowerShell as the primary shell
@@ -412,6 +417,6 @@ Physical layout under `backend/`:
 - Q: Should the Angular 21 scaffold use NgModule-based architecture (CoreModule/SharedModule) or standalone-first architecture? → A: Standalone-first (Angular 21 default) — no AppModule/CoreModule/SharedModule; providers via app.config.ts; standalone components throughout
 - Q: Should Docker Compose use a single shared network or segmented networks (backend/monitoring)? → A: Single network — all containers on one `methy-network` bridge network (simplicity for Phase 1)
 - Q: Which OS runner should GitHub Actions workflows use? → A: `ubuntu-latest` — 1:1 free-tier minute consumption, faster Docker builds, .NET 10 and Angular build cross-platform
-- Q: What color palette should the Angular Material theme use? → A: Orange primary, Deep Purple accent — food delivery brand association, accessible contrast, both native Material Design 3 palettes; light and dark mode variants
+- Q: What color palette should the Angular Material theme use? → A: Orange primary, Violet accent — food delivery brand association, accessible contrast, both native Material Design 3 palettes; light and dark mode variants
 - Q: Should microservice port assignments be fixed in the spec or deferred to planning? → A: Fixed — Gateway=5000, User=5001, Restaurant=5002, Order=5003, Payment=5004, Notification=5005, Delivery=5006
 - Q: Why does docker.yml trigger on every push rather than only on PRs? → A: Triggers alongside build.yml on every push to catch broken Dockerfiles immediately, not only at PR time

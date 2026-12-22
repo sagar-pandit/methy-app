@@ -3,6 +3,7 @@ obj/
 node_modules/
 dist/
 *.sln
+*.slnx
 *.csproj
 package-lock.json
 yarn.lock

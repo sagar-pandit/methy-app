@@ -1,8 +1,9 @@
 -- Methy platform database initialization
--- This script runs when the SQL Server container starts for the first time.
+-- The sql-init container runs this on every `docker compose up`, so it must be safe to repeat.
 -- Tables will be created by Entity Framework Core migrations in later phases.
 
-CREATE DATABASE methy;
+IF DB_ID(N'methy') IS NULL
+    CREATE DATABASE methy;
 GO
 
 -- Future tables (Phase 2+):

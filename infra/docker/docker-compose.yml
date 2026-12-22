@@ -36,7 +36,8 @@ services:
       start_period: 30s
 
   sql-init:
-    image: mcr.microsoft.com/mssql-tools:latest
+    # Same image as sql-server: it ships the sqlcmd used below.
+    image: mcr.microsoft.com/mssql/server:2022-latest
     depends_on:
       sql-server:
         condition: service_healthy
@@ -47,7 +48,8 @@ services:
     entrypoint: ['/bin/bash', '-c']
     command:
       - |
-        /opt/mssql-tools18/bin/sqlcmd -S sql-server -U sa -P "$${SA_PASSWORD:-YourStrong!Passw0rd}" -C -i /init.sql
+        set -e
+        /opt/mssql-tools18/bin/sqlcmd -b -S sql-server -U sa -P "$${SA_PASSWORD:-YourStrong!Passw0rd}" -C -i /init.sql
         echo "Database initialization complete."
     environment:
       SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
@@ -86,6 +88,7 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
     healthcheck:
       test: ['CMD-SHELL', 'dotnet --info > /dev/null || exit 1']
       interval: 15s
@@ -109,6 +112,7 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
     healthcheck:
       test: ['CMD-SHELL', 'dotnet --info > /dev/null || exit 1']
       interval: 15s
@@ -132,6 +136,7 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
     healthcheck:
       test: ['CMD-SHELL', 'dotnet --info > /dev/null || exit 1']
       interval: 15s
@@ -155,6 +160,7 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
     healthcheck:
       test: ['CMD-SHELL', 'dotnet --info > /dev/null || exit 1']
       interval: 15s
@@ -178,6 +184,7 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
     healthcheck:
       test: ['CMD-SHELL', 'dotnet --info > /dev/null || exit 1']
       interval: 15s
@@ -201,6 +208,7 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
     healthcheck:
       test: ['CMD-SHELL', 'dotnet --info > /dev/null || exit 1']
       interval: 15s
@@ -224,6 +232,7 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
     healthcheck:
       test: ['CMD-SHELL', 'dotnet --info > /dev/null || exit 1']
       interval: 15s
@@ -266,5 +275,6 @@ services:
       - observability
     ports:
       - '16686:16686'
+      - '4317:4317'
     networks:
       - methy-network

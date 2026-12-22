@@ -93,7 +93,7 @@ Methy provides a "Goldilocks" learning environment—complex enough to demonstra
 ### Primary Users
 - **Aspiring Full-Stack Developers**: Building comprehensive skills
 - **Backend Developers**: Learning .NET 10 and microservices architecture
-- **Frontend Developers**: Advancing Angular 19 expertise
+- **Frontend Developers**: Advancing Angular 21 expertise
 - **DevOps Engineers**: Implementing CI/CD and cloud infrastructure
 - **Self-learners**: Using GitHub Copilot and modern AI-assisted development
 
@@ -152,7 +152,7 @@ Before starting this project, participants should have:
 ### Learning Objectives
 
 1. **Frontend Mastery**
-   - Progress from basic to senior-level Angular 19 proficiency
+   - Progress from basic to senior-level Angular 21 proficiency
    - Master Angular Material Design components and theming
    - Implement component architecture, state management, and testing
    - Apply security best practices (XSS prevention, CSP, secure HTTP)
@@ -217,7 +217,7 @@ Before starting this project, participants should have:
 
 ### Technical Capabilities
 
-#### Frontend (Angular 19 + Material Design)
+#### Frontend (Angular 21 + Material Design)
 - **UI Framework**: Material Design 3 components (buttons, cards, dialogs, tables, forms)
 - **Responsive Design**: Mobile-first approach with Material layout system (flexbox, grid)
 - **Accessibility**: WCAG 2.1 AA compliance, ARIA labels, keyboard navigation
@@ -225,7 +225,7 @@ Before starting this project, participants should have:
 - **State Management**: Angular Signals (primary) or NgRx for complex scenarios
 - **Real-time Features**: WebSocket integration for live order updates
 - **PWA Capabilities**: Offline support, push notifications, installable app
-- **Testing**: Unit tests (Jasmine/Jest), component tests, E2E (Playwright/Cypress)
+- **Testing**: Unit tests (Vitest), component tests, E2E (Playwright/Cypress)
 - **Performance**: Lazy loading, virtual scrolling, optimized change detection
 
 #### Backend (.NET 10 Microservices)
@@ -420,7 +420,7 @@ Backend (.NET):
 - Strong typing and tooling
 - Enterprise adoption
 
-#### Why Angular 19 + Material Design?
+#### Why Angular 21 + Material Design?
 - Enterprise framework with strong conventions
 - Angular Material provides production-ready, accessible UI components
 - Material Design 3 offers modern, consistent design language

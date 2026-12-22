@@ -51,9 +51,9 @@ Before opening a PR, all of the following must pass:
 ```powershell
 # Backend
 cd backend
-dotnet build Methy.sln          # Zero errors, zero warnings
+dotnet build Methy.slnx          # Zero errors, zero warnings
 dotnet test                      # All tests pass
-dotnet format Methy.sln --verify-no-changes   # No formatting issues
+dotnet format Methy.slnx --verify-no-changes   # No formatting issues
 
 # Frontend
 cd frontend/methy-app
