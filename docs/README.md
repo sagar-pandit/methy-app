@@ -13,6 +13,7 @@ Architecture decisions, technical guides, and product context.
 ## Key Documents
 
 - [Product Vision](product-vision.md) — high-level goals and domain context
+- [Target Architecture](architecture/target-architecture.md) — approved design and decision records
 - [Folder Structure](architecture/folder-structure.md) — monorepo layout explanation
 - [Why Monorepo?](architecture/why-monorepo.md) — ADR for monorepo vs polyrepo decision
 
