@@ -73,7 +73,7 @@ methy-app/                               ← repository root
 │   ├── Tests/                           ← one file per user journey
 │   └── PageObjects/                     ← page object models
 │
-├── frontend/                            ← Angular 21 + Material Design 3
+├── frontend/                            ← Angular 22 + Material Design 3
 │   └── methy-app/
 │       ├── angular.json
 │       ├── eslint.config.js
