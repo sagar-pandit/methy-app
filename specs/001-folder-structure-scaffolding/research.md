@@ -87,11 +87,11 @@ ENTRYPOINT ["dotnet", "Methy.Services.User.dll"]
 
 ---
 
-## Decision 5: Angular 19 Standalone-First Architecture
+## Decision 5: Angular 21 Standalone-First Architecture
 
 **Decision**: No NgModules (no AppModule, CoreModule, SharedModule). `app.config.ts` for providers. All components are standalone. Functional interceptors (`HttpInterceptorFn`) and guards (`CanActivateFn`, `CanMatchFn`).
 
-**Rationale**: Angular 19 default scaffolding is standalone-first. Avoids the NgModule boilerplate that Angular 17+ deprecates. Functional interceptors/guards are simpler to test (pure functions). This is the "right way" for Angular 19 and aligns with Constitution Principle I (Learning First — learn the current paradigm).
+**Rationale**: Angular 21 default scaffolding is standalone-first. Avoids the NgModule boilerplate that Angular 17+ deprecates. Functional interceptors/guards are simpler to test (pure functions). This is the "right way" for Angular 21 and aligns with Constitution Principle I (Learning First — learn the current paradigm).
 
 **Alternatives considered**: NgModule-based architecture — rejected; Angular team has deprecated NgModules as the primary pattern as of Angular 17.
 
@@ -99,9 +99,9 @@ ENTRYPOINT ["dotnet", "Methy.Services.User.dll"]
 
 ## Decision 6: Angular Material 3 Custom Theme
 
-**Decision**: Use `mat.define-theme()` with `$color` parameter using `mat.m3-theme-palette-from-preset()` for Orange (primary) and Deep Purple (tertiary). Apply with `mat.theme()` mixin in `_theme.scss`. Both light and dark color schemes via `prefers-color-scheme` media query.
+**Decision**: Use `mat.define-theme()` with `$color` parameter using `mat.m3-theme-palette-from-preset()` for Orange (primary) and Violet (tertiary). Apply with `mat.theme()` mixin in `_theme.scss`. Both light and dark color schemes via `prefers-color-scheme` media query.
 
-**Rationale**: Angular Material 3 (MDC-based) requires M3 theming API — the legacy `mat-palette()` approach is incompatible. Orange and Deep Purple are first-class M3 color preset palettes with full tonal range support. Using `prefers-color-scheme` follows the M3 spec and avoids custom class toggle complexity at scaffold stage.
+**Rationale**: Angular Material 3 (MDC-based) requires M3 theming API — the legacy `mat-palette()` approach is incompatible. Orange and Violet are first-class M3 color preset palettes with full tonal range support. Using `prefers-color-scheme` follows the M3 spec and avoids custom class toggle complexity at scaffold stage.
 
 **Key SCSS pattern**:
 ```scss
@@ -111,7 +111,7 @@ $methy-theme: mat.define-theme((
   color: (
     theme-type: light,
     primary: mat.$orange-palette,
-    tertiary: mat.$deep-purple-palette,
+    tertiary: mat.$violet-palette,
   ),
 ));
 
@@ -125,7 +125,7 @@ html {
       color: (
         theme-type: dark,
         primary: mat.$orange-palette,
-        tertiary: mat.$deep-purple-palette,
+        tertiary: mat.$violet-palette,
       ),
     )));
   }
@@ -140,7 +140,7 @@ html {
 
 **Decision**: `ubuntu-latest` for all workflows (build.yml, docker.yml, deploy.yml).
 
-**Rationale**: GitHub free tier bills Linux at 1:1 minute ratio (Windows = 2x, macOS = 10x). .NET 10 and Angular 19 both build cross-platform. Docker builds on Linux are faster. 2000 free minutes/month provides ample CI budget for Phase 1 development pace.
+**Rationale**: GitHub free tier bills Linux at 1:1 minute ratio (Windows = 2x, macOS = 10x). .NET 10 and Angular 21 both build cross-platform. Docker builds on Linux are faster. 2000 free minutes/month provides ample CI budget for Phase 1 development pace.
 
 **Alternatives considered**: `windows-latest` — rejected; 2x minute consumption, no benefit for a cross-platform stack.
 
@@ -172,8 +172,8 @@ html {
 
 ## Decision 10: Playwright .NET for E2E (Standalone Project)
 
-**Decision**: `e2e/Methy.E2E.csproj` targets `.NET 10`, references `Microsoft.Playwright` NuGet, uses XUnit as the test framework. NOT added to `Methy.sln` — runs independently against the full running stack.
+**Decision**: `e2e/Methy.E2E.csproj` targets `.NET 10`, references `Microsoft.Playwright` NuGet, uses XUnit as the test framework. NOT added to `Methy.slnx` — runs independently against the full running stack.
 
-**Rationale**: Playwright for .NET is the constitution-approved E2E tool (Principle III). Keeping it outside `Methy.sln` prevents accidental `dotnet test` runs in CI before the full stack is running. Page Object Model pattern (`PageObjects/` folder) teaches maintainable E2E testing.
+**Rationale**: Playwright for .NET is the constitution-approved E2E tool (Principle III). Keeping it outside `Methy.slnx` prevents accidental `dotnet test` runs in CI before the full stack is running. Page Object Model pattern (`PageObjects/` folder) teaches maintainable E2E testing.
 
-**Alternatives considered**: Including in Methy.sln — rejected; would require `dotnet test` to skip E2E project in unit/integration CI step, adding complexity. Playwright TypeScript — rejected; C# is the primary language, keeping it consistent with backend skills.
+**Alternatives considered**: Including in Methy.slnx — rejected; would require `dotnet test` to skip E2E project in unit/integration CI step, adding complexity. Playwright TypeScript — rejected; C# is the primary language, keeping it consistent with backend skills.

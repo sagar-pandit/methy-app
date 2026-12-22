@@ -1,4 +1,16 @@
 {
-  "integration": "copilot",
-  "version": "0.8.4.dev0"
+  "version": "1.5.1",
+  "integration_state_schema": 1,
+  "installed_integrations": [
+    "copilot",
+    "claude"
+  ],
+  "integration_settings": {
+    "claude": {
+      "script": "ps",
+      "invoke_separator": "-"
+    }
+  },
+  "integration": "claude",
+  "default_integration": "claude"
 }

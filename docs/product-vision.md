@@ -1,10 +1,10 @@
 # Methy Food Delivery Platform - Product Vision Document
 
-**Version**: 1.0  
+**Version**: 1.1  
 **Date**: April 30, 2026  
 **Status**: Approved  
 **Document Owner**: Sagar Pandit  
-**Last Review**: April 30, 2026
+**Last Review**: December 22, 2026
 
 ---
 
@@ -93,7 +93,7 @@ Methy provides a "Goldilocks" learning environment—complex enough to demonstra
 ### Primary Users
 - **Aspiring Full-Stack Developers**: Building comprehensive skills
 - **Backend Developers**: Learning .NET 10 and microservices architecture
-- **Frontend Developers**: Advancing Angular 19 expertise
+- **Frontend Developers**: Advancing Angular 21 expertise
 - **DevOps Engineers**: Implementing CI/CD and cloud infrastructure
 - **Self-learners**: Using GitHub Copilot and modern AI-assisted development
 
@@ -124,7 +124,7 @@ Before starting this project, participants should have:
 - 💻 **Computer**: Windows 10/11, 8GB RAM minimum (16GB recommended for Docker)
 - 💻 **Required Software**: 
   - Visual Studio Code with extensions
-  - Node.js 20 LTS (pinned via `.nvmrc`)
+  - Node.js 26 LTS (pinned via `.nvmrc`)
   - .NET 10 SDK
   - Docker Desktop (primary development environment)
   - Git for Windows
@@ -152,7 +152,7 @@ Before starting this project, participants should have:
 ### Learning Objectives
 
 1. **Frontend Mastery**
-   - Progress from basic to senior-level Angular 19 proficiency
+   - Progress from basic to senior-level Angular 21 proficiency
    - Master Angular Material Design components and theming
    - Implement component architecture, state management, and testing
    - Apply security best practices (XSS prevention, CSP, secure HTTP)
@@ -211,13 +211,13 @@ Before starting this project, participants should have:
 
 #### Delivery Operations
 - Driver assignment
-- Route optimization
+- Route optimization (out of scope for the current target design)
 - Real-time tracking
 - Delivery status updates
 
 ### Technical Capabilities
 
-#### Frontend (Angular 19 + Material Design)
+#### Frontend (Angular 21 + Material Design)
 - **UI Framework**: Material Design 3 components (buttons, cards, dialogs, tables, forms)
 - **Responsive Design**: Mobile-first approach with Material layout system (flexbox, grid)
 - **Accessibility**: WCAG 2.1 AA compliance, ARIA labels, keyboard navigation
@@ -225,19 +225,18 @@ Before starting this project, participants should have:
 - **State Management**: Angular Signals (primary) or NgRx for complex scenarios
 - **Real-time Features**: WebSocket integration for live order updates
 - **PWA Capabilities**: Offline support, push notifications, installable app
-- **Testing**: Unit tests (Jasmine/Jest), component tests, E2E (Playwright/Cypress)
+- **Testing**: Unit tests (Vitest), component tests, E2E (Playwright/Cypress)
 - **Performance**: Lazy loading, virtual scrolling, optimized change detection
 
 #### Backend (.NET 10 Microservices)
 - RESTful Web APIs
 - Microservices decomposition:
-  - User Service
-  - Restaurant Service
-  - Order Service
+  - Catalog Service
+  - Ordering Service (with a Kitchen module)
   - Payment Service
-  - Notification Service
   - Delivery Service
-- API Gateway pattern
+  - Notification Service
+- API Gateway / backend-for-frontend (YARP)
 - Event-driven communication
 - Entity Framework Core with SQL Server 2022
 
@@ -278,7 +277,7 @@ Before starting this project, participants should have:
 - Real-time alerting
 
 #### Security
-- JWT-based authentication
+- Keycloak login, session cookie in the browser, JWT between gateway and services
 - Role/policy-based authorization
 - HTTPS enforcement
 - Input validation and sanitization
@@ -333,39 +332,20 @@ Before starting this project, participants should have:
 
 ### High-Level Architecture
 
-The Methy platform follows a **cloud-native microservices architecture**:
+The full design, with its decision records, is in
+[architecture/target-architecture.md](architecture/target-architecture.md). It is the target, not
+yet built.
 
+```mermaid
+flowchart LR
+  WEB[Angular app] -->|HTTPS| GW[Gateway / BFF: YARP]
+  WEB -->|login| KC[Keycloak]
+  GW --> C[Catalog] & O[Ordering] & P[Payment] & D[Delivery] & N[Notification]
+  C & O & P & D <-->|commands and events| MQ[[RabbitMQ]]
+  MQ --> N
+  C & O & P & D & N --> DB[(SQL Server: one database per service)]
+  GW & D & N --> R[(Redis)]
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    Angular Frontend                     │
-│            (Material Design + PWA)                      │
-└────────────────────┬────────────────────────────────────┘
-                     │ HTTPS
-                     ↓
-┌─────────────────────────────────────────────────────────┐
-│                    API Gateway                          │
-│              (Authentication, Routing)                  │
-└────────────────────┬────────────────────────────────────┘
-                     │
-        ┌────────────┼────────────┬─────────────┐
-        ↓            ↓            ↓             ↓
-    ┌───────┐   ┌───────┐   ┌───────┐    ┌─────────┐
-    │ User  │   │Restaurant│ │ Order │    │Delivery │
-    │Service│   │ Service│   │Service│    │Service  │
-    └───┬───┘   └───┬───┘   └───┬───┘    └────┬────┘
-        │           │           │             │
-        └───────────┴───────────┴─────────────┘
-                     │
-        ┌────────────┼────────────┐
-        ↓            ↓            ↓
-    ┌────────┐  ┌──────────┐  ┌─────────┐
-    │SQL     │  │ RabbitMQ │  │ Docker  │
-    │Server  │  │ (Message │  │ (Local  │
-    │        │  │  Broker) │  │  Infra) │
-    └────────┘  └──────────┘  └─────────┘
-```
-
-**Reference**: Detailed architecture diagrams will be created in Phase 1.
 
 ---
 
@@ -375,12 +355,12 @@ The Methy platform follows a **cloud-native microservices architecture**:
 - Domain-driven service boundaries
 - Independent deployment and scaling
 - API Gateway for unified entry point
-- Service-to-service communication via events and APIs
+- Service-to-service communication only through RabbitMQ commands and events
 
 #### 2. Event-Driven Design
 - RabbitMQ for asynchronous messaging (local-first; Azure Service Bus deferred)
 - Saga pattern for distributed transactions
-- Event sourcing where appropriate
+- Transactional outbox and idempotent inbox
 - Dead-letter queues for failed messages
 
 #### 3. Design Patterns & Best Practices
@@ -392,7 +372,7 @@ The Methy platform follows a **cloud-native microservices architecture**:
 
 #### 4. API Design
 - RESTful conventions
-- OpenAPI/Swagger documentation
+- OpenAPI for REST; AsyncAPI for messages and SignalR
 - Versioning strategy (URL or header-based)
 - Pagination for large datasets
 - HATEOAS principles where applicable
@@ -420,7 +400,7 @@ Backend (.NET):
 - Strong typing and tooling
 - Enterprise adoption
 
-#### Why Angular 19 + Material Design?
+#### Why Angular 21 + Material Design?
 - Enterprise framework with strong conventions
 - Angular Material provides production-ready, accessible UI components
 - Material Design 3 offers modern, consistent design language
@@ -496,11 +476,11 @@ The implementation follows an **8-phase progressive approach** spanning 36 weeks
 ```
 Phase 1: Foundation (Weeks 1-4)
     ↓
-Phase 2: Core Backend Services (Weeks 5-10)
+Phase 2: Browse and Sign In (Weeks 5-10)
     ↓
-Phase 3: Frontend Foundation (Weeks 11-14)
+Phase 3: Ordering and Payment (Weeks 11-14)
     ↓
-Phase 4: Advanced Backend Features (Weeks 15-20)
+Phase 4: Delivery and Live Updates (Weeks 15-20)
     ↓
 Phase 5: Cloud & Containerization (Weeks 21-24)
     ↓
@@ -534,49 +514,50 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 
 ---
 
-### Phase 2: Core Backend Services (Weeks 5-10)
-**Goal**: Implement foundational microservices
+### Phase 2: Browse and Sign In (Weeks 5-10)
+**Goal**: Deliver the first end-to-end slices
 
 **Deliverables**:
-- [ ] User Service (authentication, registration, profiles)
-- [ ] Restaurant Service (CRUD operations, menu management)
-- [ ] API Gateway implementation
+- [ ] Gateway/BFF with YARP
+- [ ] Catalog service (restaurants, menus, staff) with its own database
+- [ ] Angular Material theme and restaurant browsing
+- [ ] Keycloak login, with session cookie at the gateway
 - [ ] Entity Framework Core integration
 - [ ] Unit and integration tests
-- [ ] Swagger documentation
+- [ ] OpenAPI documentation
 
-**Learning Focus**: .NET Web APIs, EF Core, testing, API design
-
----
-
-### Phase 3: Frontend Foundation (Weeks 11-14)
-**Goal**: Build Angular application foundation
-
-**Deliverables**:
-- [ ] Angular project structure
-- [ ] Angular Material setup and custom theme
-- [ ] Authentication module (JWT integration)
-- [ ] Restaurant browsing and search with Material components
-- [ ] Menu display and filtering using Material tables/cards
-- [ ] Responsive UI/UX with Material layout system
-- [ ] Frontend unit tests
-
-**Learning Focus**: Angular architecture, Material Design components, theming, component design, HTTP services, testing
+**Learning Focus**: .NET Web APIs, EF Core, Angular, identity, API design
 
 ---
 
-### Phase 4: Advanced Backend Features (Weeks 15-20)
-**Goal**: Complete remaining microservices
+### Phase 3: Ordering and Payment (Weeks 11-14)
+**Goal**: Place and pay for an order reliably
 
 **Deliverables**:
-- [ ] Order Service (placement, tracking)
-- [ ] Payment Service integration (mock/test mode)
-- [ ] Notification Service using RabbitMQ (pub/sub patterns)
-- [ ] Delivery Service (assignment, tracking)
-- [ ] Event-driven communication with RabbitMQ
+- [ ] Ordering service, including the Kitchen module
+- [ ] Payment service with a mock provider
+- [ ] RabbitMQ commands and events with outbox, inbox and dead-letter queues
+- [ ] Order saga, deadlines, void and refund paths
+- [ ] Checkout and restaurant screens in Angular
+- [ ] Failure tests: duplicate payment, late webhook, broker outage
+- [ ] AsyncAPI documentation
+
+**Learning Focus**: Sagas, messaging, idempotency, consistency
+
+---
+
+### Phase 4: Delivery and Live Updates (Weeks 15-20)
+**Goal**: Complete the order lifecycle
+
+**Deliverables**:
+- [ ] Delivery service with simulated drivers
+- [ ] Notification service (live order updates, email)
+- [ ] SignalR hubs with a Redis backplane
+- [ ] Driver race test
 - [ ] Circuit breaker and retry policies (Polly)
+- [ ] Responsive UI for customer, restaurant and admin
 
-**Learning Focus**: Microservices patterns, event-driven architecture, resilience
+**Learning Focus**: Real-time communication, concurrency, resilience
 
 **Azure Status**: ⏸️ Azure Service Bus deferred (using RabbitMQ locally)
 
@@ -595,7 +576,7 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 - [ ] RabbitMQ setup for local message queue and pub/sub patterns
 - [ ] Azure Functions Core Tools (local serverless development)
 - [ ] Infrastructure as Code with Terraform (syntax learning, local apply)
-- [ ] Local load balancing with Nginx or Traefik
+- [ ] Gateway API or a maintained ingress controller, routing to the gateway
 
 **Learning Focus**: Docker, Kubernetes, container orchestration, message queuing, IaC
 
@@ -656,7 +637,7 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 - [ ] Code refactoring and cleanup
 - [ ] Comprehensive documentation
 - [ ] API versioning implementation
-- [ ] Load testing and benchmarks
+- [ ] Load testing at 5,800 requests/s (1,000 visitors per minute)
 - [ ] Final architecture review
 
 **Learning Focus**: Performance tuning, security best practices, documentation
@@ -735,7 +716,7 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 | **Monitoring** | Grafana + Prometheus | ✅ Same dashboards/queries | → Azure Monitor/App Insights |
 | **CI/CD** | GitHub Actions | ✅ Production-quality | → Keep GitHub Actions (free) |
 | **Static Hosting** | Local dev server | ✅ Same app | → Azure Static Web Apps |
-| **Load Balancer** | Nginx/Traefik | ✅ Same concepts | → Azure Load Balancer |
+| **Load Balancer** | Gateway API / YARP | ✅ Same concepts | → Azure Load Balancer |
 
 **Total Project Cost**: **$0/month** ✅  
 **Learning Coverage**: **100%** ✅  
@@ -958,6 +939,7 @@ Ready to begin? Here's how to start:
 | Version | Date | Author | Changes | Approved By |
 |---------|------|--------|---------|-------------|
 | 1.0 | April 30, 2026 | Sagar Pandit | Initial product vision document | - |
+| 1.1 | December 22, 2026 | Sagar Pandit | Approved target design: services, identity, messaging, roadmap | Sagar Pandit |
 
 ### Official Documentation
 - 📘 [Angular Documentation](https://angular.dev)

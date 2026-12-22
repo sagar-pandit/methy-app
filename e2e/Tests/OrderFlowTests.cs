@@ -16,7 +16,7 @@ public class OrderFlowTests : IAsyncLifetime
 
     private const string BaseUrl = "http://localhost:4200";
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
@@ -27,7 +27,7 @@ public class OrderFlowTests : IAsyncLifetime
         _page = await _context.NewPageAsync();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _context.DisposeAsync();
         await _browser.DisposeAsync();

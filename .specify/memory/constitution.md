@@ -1,22 +1,13 @@
-<!-- Sync Impact Report
-  Version: 0.0.0 → 1.0.0
-  Modified principles: N/A (initial creation)
-  Added sections: Core Principles (7), Technology Stack, Development Workflow, Governance
-  Removed sections: None
-  Templates requiring updates:
-    - .specify/templates/plan-template.md ✅ No changes needed (Constitution Check section already exists)
-    - .specify/templates/spec-template.md ✅ No changes needed (generic template)
-    - .specify/templates/tasks-template.md ✅ No changes needed (generic template)
-  Follow-up TODOs: None
--->
-
 # Methy Constitution
 
 ## Core Principles
 
 ### I. Learning First (NON-NEGOTIABLE)
 
-Every implementation decision MUST prioritize understanding over optimization. Code MUST serve as both functional software and educational reference. Pattern adoption MUST be justified by learning value, not production necessity. Over-engineering for hypothetical scale is prohibited. Features exist to teach, not to ship.
+Every implementation decision MUST prioritize understanding over optimization. Code MUST serve as both functional software and educational reference. Pattern adoption MUST be justified by learning value, not production necessity. Scale patterns (replicas, caching, autoscaling, load tests) are allowed
+when they serve the stated load target of 1,000 visitors per minute, recorded in
+`docs/architecture/target-architecture.md`. Over-engineering for unstated or hypothetical scale is
+prohibited. Features exist to teach, not to ship.
 
 **Rationale**: This is a learning project. If a decision does not advance skill development, it does not belong here.
 
@@ -28,19 +19,25 @@ All code MUST be readable without extensive comments. Choose clarity over clever
 
 ### III. Test-Driven Quality
 
-Tests MUST accompany all new code. Minimum 70% code coverage across the codebase. Backend: XUnit for unit and integration tests. Frontend: Jasmine/Jest for unit tests, Playwright/Cypress for E2E. Tests MUST be independently runnable without external services (use mocks/test doubles). CI pipeline MUST fail on test failures—no exceptions.
+Tests MUST accompany all new code. Minimum 70% code coverage across the codebase. Backend: XUnit for unit and integration tests. Frontend: Vitest for unit tests, Playwright/Cypress for E2E. Unit tests MUST run without external services (use mocks/test doubles). Integration tests MAY use real dependencies in disposable local containers that the tests start and remove themselves (Testcontainers); they MUST NOT depend on shared, remote or already running services. E2E and load tests run against the local stack. CI pipeline MUST fail on test failures—no exceptions.
 
 **Rationale**: Tests provide immediate feedback, catch regressions, and document expected behavior. They are the safety net that enables confident refactoring.
 
-### IV. API-First Design
+### IV. Contract-First Design
 
-All microservice interfaces MUST be defined as OpenAPI/Swagger contracts before implementation begins. Backend and frontend MUST communicate exclusively through documented REST APIs. API versioning strategy MUST be established and followed. Breaking changes MUST be communicated through version increments. All endpoints MUST include request/response validation.
+Every interface MUST have a documented contract before implementation begins: OpenAPI for REST,
+AsyncAPI for RabbitMQ messages and SignalR. Frontend and backend MUST communicate only through the
+gateway, using REST and, for live updates, SignalR. Services MUST communicate with each other only
+through RabbitMQ commands and events, never by direct call. API versioning strategy MUST be
+established and followed. Breaking changes MUST be communicated through version increments. All
+endpoints and message handlers MUST validate their input.
 
-**Rationale**: API contracts decouple frontend and backend development, enable parallel work, and enforce clear service boundaries.
+**Rationale**: Contracts decouple the frontend and the services, enable parallel work, and enforce
+clear service boundaries.
 
 ### V. Security by Default
 
-Secrets MUST NEVER be committed to version control—use dotnet user-secrets, .env files (gitignored), or GitHub Secrets. All inputs MUST be validated at system boundaries. JWT authentication MUST be implemented for all protected endpoints. HTTPS MUST be enforced. SQL injection, XSS, and CSRF protections are mandatory. Dependencies MUST be kept updated to patch known vulnerabilities.
+Secrets MUST NEVER be committed to version control—use dotnet user-secrets, .env files (gitignored), or GitHub Secrets. All inputs MUST be validated at system boundaries. JWT authentication MUST be implemented for all protected endpoints. Browsers are the one exception at the edge: they hold an HTTP-only session cookie with the gateway, which forwards a JWT to services. HTTPS MUST be enforced. SQL injection, XSS, and CSRF protections are mandatory. Dependencies MUST be kept updated to patch known vulnerabilities.
 
 **Rationale**: Security is not a feature to add later; it is a discipline from day one. Insecure patterns in learning code become insecure habits in production.
 
@@ -58,24 +55,30 @@ All development MUST run on local infrastructure with zero cloud costs. Azure se
 
 ## Technology Stack
 
-**Frontend**: Angular 19 LTS + Angular Material (Material Design 3)
+**Frontend**: Angular 21 + Angular Material (Material Design 3)
 - State management: Angular Signals (primary); NgRx only if justified
-- Testing: Jasmine/Jest (unit), Playwright/Cypress (E2E)
+- Testing: Vitest (unit), Playwright/Cypress (E2E)
 - Build: Angular CLI, TypeScript strict mode
 
 **Backend**: .NET 10 LTS (ASP.NET Core Web API)
 - ORM: Entity Framework Core
 - Testing: XUnit
+- Gateway/BFF: YARP
+- Identity: Keycloak (local)
+- Live updates: SignalR
+- Messaging client: RabbitMQ.Client with our own outbox and inbox (no MassTransit)
 - Resilience: Polly (circuit breaker, retry)
 - Logging: Serilog + ILogger
 
-**Database**: SQL Server 2022 Developer Edition (local)
+**Database**: SQL Server 2022 Developer Edition (local), one database and login per service
+
+**Cache and backplane**: Redis (sessions and live data kept separate)
 
 **Infrastructure** (all local):
 - Docker Desktop + Docker Compose
 - Minikube (Kubernetes)
 - RabbitMQ (message broker)
-- Nginx/Traefik (load balancer/ingress)
+- Gateway API or a maintained ingress controller (not community ingress-nginx)
 
 **CI/CD**: GitHub Actions (free tier: 2000 minutes/month)
 
@@ -94,7 +97,7 @@ All development MUST run on local infrastructure with zero cloud costs. Azure se
 **Code Quality Gates**:
 - All tests MUST pass before merge
 - Linting MUST pass (ESLint for Angular, Roslyn analyzers for .NET)
-- Swagger documentation MUST be current
+- OpenAPI and AsyncAPI documentation MUST be current
 - No TODO items in merged code without linked issue
 
 **Phase Progression**:
@@ -129,4 +132,4 @@ This constitution supersedes all ad-hoc decisions. Any development practice, too
 - Complexity MUST be justified against Principle II (Simplicity)
 - Cloud resource usage MUST be justified against Principle VII (Local-First)
 
-**Version**: 1.0.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-04-30
+**Version**: 2.0.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-22

@@ -15,8 +15,8 @@ Install all of the following before running any setup command:
 |------|---------|-------------|
 | Git | Latest | https://git-scm.com/downloads |
 | .NET SDK | 10.0.x | https://dotnet.microsoft.com/download/dotnet/10.0 |
-| Node.js | 20 LTS | https://nodejs.org/ (use `.nvmrc` with `nvm use`) |
-| Angular CLI | 19.x | `npm install -g @angular/cli@19` |
+| Node.js | 26 LTS | https://nodejs.org/ (use `.nvmrc` with `nvm use`) |
+| Angular CLI | 21.x | `npm install -g @angular/cli@21` |
 | Docker Desktop | Latest | https://www.docker.com/products/docker-desktop |
 | PowerShell | 7+ | https://github.com/PowerShell/PowerShell/releases |
 
@@ -25,8 +25,8 @@ Install all of the following before running any setup command:
 **Verify prerequisites**:
 ```powershell
 dotnet --version      # should print 10.0.x
-node --version        # should print v20.x.x
-ng version            # should show Angular CLI: 19.x
+node --version        # should print v26.x.x
+ng version            # should show Angular CLI: 21.x
 docker --version      # should print Docker version 24+
 ```
 
@@ -116,7 +116,7 @@ docker compose --profile observability up -d
 
 ```powershell
 cd backend
-dotnet build Methy.sln
+dotnet build Methy.slnx
 # Expected: Build succeeded. 0 Warning(s). 0 Error(s).
 
 dotnet test
@@ -148,7 +148,7 @@ docker compose build
 
 | Task | Command |
 |------|---------|
-| Build backend | `cd backend && dotnet build Methy.sln` |
+| Build backend | `cd backend && dotnet build Methy.slnx` |
 | Run tests | `cd backend && dotnet test` |
 | Start core stack | `cd infra/docker && docker compose up -d` |
 | Start full stack | `cd infra/docker && docker compose --profile observability up -d` |
@@ -156,7 +156,7 @@ docker compose build
 | Start Angular dev server | `cd frontend/methy-app && ng serve` |
 | Reset environment | `.\scripts\reset.ps1` |
 | Seed local database | `.\scripts\seed-db.ps1` |
-| Format .NET code | `cd backend && dotnet format Methy.sln` |
+| Format .NET code | `cd backend && dotnet format Methy.slnx` |
 
 ---
 
@@ -201,7 +201,7 @@ cd frontend/methy-app
 npx ng serve
 ```
 
-Or reinstall the matching global CLI version: `npm install -g @angular/cli@19`
+Or reinstall the matching global CLI version: `npm install -g @angular/cli@21`
 
 ---
 
@@ -211,7 +211,7 @@ Or reinstall the matching global CLI version: `npm install -g @angular/cli@19`
 
 **Fix**: Use nvm to switch to the pinned version:
 ```powershell
-nvm use   # reads .nvmrc (Node 20)
+nvm use   # reads .nvmrc (Node 26)
 ```
 
 ---
