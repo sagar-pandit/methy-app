@@ -8,15 +8,6 @@
       "name": "methy"
     }
   ],
-  "permissions": [
-    {
-      "user": "guest",
-      "vhost": "methy",
-      "configure": ".*",
-      "write": ".*",
-      "read": ".*"
-    }
-  ],
   "exchanges": [
     {
       "name": "methy.events",
