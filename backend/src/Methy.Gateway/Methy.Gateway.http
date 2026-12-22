@@ -1,6 +1,0 @@
-@Methy.Gateway_HostAddress = http://localhost:5130
-
-GET {{Methy.Gateway_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
