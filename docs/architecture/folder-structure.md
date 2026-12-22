@@ -39,8 +39,7 @@ methy-app/                               ← repository root
 │   ├── prompts/                         ← Spec Kit prompts for Copilot
 │   └── workflows/
 │       ├── build.yml                    ← build, test and lint
-│       ├── docker.yml                   ← Docker image builds
-│       └── deploy.yml                   ← deployment (placeholder)
+│       └── docker.yml                   ← Docker image builds
 │
 ├── api/                                 ← contract-first OpenAPI stubs, one per service
 │
@@ -53,7 +52,6 @@ methy-app/                               ← repository root
 │   ├── src/
 │   │   ├── Methy.Gateway/               ← API Gateway (port 5000)
 │   │   │   ├── Methy.Gateway.csproj
-│   │   │   ├── Methy.Gateway.http
 │   │   │   ├── Program.cs
 │   │   │   ├── Dockerfile
 │   │   │   ├── Properties/launchSettings.json
@@ -121,7 +119,6 @@ methy-app/                               ← repository root
 │   ├── README.md
 │   ├── product-vision.md
 │   ├── architecture/                    ← target design, ADRs, flows/, this file
-│   ├── guides/                          ← setup and contribution guides
 │   └── prompts/                         ← prompts used in Spec Kit planning
 │
 └── specs/                               ← Spec Kit feature specifications
