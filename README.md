@@ -138,6 +138,8 @@ methy/
 
 Ensure Docker Desktop has at least 2 GB RAM allocated. The SA_PASSWORD must meet SQL Server complexity requirements (uppercase, lowercase, digit, special char, 8+ chars).
 
+SQL Server data is kept in a Docker volume, so a new SA_PASSWORD only applies to a new volume. Run `./scripts/reset.ps1` to start again with an empty database.
+
 ### `ng add @angular/material` fails
 
 Run `npm install` in `frontend/methy-app/` first. Ensure you are on Node.js 26.x.
