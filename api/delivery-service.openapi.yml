@@ -3,7 +3,7 @@ info:
   title: Methy Delivery Service
   description: |
     Manages delivery assignments, real-time driver tracking, and delivery status
-    updates for the Methy platform. Integrates with the Order Service via RabbitMQ events.
+    updates for the Methy platform. Integrates with the Ordering Service via RabbitMQ events.
     Full API contract will be defined in Phase 7 (Delivery Tracking).
   version: '0.1.0'
   contact:

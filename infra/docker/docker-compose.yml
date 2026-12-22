@@ -134,30 +134,11 @@ services:
       rabbitmq-init:
         condition: service_completed_successfully
 
-  methy-user:
+  methy-catalog:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.User/Dockerfile
-    image: methy-user:local
-    ports:
-      - '5001:8080'
-    networks:
-      - methy-network
-    environment:
-      ASPNETCORE_ENVIRONMENT: Production
-      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
-    healthcheck: *app-healthcheck
-    depends_on:
-      sql-init:
-        condition: service_completed_successfully
-      rabbitmq-init:
-        condition: service_completed_successfully
-
-  methy-restaurant:
-    build:
-      context: ../../backend
-      dockerfile: src/Methy.Services.Restaurant/Dockerfile
-    image: methy-restaurant:local
+      dockerfile: src/Methy.Services.Catalog/Dockerfile
+    image: methy-catalog:local
     ports:
       - '5002:8080'
     networks:
@@ -172,11 +153,11 @@ services:
       rabbitmq-init:
         condition: service_completed_successfully
 
-  methy-order:
+  methy-ordering:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Order/Dockerfile
-    image: methy-order:local
+      dockerfile: src/Methy.Services.Ordering/Dockerfile
+    image: methy-ordering:local
     ports:
       - '5003:8080'
     networks:

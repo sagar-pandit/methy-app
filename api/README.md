@@ -7,9 +7,8 @@ This directory contains OpenAPI 3.0 specifications for all Methy platform micros
 | File                               | Service              | Port |
 | ---------------------------------- | -------------------- | ---- |
 | `gateway.openapi.yml`              | API Gateway          | 5000 |
-| `user-service.openapi.yml`         | User Service         | 5001 |
-| `restaurant-service.openapi.yml`   | Restaurant Service   | 5002 |
-| `order-service.openapi.yml`        | Order Service        | 5003 |
+| `catalog-service.openapi.yml`      | Catalog Service      | 5002 |
+| `ordering-service.openapi.yml`     | Ordering Service     | 5003 |
 | `payment-service.openapi.yml`      | Payment Service      | 5004 |
 | `notification-service.openapi.yml` | Notification Service | 5005 |
 | `delivery-service.openapi.yml`     | Delivery Service     | 5006 |

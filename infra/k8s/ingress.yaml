@@ -12,25 +12,18 @@ spec:
     - host: methy.local
       http:
         paths:
-          - path: /api/users(/|$)(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: methy-user
-                port:
-                  number: 80
           - path: /api/restaurants(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: methy-restaurant
+                name: methy-catalog
                 port:
                   number: 80
           - path: /api/orders(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: methy-order
+                name: methy-ordering
                 port:
                   number: 80
           - path: /api/payments(/|$)(.*)

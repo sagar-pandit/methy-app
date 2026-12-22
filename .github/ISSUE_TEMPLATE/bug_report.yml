@@ -50,9 +50,8 @@ body:
       label: Affected service
       options:
         - Gateway
-        - User Service
-        - Restaurant Service
-        - Order Service
+        - Catalog Service
+        - Ordering Service
         - Payment Service
         - Notification Service
         - Delivery Service

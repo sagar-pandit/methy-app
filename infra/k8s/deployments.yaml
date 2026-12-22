@@ -45,23 +45,23 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: methy-user
+  name: methy-catalog
   namespace: methy
   labels:
-    app: methy-user
+    app: methy-catalog
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: methy-user
+      app: methy-catalog
   template:
     metadata:
       labels:
-        app: methy-user
+        app: methy-catalog
     spec:
       containers:
-        - name: methy-user
-          image: methy-user:latest
+        - name: methy-catalog
+          image: methy-catalog:latest
           ports:
             - containerPort: 8080
           env:
@@ -84,62 +84,23 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: methy-restaurant
+  name: methy-ordering
   namespace: methy
   labels:
-    app: methy-restaurant
+    app: methy-ordering
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: methy-restaurant
+      app: methy-ordering
   template:
     metadata:
       labels:
-        app: methy-restaurant
+        app: methy-ordering
     spec:
       containers:
-        - name: methy-restaurant
-          image: methy-restaurant:latest
-          ports:
-            - containerPort: 8080
-          env:
-            - name: ASPNETCORE_ENVIRONMENT
-              value: Production
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: 8080
-            initialDelaySeconds: 10
-            periodSeconds: 5
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: 8080
-            initialDelaySeconds: 30
-            periodSeconds: 10
-
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: methy-order
-  namespace: methy
-  labels:
-    app: methy-order
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: methy-order
-  template:
-    metadata:
-      labels:
-        app: methy-order
-    spec:
-      containers:
-        - name: methy-order
-          image: methy-order:latest
+        - name: methy-ordering
+          image: methy-ordering:latest
           ports:
             - containerPort: 8080
           env:

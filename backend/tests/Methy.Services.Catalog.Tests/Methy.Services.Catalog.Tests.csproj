@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Methy.Services.Order\Methy.Services.Order.csproj" />
+    <ProjectReference Include="..\..\src\Methy.Services.Catalog\Methy.Services.Catalog.csproj" />
   </ItemGroup>
 
 </Project>

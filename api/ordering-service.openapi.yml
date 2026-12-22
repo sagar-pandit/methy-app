@@ -1,22 +1,22 @@
 openapi: '3.0.3'
 info:
-  title: Methy Restaurant Service
+  title: Methy Ordering Service
   description: |
-    Manages restaurant listings, menus, categories, and availability for the Methy platform.
-    Handles restaurant search, menu browsing, and item management.
-    Full API contract will be defined in Phase 3 (Restaurant Browsing & Menu Display).
+    Manages the full order lifecycle for the Methy platform: cart management,
+    order placement, order status tracking, and order history.
+    Full API contract will be defined in Phase 4 (Order Placement & Tracking).
   version: '0.1.0'
   contact:
     name: Sagar Pandit
 servers:
-  - url: http://localhost:5002
+  - url: http://localhost:5003
     description: Local development
 paths:
   /health:
     get:
       summary: Health check
-      description: Returns the health status of the Restaurant Service. Used by Docker and Kubernetes health probes.
-      operationId: getRestaurantServiceHealth
+      description: Returns the health status of the Ordering Service. Used by Docker and Kubernetes health probes.
+      operationId: getOrderingServiceHealth
       tags:
         - Health
       responses:

@@ -4,18 +4,18 @@ WORKDIR /src
 
 # Copy solution and props files first (layer caching)
 COPY Directory.Build.props Directory.Packages.props ./
-COPY src/Methy.Services.Restaurant/Methy.Services.Restaurant.csproj src/Methy.Services.Restaurant/
+COPY src/Methy.Services.Catalog/Methy.Services.Catalog.csproj src/Methy.Services.Catalog/
 COPY src/Methy.Shared/Methy.Shared.csproj src/Methy.Shared/
 
-RUN dotnet restore src/Methy.Services.Restaurant/Methy.Services.Restaurant.csproj
+RUN dotnet restore src/Methy.Services.Catalog/Methy.Services.Catalog.csproj
 
-COPY src/Methy.Services.Restaurant/ src/Methy.Services.Restaurant/
+COPY src/Methy.Services.Catalog/ src/Methy.Services.Catalog/
 COPY src/Methy.Shared/ src/Methy.Shared/
 
-RUN dotnet publish src/Methy.Services.Restaurant/Methy.Services.Restaurant.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish src/Methy.Services.Catalog/Methy.Services.Catalog.csproj -c Release -o /app/publish --no-restore
 
 # Runtime stage — minimal ASP.NET Core image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "Methy.Services.Restaurant.dll"]
+ENTRYPOINT ["dotnet", "Methy.Services.Catalog.dll"]

@@ -19,12 +19,10 @@ jobs:
         include:
           - service: Methy.Gateway
             image: methy-gateway
-          - service: Methy.Services.User
-            image: methy-user
-          - service: Methy.Services.Restaurant
-            image: methy-restaurant
-          - service: Methy.Services.Order
-            image: methy-order
+          - service: Methy.Services.Catalog
+            image: methy-catalog
+          - service: Methy.Services.Ordering
+            image: methy-ordering
           - service: Methy.Services.Payment
             image: methy-payment
           - service: Methy.Services.Notification
