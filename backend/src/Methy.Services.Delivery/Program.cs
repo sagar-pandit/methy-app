@@ -1,5 +1,8 @@
+using Methy.Shared;
+
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddObservability();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
@@ -9,6 +12,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseObservability();
 
 app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
