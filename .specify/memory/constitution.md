@@ -55,7 +55,7 @@ All development MUST run on local infrastructure with zero cloud costs. Azure se
 
 ## Technology Stack
 
-**Frontend**: Angular 21 + Angular Material (Material Design 3)
+**Frontend**: Angular 22 + Angular Material (Material Design 3)
 - State management: Angular Signals (primary); NgRx only if justified
 - Testing: Vitest (unit), Playwright/Cypress (E2E)
 - Build: Angular CLI, TypeScript strict mode
@@ -132,4 +132,4 @@ This constitution supersedes all ad-hoc decisions. Any development practice, too
 - Complexity MUST be justified against Principle II (Simplicity)
 - Cloud resource usage MUST be justified against Principle VII (Local-First)
 
-**Version**: 2.0.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-22
+**Version**: 2.0.1 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-23
