@@ -1,6 +1,6 @@
 # Methy — Food Delivery Platform
 
-A microservices-based food delivery platform built with .NET 10, Angular 21, and Docker.
+A microservices-based food delivery platform built with .NET 10, Angular 22, and Docker.
 
 ---
 
@@ -18,7 +18,7 @@ RabbitMQ. **It is not built yet.** The rest of this file describes the code as i
 Methy is a full-stack food delivery application. The current scaffold consists of:
 
 - **7 ASP.NET Core microservices** — Gateway, User, Restaurant, Order, Payment, Notification, Delivery
-- **Angular 21 SPA** — standalone components, Material 3 design system, SCSS, ESLint
+- **Angular 22 SPA** — standalone components, Material 3 design system, SCSS, ESLint
 - **SQL Server 2022** — one shared `methy` database today (one per service in the target design)
 - **RabbitMQ** — runs in Docker Compose; no service publishes or consumes yet
 - **Docker Compose V2** — single-command local environment
@@ -31,7 +31,7 @@ Methy is a full-stack food delivery application. The current scaffold consists o
 | -------------- | --------------- | ----------------------------------------------------------------- |
 | .NET SDK       | 10.0.100        | [dot.net](https://dotnet.microsoft.com/download)                  |
 | Node.js        | 26.x LTS        | [nodejs.org](https://nodejs.org/)                                 |
-| Angular CLI    | 21.x            | `npm install -g @angular/cli@21`                                  |
+| Angular CLI    | 22.x            | `npm install -g @angular/cli@22`                                  |
 | Docker Desktop | 4.x             | [docker.com](https://www.docker.com/products/docker-desktop)      |
 | PowerShell     | 7.x             | [github.com/PowerShell](https://github.com/PowerShell/PowerShell) |
 
@@ -111,7 +111,7 @@ methy/
 │   │   └── Methy.Shared/      # Shared class library (DTOs, constants, helpers)
 │   └── tests/                 # XUnit test projects (1 per service)
 ├── frontend/
-│   └── methy-app/             # Angular 21 SPA (standalone, Material 3)
+│   └── methy-app/             # Angular 22 SPA (standalone, Material 3)
 │       └── src/app/
 │           ├── core/           # Auth interceptor, guards, services
 │           ├── shared/         # Standalone shared components, directives, pipes
