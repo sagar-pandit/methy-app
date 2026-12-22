@@ -5,16 +5,16 @@
 
 ## Summary
 
-Scaffold the complete Methy food delivery platform monorepo: 16 .NET 10 projects (8 ASP.NET Core Web API + class library sources, 8 XUnit test projects), 1 Angular 19 workspace with Angular Material 3 theme, 7 multi-stage Dockerfiles, Docker Compose V2 stack (core + observability profiles), Kubernetes manifests, 3 GitHub Actions CI/CD workflows, and all supporting configuration files. No business logic — every service contains only a health check endpoint and placeholder configuration.
+Scaffold the complete Methy food delivery platform monorepo: 16 .NET 10 projects (8 ASP.NET Core Web API + class library sources, 8 XUnit test projects), 1 Angular 21 workspace with Angular Material 3 theme, 7 multi-stage Dockerfiles, Docker Compose V2 stack (core + observability profiles), Kubernetes manifests, 3 GitHub Actions CI/CD workflows, and all supporting configuration files. No business logic — every service contains only a health check endpoint and placeholder configuration.
 
-**Approach**: Use `dotnet new` CLI for .NET projects, Angular CLI for the frontend workspace, and hand-authored YAML/JSON for infra config. All 49 functional requirements are mapped to concrete files and commands in the tasks list.
+**Approach**: Use `dotnet new` CLI for .NET projects, Angular CLI for the frontend workspace, and hand-authored YAML/JSON for infra config. All 51 functional requirements are mapped to concrete files and commands in the tasks list.
 
 ## Technical Context
 
-**Language/Version**: C# / .NET 10 LTS (backend); TypeScript / Angular 19 LTS (frontend)
-**Primary Dependencies**: ASP.NET Core Web API, XUnit, Angular 19, Angular Material 3, Docker Compose V2, Kubernetes YAML, GitHub Actions, Husky, Commitlint, Playwright (.NET)
+**Language/Version**: C# / .NET 10 LTS (backend); TypeScript / Angular 21 (frontend)
+**Primary Dependencies**: ASP.NET Core Web API, XUnit, Angular 21, Angular Material 3, Docker Compose V2, Kubernetes YAML, GitHub Actions, Husky, Commitlint, Playwright (.NET)
 **Storage**: SQL Server 2022 Developer Edition (Docker container); ephemeral Docker volumes for local dev
-**Testing**: XUnit (backend unit/integration), Playwright .NET (E2E, standalone project), Jasmine (Angular unit — default Angular CLI)
+**Testing**: XUnit (backend unit/integration), Playwright .NET (E2E, standalone project), Vitest (Angular unit — default Angular CLI)
 **Target Platform**: Windows 10/11 local development; ubuntu-latest GitHub Actions CI; Minikube (future K8s)
 **Project Type**: Monorepo scaffolding — 1 Angular SPA + 7 ASP.NET Core Web API microservices + 1 .NET class library
 **Performance Goals**: `dotnet build` < 30s; `docker compose up` (core) < 60s; full CI pipeline < 5 min; `docker compose --profile observability up` < 90s
@@ -29,10 +29,10 @@ Scaffold the complete Methy food delivery platform monorepo: 16 .NET 10 projects
 |-----------|--------|----------|
 | I. Learning First | ✅ PASS | Scaffold patterns are explicitly pedagogical: `Directory.Build.props`, health checks, Docker Compose profiles, observability setup teach real-world configuration skills |
 | II. Simplicity & Clarity | ✅ PASS | `dotnet new` defaults used; Angular CLI defaults used; no custom abstractions; every folder name is explicit and maps 1:1 to its domain |
-| III. Test-Driven Quality | ✅ PASS | 8 XUnit projects created alongside source (FR-003); CI builds and discovers all test projects on every push (FR-025); `dotnet test` succeeds from day one |
+| III. Test-Driven Quality | ✅ PASS | 8 XUnit projects created alongside source (FR-003); CI builds and discovers all test projects on every push (FR-025); `dotnet test` succeeds from day one; `/health` and `/metrics` tested in every service (FR-051) |
 | IV. API-First Design | ✅ PASS | `api/` directory with OpenAPI 3.0 stubs per service created before any implementation (FR-033); `GET /health` defined in each stub |
 | V. Security by Default | ✅ PASS | `.gitignore` excludes `.env.*`; `.env.example` documents all vars without real values (FR-029); Dependabot monitors all package ecosystems (FR-047); `.dockerignore` per service (FR-009) |
-| VI. Observable Systems | ✅ PASS | `/health` endpoint on all 7 Web APIs (FR-007); Prometheus scrape config for all services (FR-022); Grafana + Jaeger in observability Docker Compose profile (FR-035) |
+| VI. Observable Systems | ✅ PASS | `/health` endpoint on all 7 Web APIs (FR-007); Serilog, OpenTelemetry tracing and `/metrics` in every service via `Methy.Shared` (FR-050); Prometheus scrape config for all services (FR-022); Grafana + Jaeger in observability Docker Compose profile (FR-035) |
 | VII. Local-First Development | ✅ PASS | 100% local infrastructure — Docker Desktop, SQL Server container, RabbitMQ container, Minikube; zero Azure dependencies (FR-010, FR-035) |
 
 **Gate result**: All 7 principles pass. Proceeding to Phase 0.
@@ -102,7 +102,7 @@ Methy/                                   ← repository root
 │   └── delivery-service.openapi.yml
 │
 ├── backend/
-│   ├── Methy.sln                        ← FR-001
+│   ├── Methy.slnx                       ← FR-001
 │   ├── Directory.Build.props            ← FR-005
 │   ├── Directory.Packages.props         ← FR-006
 │   ├── src/
@@ -124,14 +124,14 @@ Methy/                                   ← repository root
 │       ├── Methy.Services.Delivery.Tests/
 │       └── Methy.Shared.Tests/
 │
-├── e2e/                                 ← FR-041 (standalone, NOT in Methy.sln)
+├── e2e/                                 ← FR-041 (standalone, NOT in Methy.slnx)
 │   ├── Methy.E2E.csproj
 │   ├── playwright.config.ts
 │   ├── Tests/
 │   └── PageObjects/
 │
 ├── frontend/
-│   └── methy-app/                       ← FR-013 Angular 19 workspace
+│   └── methy-app/                       ← FR-013 Angular 21 workspace
 │       ├── angular.json
 │       ├── package.json
 │       ├── tsconfig.json
@@ -152,7 +152,7 @@ Methy/                                   ← repository root
 │           │       └── profile/
 │           ├── environments/            ← FR-017
 │           └── styles/
-│               └── _theme.scss          ← FR-014 (Orange + Deep Purple M3 theme)
+│               └── _theme.scss          ← FR-014 (Orange + Violet M3 theme)
 │
 ├── infra/
 │   ├── docker/
@@ -163,10 +163,10 @@ Methy/                                   ← repository root
 │   │   └── sql/
 │   │       └── init.sql                 ← FR-037
 │   ├── k8s/
-│   │   ├── namespace.yml                ← FR-018
-│   │   ├── deployments/                 ← FR-019
-│   │   ├── services/                    ← FR-020
-│   │   └── ingress/                     ← FR-021
+│   │   ├── namespace.yaml               ← FR-018
+│   │   ├── deployments.yaml             ← FR-019
+│   │   ├── services.yaml                ← FR-020
+│   │   └── ingress.yaml                 ← FR-021
 │   └── observability/
 │       ├── prometheus/
 │       │   └── prometheus.yml           ← FR-022
@@ -174,7 +174,7 @@ Methy/                                   ← repository root
 │       └── jaeger/                      ← FR-024
 │
 ├── postman/                             ← FR-043
-│   ├── gateway.postman_collection.json
+│   ├── methy-gateway.postman_collection.json
 │   ├── [6 more service collections]
 │   └── methy-local.postman_environment.json
 │

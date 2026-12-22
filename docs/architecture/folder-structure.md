@@ -117,7 +117,7 @@ Methy/                                   ← repository root
 │           │   ├── environment.ts
 │           │   └── environment.development.ts
 │           └── styles/
-│               └── _theme.scss          ← M3 custom theme (Orange/Deep Purple)
+│               └── _theme.scss          ← M3 custom theme (Orange/Violet)
 │
 ├── infra/
 │   ├── docker/

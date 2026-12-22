@@ -1,15 +1,3 @@
-<!-- Sync Impact Report
-  Version: 0.0.0 → 1.0.0
-  Modified principles: N/A (initial creation)
-  Added sections: Core Principles (7), Technology Stack, Development Workflow, Governance
-  Removed sections: None
-  Templates requiring updates:
-    - .specify/templates/plan-template.md ✅ No changes needed (Constitution Check section already exists)
-    - .specify/templates/spec-template.md ✅ No changes needed (generic template)
-    - .specify/templates/tasks-template.md ✅ No changes needed (generic template)
-  Follow-up TODOs: None
--->
-
 # Methy Constitution
 
 ## Core Principles
@@ -28,7 +16,7 @@ All code MUST be readable without extensive comments. Choose clarity over clever
 
 ### III. Test-Driven Quality
 
-Tests MUST accompany all new code. Minimum 70% code coverage across the codebase. Backend: XUnit for unit and integration tests. Frontend: Jasmine/Jest for unit tests, Playwright/Cypress for E2E. Tests MUST be independently runnable without external services (use mocks/test doubles). CI pipeline MUST fail on test failures—no exceptions.
+Tests MUST accompany all new code. Minimum 70% code coverage across the codebase. Backend: XUnit for unit and integration tests. Frontend: Vitest for unit tests, Playwright/Cypress for E2E. Tests MUST be independently runnable without external services (use mocks/test doubles). CI pipeline MUST fail on test failures—no exceptions.
 
 **Rationale**: Tests provide immediate feedback, catch regressions, and document expected behavior. They are the safety net that enables confident refactoring.
 
@@ -58,9 +46,9 @@ All development MUST run on local infrastructure with zero cloud costs. Azure se
 
 ## Technology Stack
 
-**Frontend**: Angular 19 LTS + Angular Material (Material Design 3)
+**Frontend**: Angular 21 + Angular Material (Material Design 3)
 - State management: Angular Signals (primary); NgRx only if justified
-- Testing: Jasmine/Jest (unit), Playwright/Cypress (E2E)
+- Testing: Vitest (unit), Playwright/Cypress (E2E)
 - Build: Angular CLI, TypeScript strict mode
 
 **Backend**: .NET 10 LTS (ASP.NET Core Web API)
@@ -129,4 +117,4 @@ This constitution supersedes all ad-hoc decisions. Any development practice, too
 - Complexity MUST be justified against Principle II (Simplicity)
 - Cloud resource usage MUST be justified against Principle VII (Local-First)
 
-**Version**: 1.0.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-04-30
+**Version**: 1.0.1 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-22
