@@ -4,12 +4,12 @@ Thank you for contributing! This guide covers everything you need to get started
 
 ## Branch Naming
 
-| Type | Pattern | Example |
-|------|---------|---------|
-| Feature | `feature/<description>` | `feature/002-user-auth` |
-| Bug fix | `fix/<description>` | `fix/health-check-timeout` |
-| Documentation | `docs/<description>` | `docs/update-api-stubs` |
-| Chore | `chore/<description>` | `chore/update-dependencies` |
+| Type          | Pattern                 | Example                     |
+| ------------- | ----------------------- | --------------------------- |
+| Feature       | `feature/<description>` | `feature/002-user-auth`     |
+| Bug fix       | `fix/<description>`     | `fix/health-check-timeout`  |
+| Documentation | `docs/<description>`    | `docs/update-api-stubs`     |
+| Chore         | `chore/<description>`   | `chore/update-dependencies` |
 
 ## Commit Messages
 
@@ -17,17 +17,18 @@ This repo enforces [Conventional Commits](https://www.conventionalcommits.org/) 
 
 **Format**: `<type>(<scope>): <description>`
 
-| Type | When to use |
-|------|------------|
-| `feat` | New feature or capability |
-| `fix` | Bug fix |
-| `docs` | Documentation only |
-| `chore` | Tooling, dependencies, config |
+| Type       | When to use                             |
+| ---------- | --------------------------------------- |
+| `feat`     | New feature or capability               |
+| `fix`      | Bug fix                                 |
+| `docs`     | Documentation only                      |
+| `chore`    | Tooling, dependencies, config           |
 | `refactor` | Code change that isn't a fix or feature |
-| `test` | Adding or updating tests |
-| `ci` | CI/CD workflow changes |
+| `test`     | Adding or updating tests                |
+| `ci`       | CI/CD workflow changes                  |
 
 **Examples**:
+
 ```
 feat(user-service): add JWT authentication middleware
 fix(docker): correct SQL Server health check command

@@ -27,4 +27,6 @@ module.exports = {
       `npx prettier --write ${fileArgs}`,
     ];
   },
+
+  '*.{js,json,md,yml,yaml}': 'prettier --write',
 };

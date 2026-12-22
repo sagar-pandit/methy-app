@@ -3,6 +3,8 @@ name: Docker Build
 on:
   push:
     branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
   workflow_dispatch:
 
 jobs:
@@ -45,4 +47,5 @@ jobs:
           push: false
           tags: ${{ matrix.image }}:ci
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # Pull requests only read the cache, so they do not push out main's entries.
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}

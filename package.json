@@ -4,7 +4,9 @@
   "description": "Methy platform workspace — git hooks, linting, and commit enforcement",
   "private": true,
   "scripts": {
-    "prepare": "husky"
+    "prepare": "husky",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
