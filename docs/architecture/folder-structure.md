@@ -24,7 +24,7 @@ methy-app/                               ← repository root
 ├── .claude/skills/                      ← Spec Kit skills for Claude Code
 ├── .specify/                            ← Spec Kit constitution, templates, scripts
 ├── .husky/
-│   ├── pre-commit                       ← npx lint-staged
+│   ├── pre-commit                       ← blocks commits to main, then npx lint-staged
 │   └── commit-msg                       ← npx commitlint --edit $1
 ├── .vscode/                             ← extensions, settings, launch and task configs
 │
@@ -37,7 +37,7 @@ methy-app/                               ← repository root
 │   ├── agents/                          ← Spec Kit agents for Copilot
 │   ├── prompts/                         ← Spec Kit prompts for Copilot
 │   └── workflows/
-│       ├── build.yml                    ← formatting, build, tests, coverage and lint
+│       ├── build.yml                    ← formatting, build, tests, coverage, lint and workflow checks
 │       └── docker.yml                   ← Docker image builds
 │
 ├── api/                                 ← contract-first OpenAPI stubs, one per service
