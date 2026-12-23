@@ -33,6 +33,6 @@ public static class ServiceDefaultsExtensions
     private static Task WriteStatusAsJson(HttpContext context, HealthReport report)
     {
         context.Response.ContentType = "application/json";
-        return context.Response.WriteAsync($"{{\"status\":\"{report.Status}\"}}");
+        return context.Response.WriteAsync($"{{\"status\":\"{report.Status}\"}}", context.RequestAborted);
     }
 }
