@@ -20,8 +20,10 @@ Methy is a full-stack food delivery application. The current scaffold consists o
 - **6 ASP.NET Core microservices** — Gateway, Catalog, Ordering, Payment, Notification, Delivery
 - **Angular 22 SPA** — standalone components, Material 3 design system, SCSS, ESLint
 - **SQL Server 2022** — one shared `methy` database today (one per service in the target design)
-- **RabbitMQ** — runs in Docker Compose; no service publishes or consumes yet
-- **Docker Compose V2** — single-command local environment
+- **RabbitMQ** — starts with its exchange and queue set up; no service publishes or consumes yet
+- **Docker Compose V2** — single-command local environment with health checks on every service
+- **Observability** — structured logs, traces and metrics in every service, with optional Prometheus, Grafana and Jaeger
+- **GitHub Actions** — checks every pull request (see [Checks](#checks))
 
 ---
 
@@ -39,9 +41,11 @@ Methy is a full-stack food delivery application. The current scaffold consists o
 
 ## Quick Start
 
+Run every command from the repository root, in PowerShell.
+
 ### 1. Clone and set up
 
-```bash
+```powershell
 git clone https://github.com/sagar-pandit/methy-app.git
 cd methy-app
 ./scripts/setup.ps1
@@ -49,31 +53,58 @@ cd methy-app
 
 ### 2. Configure environment variables
 
-```bash
-cp .env.example infra/docker/.env
-# Edit infra/docker/.env and set SA_PASSWORD and RABBITMQ credentials
+```powershell
+Copy-Item .env.example infra/docker/.env
+# Edit infra/docker/.env and set SA_PASSWORD and the RabbitMQ credentials
 ```
 
 ### 3. Start all services
 
-```bash
-cd infra/docker
-docker compose up --build
+```powershell
+docker compose --project-directory infra/docker up --build
+```
+
+This also creates the `methy` database and imports the RabbitMQ definitions. To check a service, open its
+`/health` page, for example `http://localhost:5000/health`.
+
+To start Prometheus, Grafana and Jaeger as well:
+
+```powershell
+docker compose --project-directory infra/docker --profile observability up --build
 ```
 
 ### 4. Start the frontend
 
-```bash
-cd frontend/methy-app
-ng serve
+In a second terminal:
+
+```powershell
+npm --prefix frontend/methy-app start
 # Open http://localhost:4200
 ```
 
-### 5. Run backend tests
+### Stop or reset
 
-```bash
-dotnet test backend/Methy.slnx
+```powershell
+# Stop everything, including the monitoring tools; the database is kept
+docker compose --project-directory infra/docker --profile observability down
+
+# Delete all local data and start again empty
+./scripts/reset.ps1
 ```
+
+---
+
+## Checks
+
+```powershell
+dotnet test backend/Methy.slnx                                      # Backend tests
+npm --prefix frontend/methy-app test -- --watch=false --coverage    # Frontend tests with coverage
+npm run format:check                                                # Formatting; fix with: npm run format
+```
+
+CI runs these on every pull request, along with the builds, linting and all six Docker images. It fails
+if line coverage is below 70% for the backend or the frontend. The full list is in
+[CONTRIBUTING.md](CONTRIBUTING.md#code-quality-gates).
 
 ---
 
@@ -91,6 +122,11 @@ dotnet test backend/Methy.slnx
 | SQL Server           | 1433      | —                        |
 | RabbitMQ AMQP        | 5672      | —                        |
 | RabbitMQ Management  | 15672     | `http://localhost:15672` |
+| Prometheus \*        | 9090      | `http://localhost:9090`  |
+| Grafana \*           | 3000      | `http://localhost:3000`  |
+| Jaeger UI \*         | 16686     | `http://localhost:16686` |
+
+\* Only with the `observability` profile.
 
 ---
 
@@ -107,11 +143,11 @@ methy/
 │   │   ├── Methy.Services.Notification/
 │   │   ├── Methy.Services.Delivery/
 │   │   └── Methy.Shared/      # Shared logging, tracing and metrics setup
-│   └── tests/                 # XUnit test projects (1 per service)
+│   └── tests/                 # XUnit test projects (1 per project in src/)
 ├── frontend/
 │   └── methy-app/             # Angular 22 SPA (standalone, Material 3)
 │       └── src/app/
-│           ├── core/           # Auth interceptor, guards, services
+│           ├── core/           # Auth interceptor and guards
 │           ├── shared/         # Standalone shared components, directives, pipes
 │           └── features/       # Feature modules: restaurants, orders, delivery, admin, profile
 ├── e2e/                       # Playwright .NET end-to-end tests (standalone project)
@@ -121,6 +157,7 @@ methy/
 │   └── observability/         # Prometheus, Grafana, Jaeger configs
 ├── api/                       # OpenAPI 3.0 YAML stubs (one per service)
 ├── docs/                      # Architecture docs, ADRs
+├── postman/                   # API collections and local environment
 ├── scripts/                   # setup.ps1, seed-db.ps1, reset.ps1
 ├── specs/                     # Speckit feature specs, plans, and tasks
 ├── .github/                   # GitHub Actions workflows, PR template, Dependabot
@@ -138,17 +175,17 @@ Ensure Docker Desktop has at least 2 GB RAM allocated. The SA_PASSWORD must meet
 
 SQL Server data is kept in a Docker volume, so a new SA_PASSWORD only applies to a new volume. Run `./scripts/reset.ps1` to start again with an empty database.
 
-### `ng add @angular/material` fails
-
-Run `npm install` in `frontend/methy-app/` first. Ensure you are on Node.js 26.x.
-
 ### `dotnet build` fails with version errors
 
 Run `dotnet --version` and verify it shows `10.0.x`. Check `global.json` at the repo root.
 
 ### Port conflicts
 
-Stop other services using the ports listed above, or edit the host-side ports in `infra/docker/docker-compose.yml`.
+Stop other services using the ports listed above, or edit the host-side ports in `infra/docker/docker-compose.yml`. Another SQL Server on port 1433 is a common cause.
+
+### Containers from the old service names are still running
+
+The User, Restaurant and Order services were removed or renamed. Clear their containers with `docker compose --project-directory infra/docker up --remove-orphans`.
 
 ---
 
