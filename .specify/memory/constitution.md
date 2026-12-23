@@ -49,7 +49,7 @@ All services MUST implement structured logging via .NET ILogger with Serilog. Di
 
 ### VII. Local-First Development (NON-NEGOTIABLE)
 
-All development MUST run on local infrastructure with zero cloud costs. Azure services are DEFERRED until post-AZ-900 certification. Local equivalents MUST be used: Minikube (Kubernetes), RabbitMQ (messaging), SQL Server Developer (database), Docker Hub (registry), Grafana/Prometheus/Jaeger (monitoring). No feature or task may require Azure spending. Cloud integration is reserved for optional future Phase 9+.
+All development MUST run on local infrastructure with zero cloud costs. Azure services are DEFERRED until post-AZ-900 certification. Local equivalents MUST be used: Minikube (Kubernetes), RabbitMQ (messaging), SQL Server Developer (database), Docker Hub (registry), Grafana/Prometheus/Jaeger (monitoring). No feature or task may require Azure spending. Hosted CI checks (GitHub Actions, SonarQube Cloud) are allowed while they are free for this public repository; building, running and testing the app MUST NOT depend on them. Cloud integration is reserved for optional future Phase 9+.
 
 **Rationale**: Azure budget ($50/month) is dedicated to AZ-900 certification. Local tools provide identical learning outcomes at zero cost with skills that transfer directly to any cloud platform.
 
@@ -80,7 +80,7 @@ All development MUST run on local infrastructure with zero cloud costs. Azure se
 - RabbitMQ (message broker)
 - Gateway API or a maintained ingress controller (not community ingress-nginx)
 
-**CI/CD**: GitHub Actions (free tier: 2000 minutes/month)
+**CI/CD**: GitHub Actions (free tier: 2000 minutes/month), SonarQube Cloud (code quality, free for public repositories)
 
 **Observability**: Grafana + Prometheus + Jaeger (all containerized locally)
 
@@ -132,4 +132,4 @@ This constitution supersedes all ad-hoc decisions. Any development practice, too
 - Complexity MUST be justified against Principle II (Simplicity)
 - Cloud resource usage MUST be justified against Principle VII (Local-First)
 
-**Version**: 2.0.1 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-23
+**Version**: 2.1.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-24

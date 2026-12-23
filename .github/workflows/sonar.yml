@@ -1,0 +1,75 @@
+name: SonarQube
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  sonarqube:
+    name: SonarQube
+    # Dependabot and fork pull requests cannot read SONAR_TOKEN.
+    if: >
+      github.event_name == 'push' ||
+      (github.actor != 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # SonarQube uses the history to find new code
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/methy-app/package-lock.json
+
+      - name: Test the frontend with coverage
+        working-directory: frontend/methy-app
+        run: |
+          npm ci
+          npm test -- --watch=false --coverage
+
+      - name: Start the analysis
+        working-directory: backend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          dotnet tool restore
+          dotnet sonarscanner begin \
+            /o:"sagar-pandit" \
+            /k:"sagar-pandit_methy-app" \
+            /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.projectBaseDir="$GITHUB_WORKSPACE" \
+            /d:sonar.exclusions="**/*.spec.ts,.claude/**,.specify/**,docs/**,specs/**" \
+            /d:sonar.cs.cobertura.reportsPaths="$GITHUB_WORKSPACE/TestResults/**/coverage.cobertura.xml" \
+            /d:sonar.coverage.exclusions="**/*.js,**/environments/**,**/main.ts" \
+            /d:sonar.javascript.lcov.reportPaths="frontend/methy-app/coverage/methy-app/lcov.info"
+
+      - name: Build and test the backend with coverage
+        working-directory: backend
+        run: |
+          dotnet build Methy.slnx --no-incremental
+          dotnet test Methy.slnx \
+            --no-build \
+            --settings coverage.runsettings \
+            --collect:"XPlat Code Coverage" \
+            --results-directory ../TestResults
+
+      - name: Send the results
+        working-directory: backend
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"

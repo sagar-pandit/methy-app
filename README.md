@@ -24,6 +24,7 @@ Methy is a full-stack food delivery application. The current scaffold consists o
 - **Docker Compose V2** — single-command local environment with health checks on every service
 - **Observability** — structured logs, traces and metrics in every service, with optional Prometheus, Grafana and Jaeger
 - **GitHub Actions** — checks every pull request (see [Checks](#checks))
+- **SonarQube Cloud** — code quality, duplication and coverage of new code
 
 ---
 

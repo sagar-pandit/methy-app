@@ -34,4 +34,5 @@ Thumbs.db
 
 # Test results
 TestResults/
+.sonarqube/
 coverage/

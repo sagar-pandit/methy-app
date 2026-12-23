@@ -38,7 +38,8 @@ methy-app/                               ← repository root
 │   ├── prompts/                         ← Spec Kit prompts for Copilot
 │   └── workflows/
 │       ├── build.yml                    ← formatting, build, tests, coverage, lint and workflow checks
-│       └── docker.yml                   ← Docker image builds
+│       ├── docker.yml                   ← Docker image builds
+│       └── sonar.yml                    ← SonarQube Cloud analysis
 │
 ├── api/                                 ← contract-first OpenAPI stubs, one per service
 │
@@ -48,7 +49,7 @@ methy-app/                               ← repository root
 │   ├── Directory.Build.props
 │   ├── Directory.Packages.props
 │   ├── coverage.runsettings             ← leaves generated code out of coverage
-│   ├── dotnet-tools.json                ← ReportGenerator, used for the coverage check
+│   ├── dotnet-tools.json                ← ReportGenerator (coverage check) and the SonarQube scanner
 │   │
 │   ├── src/
 │   │   ├── Methy.Gateway/               ← API Gateway (port 5000)
