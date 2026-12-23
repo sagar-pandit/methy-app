@@ -32,7 +32,7 @@ Methy is a full-stack food delivery application. The current scaffold consists o
 
 | Tool           | Minimum Version | Install                                                           |
 | -------------- | --------------- | ----------------------------------------------------------------- |
-| .NET SDK       | 10.0.100        | [dot.net](https://dotnet.microsoft.com/download)                  |
+| .NET SDK       | 10.0.405        | [dot.net](https://dotnet.microsoft.com/download)                  |
 | Node.js        | 26.x LTS        | [nodejs.org](https://nodejs.org/)                                 |
 | Angular CLI    | 22.x            | `npm install -g @angular/cli@22`                                  |
 | Docker Desktop | 4.x             | [docker.com](https://www.docker.com/products/docker-desktop)      |
