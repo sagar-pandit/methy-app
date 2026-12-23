@@ -72,7 +72,7 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "coverageInclude": ["src/app/**/*.ts"],
-            "coverageReporters": ["text"],
+            "coverageReporters": ["text", "lcov"],
             "coverageThresholds": {
               "lines": 70
             }

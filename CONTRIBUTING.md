@@ -76,6 +76,9 @@ docker compose -f infra/docker/docker-compose.yml build  # All 6 images build
 CI runs these checks on every pull request. It also fails if backend line coverage, across all test
 projects, is below 70%.
 
+SonarQube Cloud also analyses each pull request, except those from Dependabot and forks, which cannot read
+its token. It reports bugs, security issues, duplication and the coverage of new code.
+
 **No TODO items** may be merged without a linked GitHub issue number.
 
 ## Running the Full Local Stack
