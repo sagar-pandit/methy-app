@@ -106,7 +106,7 @@ methy/
 │   │   ├── Methy.Services.Payment/
 │   │   ├── Methy.Services.Notification/
 │   │   ├── Methy.Services.Delivery/
-│   │   └── Methy.Shared/      # Shared class library (DTOs, constants, helpers)
+│   │   └── Methy.Shared/      # Shared logging, tracing and metrics setup
 │   └── tests/                 # XUnit test projects (1 per service)
 ├── frontend/
 │   └── methy-app/             # Angular 22 SPA (standalone, Material 3)

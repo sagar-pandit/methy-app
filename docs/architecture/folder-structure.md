@@ -37,7 +37,7 @@ methy-app/                               ← repository root
 │   ├── agents/                          ← Spec Kit agents for Copilot
 │   ├── prompts/                         ← Spec Kit prompts for Copilot
 │   └── workflows/
-│       ├── build.yml                    ← build, test and lint
+│       ├── build.yml                    ← formatting, build, tests, coverage and lint
 │       └── docker.yml                   ← Docker image builds
 │
 ├── api/                                 ← contract-first OpenAPI stubs, one per service
@@ -47,6 +47,8 @@ methy-app/                               ← repository root
 │   ├── Methy.slnx
 │   ├── Directory.Build.props
 │   ├── Directory.Packages.props
+│   ├── coverage.runsettings             ← leaves generated code out of coverage
+│   ├── dotnet-tools.json                ← ReportGenerator, used for the coverage check
 │   │
 │   ├── src/
 │   │   ├── Methy.Gateway/               ← API Gateway (port 5000)
