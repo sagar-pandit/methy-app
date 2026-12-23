@@ -10,6 +10,10 @@ updates:
     labels:
       - dependencies
       - dotnet
+    ignore:
+      # ASP.NET Core 10 only supports Microsoft.OpenApi 2
+      - dependency-name: 'Microsoft.OpenApi'
+        update-types: ['version-update:semver-major']
 
   # .NET NuGet packages (E2E, not part of Methy.slnx)
   - package-ecosystem: nuget
@@ -43,6 +47,12 @@ updates:
     labels:
       - dependencies
       - frontend
+    groups:
+      # These packages must have the same version
+      vitest:
+        patterns:
+          - vitest
+          - '@vitest/*'
 
   # GitHub Actions
   - package-ecosystem: github-actions
