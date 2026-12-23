@@ -43,7 +43,17 @@ jobs:
           context: backend
           file: backend/src/${{ matrix.service }}/Dockerfile
           push: false
+          load: true # the scan below needs the image in the local Docker
           tags: ${{ matrix.image }}:ci
           cache-from: type=gha
           # Pull requests only read the cache, so they do not push out main's entries.
           cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
+
+      - name: Scan the image for known vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ matrix.image }}:ci
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true # fail only when an update can fix it
+          exit-code: '1'
