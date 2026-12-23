@@ -20,11 +20,20 @@ spec:
       labels:
         app: methy-gateway
     spec:
+      # The services never call the Kubernetes API, so they get no token for it.
+      automountServiceAccountToken: false
       containers:
         - name: methy-gateway
           image: methy-gateway:latest
           ports:
             - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 100Mi
+            limits:
+              memory: 256Mi
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
@@ -59,11 +68,20 @@ spec:
       labels:
         app: methy-catalog
     spec:
+      # The services never call the Kubernetes API, so they get no token for it.
+      automountServiceAccountToken: false
       containers:
         - name: methy-catalog
           image: methy-catalog:latest
           ports:
             - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 100Mi
+            limits:
+              memory: 256Mi
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
@@ -98,11 +116,20 @@ spec:
       labels:
         app: methy-ordering
     spec:
+      # The services never call the Kubernetes API, so they get no token for it.
+      automountServiceAccountToken: false
       containers:
         - name: methy-ordering
           image: methy-ordering:latest
           ports:
             - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 100Mi
+            limits:
+              memory: 256Mi
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
@@ -137,11 +164,20 @@ spec:
       labels:
         app: methy-payment
     spec:
+      # The services never call the Kubernetes API, so they get no token for it.
+      automountServiceAccountToken: false
       containers:
         - name: methy-payment
           image: methy-payment:latest
           ports:
             - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 100Mi
+            limits:
+              memory: 256Mi
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
@@ -176,11 +212,20 @@ spec:
       labels:
         app: methy-notification
     spec:
+      # The services never call the Kubernetes API, so they get no token for it.
+      automountServiceAccountToken: false
       containers:
         - name: methy-notification
           image: methy-notification:latest
           ports:
             - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 100Mi
+            limits:
+              memory: 256Mi
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
@@ -215,11 +260,20 @@ spec:
       labels:
         app: methy-delivery
     spec:
+      # The services never call the Kubernetes API, so they get no token for it.
+      automountServiceAccountToken: false
       containers:
         - name: methy-delivery
           image: methy-delivery:latest
           ports:
             - containerPort: 8080
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+              ephemeral-storage: 100Mi
+            limits:
+              memory: 256Mi
           env:
             - name: ASPNETCORE_ENVIRONMENT
               value: Production

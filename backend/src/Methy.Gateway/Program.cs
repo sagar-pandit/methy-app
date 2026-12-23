@@ -24,4 +24,4 @@ app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks
     }
 });
 
-app.Run();
+await app.RunAsync();
