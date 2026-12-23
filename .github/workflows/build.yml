@@ -30,7 +30,7 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - name: Install Prettier
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Check Prettier formatting
         run: npm run format:check
@@ -148,7 +148,7 @@ jobs:
           cache-dependency-path: frontend/methy-app/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: frontend/methy-app
 
       - name: Build
@@ -170,7 +170,7 @@ jobs:
           cache-dependency-path: frontend/methy-app/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: frontend/methy-app
 
       - name: Test
@@ -192,7 +192,7 @@ jobs:
           cache-dependency-path: frontend/methy-app/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: frontend/methy-app
 
       - name: Lint
