@@ -143,7 +143,7 @@ methy/
 │   │   ├── Methy.Services.Payment/
 │   │   ├── Methy.Services.Notification/
 │   │   ├── Methy.Services.Delivery/
-│   │   └── Methy.Shared/      # Shared logging, tracing and metrics setup
+│   │   └── Methy.Shared/      # Shared service setup: logging, tracing, metrics, health, API docs
 │   └── tests/                 # XUnit test projects (1 per project in src/)
 ├── frontend/
 │   └── methy-app/             # Angular 22 SPA (standalone, Material 3)
