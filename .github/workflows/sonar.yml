@@ -39,7 +39,7 @@ jobs:
       - name: Test the frontend with coverage
         working-directory: frontend/methy-app
         run: |
-          npm ci
+          npm ci --ignore-scripts
           npm test -- --watch=false --coverage
 
       - name: Start the analysis
