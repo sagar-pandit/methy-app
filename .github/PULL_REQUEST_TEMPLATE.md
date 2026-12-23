@@ -19,7 +19,9 @@ Closes #<!-- issue number -->
 - [ ] Code builds without errors (`dotnet build backend/Methy.slnx`)
 - [ ] All tests pass (`dotnet test backend/Methy.slnx`)
 - [ ] Frontend builds (`ng build --configuration production`)
+- [ ] Frontend tests pass (`ng test`)
 - [ ] Linting passes (`ng lint`)
+- [ ] Formatting passes (`npm run format:check`)
 - [ ] Commits follow [Conventional Commits](https://www.conventionalcommits.org/)
 - [ ] Branch name follows `feature/`, `fix/`, `chore/`, `docs/` prefix convention
 - [ ] Self-review completed

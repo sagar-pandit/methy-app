@@ -50,21 +50,28 @@ chore(deps): update @angular/material to 19.2.0
 Before opening a PR, all of the following must pass:
 
 ```powershell
+# Run every command from the repository root
+
+# Formatting
+npm run format:check                                     # Fix with: npm run format
+
 # Backend
-cd backend
-dotnet build Methy.slnx          # Zero errors, zero warnings
-dotnet test                      # All tests pass
-dotnet format Methy.slnx --verify-no-changes   # No formatting issues
+dotnet build backend/Methy.slnx                          # Zero errors, zero warnings
+dotnet test backend/Methy.slnx                           # All tests pass
+dotnet format backend/Methy.slnx --verify-no-changes     # No formatting issues
+dotnet format e2e/Methy.E2E.csproj --verify-no-changes
 
 # Frontend
-cd frontend/methy-app
-ng build                         # Builds without errors
-ng lint                          # ESLint passes
+npm --prefix frontend/methy-app run build                # Builds without errors
+npm --prefix frontend/methy-app run lint                 # ESLint passes
+npm --prefix frontend/methy-app test -- --watch=false --coverage   # Tests pass, at least 70% line coverage
 
 # Docker
-cd infra/docker
-docker compose build             # All 6 images build
+docker compose -f infra/docker/docker-compose.yml build  # All 6 images build
 ```
+
+CI runs these checks on every pull request. It also fails if backend line coverage, across all test
+projects, is below 70%.
 
 **No TODO items** may be merged without a linked GitHub issue number.
 
