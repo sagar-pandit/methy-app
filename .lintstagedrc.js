@@ -5,17 +5,20 @@ const angularAppDir = path.join(root, 'frontend', 'methy-app');
 const eslintBin = path.join(angularAppDir, 'node_modules', 'eslint', 'bin', 'eslint.js');
 const eslintConfig = path.join(angularAppDir, 'eslint.config.js');
 
+// dotnet format --include expects relative paths from the repo root.
+// Auto-fix formatting in place (no --verify-no-changes) so the commit
+// always contains properly formatted code.
+const dotnetFormat = (project) => (files) => {
+  const includes = files
+    .map((f) => `--include "${path.relative(root, f).replace(/\\/g, '/')}"`)
+    .join(' ');
+  return `dotnet format ${project} ${includes}`;
+};
+
 module.exports = {
-  // Run dotnet format on staged C# files.
-  // dotnet format --include expects relative paths from the repo root.
-  // Auto-fix formatting in place (no --verify-no-changes) so the commit
-  // always contains properly formatted code.
-  '*.cs': (files) => {
-    const includes = files
-      .map((f) => `--include "${path.relative(root, f).replace(/\\/g, '/')}"`)
-      .join(' ');
-    return `dotnet format backend/Methy.slnx ${includes}`;
-  },
+  // The E2E project is not part of Methy.slnx, so it needs its own command.
+  'backend/**/*.cs': dotnetFormat('backend/Methy.slnx'),
+  'e2e/**/*.cs': dotnetFormat('e2e/Methy.E2E.csproj'),
 
   // Run ESLint and Prettier only on files inside the Angular app.
   // ESLint is installed inside the Angular app; pass --config explicitly so
