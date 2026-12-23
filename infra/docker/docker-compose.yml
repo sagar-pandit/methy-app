@@ -232,7 +232,7 @@ services:
   # ─── Observability (profile: observability) ────────────────────────────────
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.17.0
     profiles:
       - observability
     ports:
@@ -243,7 +243,7 @@ services:
       - ../../infra/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.4.1
     profiles:
       - observability
     ports:
@@ -254,7 +254,7 @@ services:
       - ../../infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
 
   jaeger:
-    image: jaegertracing/all-in-one:latest
+    image: jaegertracing/all-in-one:1.76.0
     profiles:
       - observability
     ports:

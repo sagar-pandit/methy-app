@@ -11,6 +11,17 @@ updates:
       - dependencies
       - dotnet
 
+  # .NET NuGet packages (E2E, not part of Methy.slnx)
+  - package-ecosystem: nuget
+    directory: /e2e
+    schedule:
+      interval: monthly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - dotnet
+
   # Angular / npm packages (root)
   - package-ecosystem: npm
     directory: /
@@ -43,3 +54,48 @@ updates:
     labels:
       - dependencies
       - ci
+
+  # .NET SDK version in global.json
+  - package-ecosystem: dotnet-sdk
+    directory: /
+    schedule:
+      interval: monthly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - dotnet
+    ignore:
+      # The project stays on .NET 10 LTS
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
+
+  # Base images in the service Dockerfiles
+  - package-ecosystem: docker
+    directories:
+      - /backend/src/*
+    schedule:
+      interval: monthly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - docker
+    ignore:
+      # The project stays on .NET 10 LTS
+      - dependency-name: 'dotnet/*'
+        update-types: ['version-update:semver-major']
+
+  # Images in Docker Compose
+  - package-ecosystem: docker-compose
+    directory: /infra/docker
+    schedule:
+      interval: monthly
+      day: monday
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - docker
+    ignore:
+      # The project stays on SQL Server 2022
+      - dependency-name: 'mssql/server'
