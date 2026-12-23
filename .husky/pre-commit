@@ -1,1 +1,6 @@
+if [ "$(git branch --show-current)" = "main" ]; then
+  echo "Commits to main are blocked. Create a branch first: git switch -c fix/<description>"
+  exit 1
+fi
+
 npx lint-staged

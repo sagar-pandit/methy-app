@@ -38,7 +38,7 @@ chore(deps): update @angular/material to 19.2.0
 
 ## Pull Request Workflow
 
-1. Create a feature branch from `main`
+1. Create a feature branch from `main` (the pre-commit hook blocks commits to `main` itself)
 2. Implement your change with atomic commits
 3. Ensure all quality gates pass locally (see below)
 4. Open a PR — the template will guide you through the checklist
@@ -65,6 +65,9 @@ dotnet format e2e/Methy.E2E.csproj --verify-no-changes
 npm --prefix frontend/methy-app run build                # Builds without errors
 npm --prefix frontend/methy-app run lint                 # ESLint passes
 npm --prefix frontend/methy-app test -- --watch=false --coverage   # Tests pass, at least 70% line coverage
+
+# GitHub Actions workflows
+docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12   # No workflow errors
 
 # Docker
 docker compose -f infra/docker/docker-compose.yml build  # All 6 images build
