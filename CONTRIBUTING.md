@@ -38,10 +38,12 @@ chore(deps): update @angular/material to 19.2.0
 
 ## Pull Request Workflow
 
-1. Create a feature branch from `main`
+`develop` collects finished work, and `main` holds what has been released from it.
+
+1. Create a feature branch from `develop`
 2. Implement your change with atomic commits
 3. Ensure all quality gates pass locally (see below)
-4. Open a PR — the template will guide you through the checklist
+4. Open a PR into `develop` — the template will guide you through the checklist
 5. Request review from at least one other contributor
 6. Squash-merge after approval
 
