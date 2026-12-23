@@ -18,4 +18,6 @@ RUN dotnet publish src/Methy.Services.Payment/Methy.Services.Payment.csproj -c R
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
+# Non-root user that the .NET base image provides
+USER $APP_UID
 ENTRYPOINT ["dotnet", "Methy.Services.Payment.dll"]
