@@ -51,6 +51,18 @@ jobs:
       - name: Check workflow files
         uses: docker://rhysd/actionlint:1.7.12
 
+  contract-lint:
+    name: API Contract Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check OpenAPI and AsyncAPI files
+        uses: docker://stoplight/spectral:6.17.1
+        with:
+          args: lint "api/*.{openapi,asyncapi}.yml" --fail-severity=warn
+
   dotnet-build:
     name: .NET Build
     runs-on: ubuntu-latest
