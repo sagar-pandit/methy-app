@@ -77,6 +77,9 @@ docker run --rm -v "${PWD}:/repo" -w /repo stoplight/spectral:6.17.1 lint "api/*
 
 # Docker
 docker compose -f infra/docker/docker-compose.yml build  # All 6 images build
+
+# Kubernetes files
+docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary infra/k8s
 ```
 
 CI runs these checks on every pull request. It also fails if backend line coverage, across all test

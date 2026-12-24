@@ -248,3 +248,15 @@ jobs:
       - name: Lint
         run: npm run lint
         working-directory: frontend/methy-app
+
+  kubernetes-lint:
+    name: Kubernetes Lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check Kubernetes files
+        uses: docker://ghcr.io/yannh/kubeconform:v0.8.0
+        with:
+          args: -strict -summary infra/k8s
