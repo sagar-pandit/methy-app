@@ -82,6 +82,9 @@ projects, is below 70%.
 SonarQube Cloud also analyses each pull request, except those from Dependabot and forks, which cannot read
 its token. It reports bugs, security issues, duplication and the coverage of new code.
 
+Breaking changes to the contracts in `api/` fail a pull request unless `info.version` goes up: a new major
+version, or a new minor version while the contract is still 0.x.
+
 **No TODO items** may be merged without a linked GitHub issue number.
 
 ## Running the Full Local Stack
