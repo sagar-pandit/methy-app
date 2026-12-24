@@ -275,3 +275,17 @@ services:
       - '4317:4317'
     networks:
       - methy-network
+
+  # ─── Load test (profile: load) ─────────────────────────────────────────────
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles:
+      - load
+    networks:
+      - methy-network
+    environment:
+      BASE_URL: http://methy-gateway:8080
+    volumes:
+      - ../../load:/scripts:ro
+    command: run /scripts/gateway.js
