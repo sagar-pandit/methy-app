@@ -66,6 +66,9 @@ npm --prefix frontend/methy-app run build                # Builds without errors
 npm --prefix frontend/methy-app run lint                 # ESLint passes
 npm --prefix frontend/methy-app test -- --watch=false --coverage   # Tests pass, at least 70% line coverage
 
+# Accessibility (start the frontend first: npm --prefix frontend/methy-app start)
+dotnet test e2e/Methy.E2E.csproj --filter "FullyQualifiedName~AccessibilityTests"
+
 # GitHub Actions workflows
 docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12   # No workflow errors
 
