@@ -71,6 +71,9 @@ docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12   # No workfl
 
 # Docker
 docker compose -f infra/docker/docker-compose.yml build  # All 6 images build
+
+# Kubernetes files
+docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary infra/k8s
 ```
 
 CI runs these checks on every pull request. It also fails if backend line coverage, across all test
