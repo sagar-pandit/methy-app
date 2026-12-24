@@ -1,0 +1,32 @@
+name: ZAP Security Scan
+
+# The ZAP image is over 3 GB, so this runs weekly instead of on every pull request.
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  zap:
+    name: Scan the gateway
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Start the gateway
+        run: |
+          docker build -f backend/src/Methy.Gateway/Dockerfile -t methy-gateway:zap backend
+          docker network create zap
+          docker run -d --name gateway --network zap methy-gateway:zap
+          docker run --rm --network zap curlimages/curl:8.17.0 \
+            -sf --retry 10 --retry-all-errors --retry-delay 2 http://gateway:8080/health
+
+      # Fails on warnings too. The scan sends attacks, so only aim it at this throwaway container.
+      - name: Scan every endpoint in the contract
+        run: |
+          docker run --rm --network zap -v "$PWD/api:/zap/wrk:ro" ghcr.io/zaproxy/zaproxy:2.17.1 \
+            zap-api-scan.py -t gateway.openapi.yml -f openapi -O http://gateway:8080 -T 5
