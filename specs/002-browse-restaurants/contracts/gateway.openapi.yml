@@ -1,0 +1,324 @@
+openapi: '3.0.3'
+info:
+  title: Methy API Gateway
+  description: |
+    Entry point for all Methy platform client requests. Routes traffic to
+    downstream domain microservices and limits how many requests each
+    visitor can make. Authentication will be added here in a future phase.
+  version: '0.2.0'
+  contact:
+    name: Sagar Pandit
+servers:
+  - url: http://localhost:5000
+    description: Local development
+tags:
+  - name: Health
+    description: Service health
+  - name: Restaurants
+    description: Browse restaurants and menus without signing in
+paths:
+  /api/v1/restaurants:
+    get:
+      summary: List restaurants
+      description: |
+        Returns one page of active restaurants, open ones first, then by name.
+        A page beyond the end returns 200 with no items.
+      operationId: listRestaurants
+      tags:
+        - Restaurants
+      parameters:
+        - name: page
+          in: query
+          description: Page number, starting at 1
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 10000
+            default: 1
+        - name: pageSize
+          in: query
+          description: Restaurants per page
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: One page of restaurants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestaurantPage'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/restaurants/{restaurantId}:
+    get:
+      summary: Get a restaurant and its menu
+      description: Returns an active restaurant with its opening hours and menu. Inactive items are left out.
+      operationId: getRestaurant
+      tags:
+        - Restaurants
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          description: Restaurant id
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The restaurant and its menu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restaurant'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          description: No active restaurant has this id
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /health:
+    get:
+      summary: Health check
+      description: Returns the health status of the API Gateway. Used by Docker and Kubernetes health probes.
+      operationId: getGatewayHealth
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+components:
+  responses:
+    InvalidRequest:
+      description: A parameter is missing, malformed or out of range
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnexpectedError:
+      description: Something failed in the service. The body has no internal details.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: The visitor has reached the request limit
+      headers:
+        Retry-After:
+          description: Seconds to wait before trying again
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnreachable:
+      description: The gateway could not reach the service
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceTimeout:
+      description: The service took too long to answer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    RestaurantPage:
+      type: object
+      required: [items, page, pageSize, totalCount]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/RestaurantSummary'
+        page:
+          type: integer
+          format: int32
+          example: 1
+        pageSize:
+          type: integer
+          format: int32
+          example: 20
+        totalCount:
+          type: integer
+          format: int32
+          description: Active restaurants across all pages
+          example: 50
+    RestaurantSummary:
+      type: object
+      required: [id, name, cuisine, isOpen]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Spice Garden
+        cuisine:
+          type: string
+          example: South Indian
+        isOpen:
+          type: boolean
+          description: Whether the restaurant is open at the time of the request
+    Restaurant:
+      type: object
+      required: [id, name, cuisine, isOpen, address, openingPeriods, menuSections]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Spice Garden
+        cuisine:
+          type: string
+          example: South Indian
+        isOpen:
+          type: boolean
+          description: Whether the restaurant is open at the time of the request
+        address:
+          $ref: '#/components/schemas/Address'
+        openingPeriods:
+          type: array
+          description: Weekly hours, Monday first. A day without a period is closed.
+          items:
+            $ref: '#/components/schemas/OpeningPeriod'
+        menuSections:
+          type: array
+          description: In menu order. Empty when there is no menu.
+          items:
+            $ref: '#/components/schemas/MenuSection'
+    Address:
+      type: object
+      required: [line, city, pincode]
+      properties:
+        line:
+          type: string
+          example: 12 MG Road
+        city:
+          type: string
+          example: Bengaluru
+        pincode:
+          type: string
+          pattern: '^[1-9][0-9]{5}$'
+          example: '560001'
+    OpeningPeriod:
+      type: object
+      description: |
+        If closesAt is not later than opensAt, the period ends the next day.
+        Equal times mean open for 24 hours.
+      required: [day, opensAt, closesAt]
+      properties:
+        day:
+          type: string
+          enum: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+        opensAt:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$'
+          example: '18:00:00'
+        closesAt:
+          type: string
+          pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$'
+          example: '02:00:00'
+    MenuSection:
+      type: object
+      required: [id, name, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Starters
+        items:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/MenuItem'
+    MenuItem:
+      type: object
+      required: [id, name, description, price, isVegetarian, isAvailable]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Biryani (half)
+        description:
+          type: string
+          description: Empty when there is no description
+          example: Fragrant rice with vegetables
+        price:
+          type: number
+          description: Price in Indian rupees
+          example: 180.00
+        isVegetarian:
+          type: boolean
+        isAvailable:
+          type: boolean
+          description: False means shown but not for sale at the moment
+    Problem:
+      type: object
+      description: Problem Details, as defined in RFC 9457
+      required: [title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+          example: Not Found
+        status:
+          type: integer
+          format: int32
+          example: 404
+        traceId:
+          type: string
+          description: Finds this request in the logs and traces
+        errors:
+          type: object
+          description: Validation messages for each parameter
+          additionalProperties:
+            type: array
+            items:
+              type: string
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          example: Healthy
