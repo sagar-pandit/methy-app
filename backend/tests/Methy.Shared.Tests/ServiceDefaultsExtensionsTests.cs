@@ -39,6 +39,20 @@ public class ServiceDefaultsExtensionsTests
         Assert.Equal(expectedCode, response.StatusCode);
     }
 
+    [Theory]
+    [InlineData("X-Content-Type-Options", "nosniff")]
+    [InlineData("Cross-Origin-Resource-Policy", "same-origin")]
+    public async Task Responses_carry_the_security_headers(string header, string value)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = CreateApp(Environments.Production, HealthStatus.Healthy);
+        await app.StartAsync(cancellationToken);
+
+        using var response = await app.GetTestClient().GetAsync("/health", cancellationToken);
+
+        Assert.Equal(value, Assert.Single(response.Headers.GetValues(header)));
+    }
+
     private static WebApplication CreateApp(string environment, HealthStatus status)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environment });
