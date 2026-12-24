@@ -127,6 +127,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
       sql-init:
@@ -146,6 +147,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
       sql-init:
@@ -165,6 +167,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
       sql-init:
@@ -184,6 +187,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
       sql-init:
@@ -203,6 +207,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
       sql-init:
@@ -222,6 +227,7 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
       sql-init:
@@ -252,6 +258,13 @@ services:
       - methy-network
     volumes:
       - ../../infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+
+  loki:
+    image: grafana/loki:3.7.11
+    profiles:
+      - observability
+    networks:
+      - methy-network
 
   jaeger:
     image: jaegertracing/all-in-one:1.76.0

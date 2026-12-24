@@ -22,7 +22,7 @@ Methy is a full-stack food delivery application. The current scaffold consists o
 - **SQL Server 2022** — one shared `methy` database today (one per service in the target design)
 - **RabbitMQ** — starts with its exchange and queue set up; no service publishes or consumes yet
 - **Docker Compose V2** — single-command local environment with health checks on every service
-- **Observability** — structured logs, traces and metrics in every service, with optional Prometheus, Grafana and Jaeger
+- **Observability** — structured logs, traces and metrics in every service, with optional Prometheus, Grafana, Jaeger and Loki
 - **GitHub Actions** — checks every pull request (see [Checks](#checks))
 - **SonarQube Cloud** — code quality, duplication and coverage of new code
 
@@ -68,7 +68,7 @@ docker compose --project-directory infra/docker up --build
 This also creates the `methy` database and imports the RabbitMQ definitions. To check a service, open its
 `/health` page, for example `http://localhost:5000/health`.
 
-To start Prometheus, Grafana and Jaeger as well:
+To start Prometheus, Grafana, Jaeger and Loki as well:
 
 ```powershell
 docker compose --project-directory infra/docker --profile observability up --build
@@ -128,6 +128,9 @@ if line coverage is below 70% for the backend or the frontend. The full list is 
 | Jaeger UI \*         | 16686     | `http://localhost:16686` |
 
 \* Only with the `observability` profile.
+
+Loki keeps the logs of all services and has no page of its own. To search them, open Grafana, go to
+**Explore** and choose **Loki**. For example, `{service_name="Methy.Gateway"}` shows the gateway's logs.
 
 ---
 
