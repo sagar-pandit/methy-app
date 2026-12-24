@@ -19,8 +19,6 @@ All specs contain only a `/health` endpoint (scaffolding phase). Domain-specific
 
 ## Validation
 
-Use any OpenAPI linter (e.g., Spectral) to validate:
-
-```bash
-npx @stoplight/spectral-cli lint api/*.openapi.yml
-```
+CI checks every contract with [Spectral](https://github.com/stoplightio/spectral), using the rules in
+`.spectral.yaml`. Name OpenAPI files `*.openapi.yml` and AsyncAPI files `*.asyncapi.yml` so they are
+included. To run the same check, use the command in [CONTRIBUTING.md](../CONTRIBUTING.md).

@@ -11,6 +11,9 @@ info:
 servers:
   - url: http://localhost:5003
     description: Local development
+tags:
+  - name: Health
+    description: Service health
 paths:
   /health:
     get:
