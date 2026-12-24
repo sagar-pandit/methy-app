@@ -55,6 +55,15 @@ Expect some 429 responses. If the 60-second window restarted partway through, ru
 
 The list still shows 50 restaurants.
 
+### Catalog can only read its database
+
+```powershell
+$query = "SELECT HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'SELECT'), HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'INSERT')"
+docker compose --project-directory infra/docker exec sql-server /opt/mssql-tools18/bin/sqlcmd -S localhost -U methy_catalog -P "<CATALOG_DB_PASSWORD>" -C -d methy_catalog -Q $query
+```
+
+Expect `1` for reading and `0` for adding.
+
 ### One request can be traced
 
 1. Open the restaurant list, then open Jaeger at `http://localhost:16686`.

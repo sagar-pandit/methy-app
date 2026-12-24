@@ -96,6 +96,7 @@ The last row checks the step from Saturday to Sunday, where the day number retur
 - A period that runs past midnight
 - An empty menu
 - An unavailable item, an inactive item, and a half and full plate of one dish
+- Vegetarian and non-vegetarian items, including one with egg, marked non-vegetarian
 - Two restaurants with the same name
 
 There is also one inactive restaurant, which must never appear.

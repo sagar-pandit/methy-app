@@ -32,4 +32,4 @@
 ## Notes
 
 - FR-019 names the gateway because the feature request and the approved design require it.
-- The currency is an open assumption. Confirm it in `/speckit-clarify`.
+- The currency was confirmed as Indian rupees in `/speckit-clarify` on 2026-12-24.

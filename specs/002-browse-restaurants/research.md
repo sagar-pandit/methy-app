@@ -45,7 +45,7 @@ A period runs past midnight when its closing time is not later than its opening 
 **Decision**: Use the validation built into .NET 10 minimal APIs, and return every error as Problem Details (`application/problem+json`). Set this up in `Methy.Shared` so every service behaves the same.
 
 - `page` must be 1 to 10,000 and `pageSize` 1 to 50.
-- The restaurant reference is a GUID. It has no route constraint, because a constraint would answer 404 instead of 400.
+- The restaurant reference is a GUID. The endpoint reads it as text and checks it, so that a malformed one returns 400 with a message for `restaurantId`. A route constraint would answer 404, and automatic conversion returns a 400 without a reason.
 - `ThrowOnBadRequest` is turned off, so Development returns the same 400 as Production.
 
 **Rationale**: No extra package. The body carries a `traceId` and no internal details. **Tested**: out-of-range and malformed values return 400.

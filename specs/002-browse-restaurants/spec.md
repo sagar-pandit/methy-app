@@ -80,7 +80,7 @@ When a page is slow, missing or failing, the visitor sees what happened and what
 - **Exact boundaries**: a restaurant is open at its opening time and closed at its closing time.
 - **Visitor in another time zone**: status and opening hours follow India time, not the visitor's device.
 - **Split or missing hours**: a restaurant can have several opening periods in a day, or none.
-- **Page beyond the end**: shows an empty result with a way back to the first page, not an error.
+- **Page beyond the end**: a valid page number past the last page shows an empty result with a way back to the first page, not an error.
 - **Invalid page or restaurant reference**: rejected as invalid and never treated as a system failure. The app shows a way back to the list.
 - **Status changes while the page is open**: the page shows the status from when it was loaded. A refresh updates it.
 - **Repeated limit**: if the automatic retry is also limited, the app stops retrying and lets the visitor try again.
@@ -111,7 +111,7 @@ When a page is slow, missing or failing, the visitor sees what happened and what
 
 - **FR-011**: The app MUST show distinct loading, empty, not-found, "too many requests" and general error states
 - **FR-012**: An empty list MUST be treated as a successful result, not as not-found or an error
-- **FR-013**: The system MUST reject invalid page numbers, page sizes above 50 and malformed restaurant references with a clear reason
+- **FR-013**: The system MUST reject page numbers outside 1 to 10,000, page sizes outside 1 to 50 and malformed restaurant references, and say which value is invalid and why
 - **FR-014**: The system MUST limit how many requests one visitor can make in a period and say how long to wait. The limit MUST be configurable
 - **FR-015**: After reaching the limit, the app MUST wait the stated time and retry once automatically
 - **FR-016**: Error messages MUST NOT reveal internal details

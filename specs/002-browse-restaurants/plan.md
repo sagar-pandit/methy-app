@@ -32,17 +32,17 @@ The reasons for each choice are in [research.md](./research.md).
 
 _Checked before research and again after the design._
 
-| Principle              | Result | How the plan meets it                                                                                     |
-| ---------------------- | ------ | --------------------------------------------------------------------------------------------------------- |
-| I. Learning First      | Pass   | Teaches one full path: database, service, gateway and app                                                 |
-| II. Simplicity         | Pass   | No repository layer, cache, Redis or state library. One rule decides open or closed                       |
-| III. Tests             | Pass   | Unit, integration and end-to-end tests. Integration tests start their own containers                      |
-| IV. Contract-First     | Pass   | Contracts are written and linted before any code. All input is validated                                  |
-| V. Security by Default | Waiver | No HTTPS yet, see below. Sign-in does not apply to public pages. The Catalog login can only read          |
-| VI. Observable Systems | Pass   | Uses the shared logs, traces and metrics. Adds a readiness check. Errors carry a trace id                 |
-| VII. Local-First       | Pass   | Everything runs in local containers                                                                       |
+| Principle              | Result | How the plan meets it                                                                                        |
+| ---------------------- | ------ | ------------------------------------------------------------------------------------------------------------ |
+| I. Learning First      | Pass   | Teaches one full path: database, service, gateway and app                                                    |
+| II. Simplicity         | Pass   | No repository layer, cache, Redis or state library. One rule decides open or closed                          |
+| III. Tests             | Pass   | Unit, integration and end-to-end tests. Integration tests start their own containers                         |
+| IV. Contract-First     | Pass   | Contracts are written and linted before any code. All input is validated                                     |
+| V. Security by Default | Pass   | Only public data, so the local HTTP exception in constitution 2.2.0 applies. The Catalog login can only read |
+| VI. Observable Systems | Pass   | Uses the shared logs, traces and metrics. Adds a readiness check. Errors carry a trace id                    |
+| VII. Local-First       | Pass   | Everything runs in local containers                                                                          |
 
-The result was the same after the design, with one waiver to approve.
+The result was the same after the design. The HTTP exception was added to the constitution on 2026-12-24 and ends with `003-sign-in`, which must enforce HTTPS.
 
 ## Project Structure
 
@@ -87,6 +87,7 @@ backend/
 frontend/methy-app/
 ├── proxy.conf.json                        # New: sends /api to the gateway
 ├── angular.json                           # Changed: uses the proxy
+├── src/environments/                      # Removed: unused, the app calls relative addresses
 └── src/app/
     ├── app.config.ts                      # Changed: Indian number format
     ├── app.routes.ts                      # Changed: adds restaurants/:id
@@ -94,7 +95,8 @@ frontend/methy-app/
     └── features/restaurants/              # Changed: list page, restaurant page, API types
 
 e2e/Tests/
-├── BrowseRestaurantsTests.cs              # New: replaces the placeholder in OrderFlowTests
+├── BrowseRestaurantsTests.cs              # New
+├── OrderFlowTests.cs                      # Removed: only placeholders
 └── AccessibilityTests.cs                  # Changed: restaurant pages in every state, with faked responses
 
 infra/docker/
@@ -123,21 +125,19 @@ scripts/seed-db.ps1                        # Changed: runs catalog-seed
 
 ## Risks
 
-| Risk                                                                                              | Handling                                                                                                  |
-| ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| The request limit blocks load tests and the ZAP scan, which send everything from one address       | Raise the limit through configuration for those runs only                                                 |
-| ZAP fails on warnings, and today it starts only the gateway, so the new endpoints would return 502 | Start Catalog and its database in that workflow too                                                       |
-| The accessibility job in CI has no backend                                                        | Fake the API responses in the browser                                                                     |
-| Open and closed sample restaurants change with the time of day                                    | Include some that are always open and always closed, and use a fake clock in tests                        |
-| Changes in `Methy.Shared` affect all six services                                                 | Do them first, with tests, and run the whole backend test suite                                           |
+| Risk                                                                                               | Handling                                                                           |
+| -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| The request limit blocks load tests and the ZAP scan, which send everything from one address       | Raise the limit through configuration for those runs only                          |
+| ZAP fails on warnings, and today it starts only the gateway, so the new endpoints would return 502 | Start Catalog and its database in that workflow too                                |
+| The accessibility job in CI has no backend                                                         | Fake the API responses in the browser                                              |
+| Open and closed sample restaurants change with the time of day                                     | Include some that are always open and always closed, and use a fake clock in tests |
+| Changes in `Methy.Shared` affect all six services                                                  | Do them first, with tests, and run the whole backend test suite                    |
 
 ## Not in This Plan
 
-- **Kubernetes**: the manifests have no database for Catalog, and `infra/k8s/ingress.yaml` sends traffic straight to services instead of through the gateway. That goes against the target design and needs its own change.
+- **Kubernetes**: the manifests have no database for Catalog, and `infra/k8s/ingress.yaml` sends traffic straight to services instead of through the gateway. That goes against the target design and is tracked in [issue #86](https://github.com/sagar-pandit/methy-app/issues/86).
 - **Gateway serving the built app**, and removing the old token code that reads `localStorage`: both belong to `003-sign-in`.
 
 ## Complexity Tracking
 
-| Violation                           | Why Needed                                                                                                            | Simpler Alternative Rejected Because                                                                                                                 |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HTTPS is not enforced (Principle V) | The local stack runs on plain HTTP today. This feature carries only public data, with no sign-in, cookies or personal data | Setting up local certificates now adds work to every service without protecting anything yet. `003-sign-in` must add HTTPS, because it adds a session cookie |
+No violations to justify.
