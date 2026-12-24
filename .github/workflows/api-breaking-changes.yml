@@ -1,0 +1,37 @@
+name: API Breaking Changes
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  oasdiff:
+    name: API Breaking Changes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # HEAD^1 is main without this pull request
+
+      # A breaking change passes only with a new major version, or a new minor version while on 0.x.
+      - name: Compare the contracts with main
+        run: |
+          mkdir main-api
+          git archive HEAD^1 api | tar -x -C main-api
+          status=0
+          for old in main-api/api/*.openapi.yml; do
+            new="api/$(basename "$old")"
+            echo "Checking $new"
+            if [ ! -f "$new" ]; then
+              echo "::error::$new was removed or renamed"
+              status=1
+              continue
+            fi
+            docker run --rm -v "$PWD:/repo:ro" -w /repo tufin/oasdiff:v1.46.0 \
+              breaking "$old" "$new" --fail-on MISSING-VERSION-BUMP --format githubactions || status=1
+          done
+          exit "$status"
