@@ -5,8 +5,9 @@
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
           <Format>cobertura</Format>
-          <!-- Source generators, such as the OpenAPI one, write their code under obj/. -->
-          <ExcludeByFile>**/obj/**</ExcludeByFile>
+          <!-- Source generators, such as the OpenAPI one, write their code under obj/.
+               EF Core migrations are generated too. -->
+          <ExcludeByFile>**/obj/**,**/Migrations/**</ExcludeByFile>
         </Configuration>
       </DataCollector>
     </DataCollectors>

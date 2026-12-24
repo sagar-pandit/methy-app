@@ -30,7 +30,8 @@ services:
       ACCEPT_EULA: 'Y'
       MSSQL_PID: Developer
     ports:
-      - '1433:1433'
+      # Set SQL_HOST_PORT in .env if another SQL Server already uses 1433.
+      - '${SQL_HOST_PORT:-1433}:1433'
     networks:
       - methy-network
     volumes:
@@ -71,6 +72,43 @@ services:
         set -e
         /opt/mssql-tools18/bin/sqlcmd -b -S sql-server -U sa -P "$${SA_PASSWORD:-YourStrong!Passw0rd}" -C -i /init.sql
         echo "Database initialization complete."
+    environment:
+      SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
+      CATALOG_DB_PASSWORD: '${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd}'
+    restart: 'no'
+
+  # Migrations run as their own step, never when a service starts.
+  catalog-migrate:
+    build:
+      context: ../../backend
+      dockerfile: src/Methy.Services.Catalog/Dockerfile
+      target: migrate
+    image: methy-catalog-migrate:local
+    depends_on:
+      sql-init:
+        condition: service_completed_successfully
+    networks:
+      - methy-network
+    environment:
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_catalog;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+    restart: 'no'
+
+  catalog-seed:
+    # Same image as sql-server: it ships the sqlcmd used below.
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      catalog-migrate:
+        condition: service_completed_successfully
+    networks:
+      - methy-network
+    volumes:
+      - ./sql/catalog-sample-data.sql:/catalog-sample-data.sql:ro
+    entrypoint: ['/bin/bash', '-c']
+    command:
+      - |
+        set -e
+        /opt/mssql-tools18/bin/sqlcmd -b -S sql-server -U sa -P "$${SA_PASSWORD}" -C -d methy_catalog -i /catalog-sample-data.sql
+        echo "Sample data loaded."
     environment:
       SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
     restart: 'no'
@@ -126,6 +164,7 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      ReverseProxy__Clusters__catalog__Destinations__primary__Address: 'http://methy-catalog:8080'
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
@@ -150,7 +189,7 @@ services:
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
-      sql-init:
+      catalog-seed:
         condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully

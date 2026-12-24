@@ -27,11 +27,11 @@ Short names used below:
 
 **Purpose**: Contracts, packages and projects
 
-- [ ] T001 Copy `catalog-service.openapi.yml` and `gateway.openapi.yml` from `specs/002-browse-restaurants/contracts/` over the files in `api/`, then run the Spectral command from `CONTRIBUTING.md`
-- [ ] T002 Add package versions to `backend/Directory.Packages.props`: `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design` and `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` 10.0.16, `Yarp.ReverseProxy` 2.3.0, `Testcontainers.MsSql` 4.17.0, and `Microsoft.Extensions.TimeProvider.Testing` in its latest 10.x version
-- [ ] T003 [P] Add `dotnet-ef` 10.0.16 to `backend/dotnet-tools.json`
-- [ ] T004 [P] Exclude `**/Migrations/**` in `backend/coverage.runsettings`, and in `sonar.coverage.exclusions` in `.github/workflows/sonar.yml`
-- [ ] T005 Create `backend/tests/Methy.Services.Catalog.IntegrationTests/Methy.Services.Catalog.IntegrationTests.csproj`, modelled on the Catalog unit test project plus `Testcontainers.MsSql` and `Microsoft.Extensions.TimeProvider.Testing`, and add it to `backend/Methy.slnx`
+- [X] T001 Copy `catalog-service.openapi.yml` and `gateway.openapi.yml` from `specs/002-browse-restaurants/contracts/` over the files in `api/`, then run the Spectral command from `CONTRIBUTING.md`
+- [X] T002 Add package versions to `backend/Directory.Packages.props`: `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design` and `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` 10.0.16, `Yarp.ReverseProxy` 2.3.0, `Testcontainers.MsSql` 4.17.0, and `Microsoft.Extensions.TimeProvider.Testing` in its latest 10.x version
+- [X] T003 [P] Add `dotnet-ef` 10.0.16 to `backend/dotnet-tools.json`
+- [X] T004 [P] Exclude `**/Migrations/**` in `backend/coverage.runsettings`, and in `sonar.coverage.exclusions` in `.github/workflows/sonar.yml`
+- [X] T005 Create `backend/tests/Methy.Services.Catalog.IntegrationTests/Methy.Services.Catalog.IntegrationTests.csproj`, modelled on the Catalog unit test project plus `Testcontainers.MsSql` and `Microsoft.Extensions.TimeProvider.Testing`, and add it to `backend/Methy.slnx`
 
 **Checkpoint**: `dotnet build backend/Methy.slnx` passes
 
@@ -45,40 +45,40 @@ Short names used below:
 
 ### Shared service setup
 
-- [ ] T006 Add tests to `backend/tests/Methy.Shared.Tests/ServiceDefaultsExtensionsTests.cs`: errors without a body and unhandled exceptions return Problem Details with a `traceId` and no exception text, a malformed parameter returns 400 in Development too, a security header already on the response is replaced and not repeated, and `/health` ignores checks tagged `ready`
-- [ ] T007 Make T006 pass in `Shared/ServiceDefaultsExtensions.cs`: Problem Details, exception handler, status code pages, `ThrowOnBadRequest` off, security headers set in `Response.OnStarting`, and the `ready` filter on `/health` (R4, R5)
+- [X] T006 Add tests to `backend/tests/Methy.Shared.Tests/ServiceDefaultsExtensionsTests.cs`: errors without a body and unhandled exceptions return Problem Details with a `traceId` and no exception text, a malformed parameter returns 400 in Development too, a security header already on the response is replaced and not repeated, and `/health` ignores checks tagged `ready`
+- [X] T007 Make T006 pass in `Shared/ServiceDefaultsExtensions.cs`: Problem Details, exception handler, status code pages, `ThrowOnBadRequest` off, security headers set in `Response.OnStarting`, and the `ready` filter on `/health` (R4, R5)
 
 ### Catalog data
 
-- [ ] T008 [P] Create `Catalog/Restaurants/Restaurant.cs` with the fields of the Restaurant table in `data-model.md`, its opening periods and its menu sections
-- [ ] T009 [P] Create `Catalog/Restaurants/OpeningPeriod.cs` with the fields of the OpeningPeriod table in `data-model.md`
-- [ ] T010 [P] Create `Catalog/Restaurants/MenuSection.cs` and `Catalog/Restaurants/MenuItem.cs` with the fields of the MenuSection and MenuItem tables in `data-model.md`
-- [ ] T011 Create `Catalog/Data/CatalogDbContext.cs` and one `IEntityTypeConfiguration` file per entity in `Catalog/Data/`, with the relationships and indexes from `data-model.md`. Apply the field rules defined in `data-model.md` for:
+- [X] T008 [P] Create `Catalog/Restaurants/Restaurant.cs` with the fields of the Restaurant table in `data-model.md`, its opening periods and its menu sections
+- [X] T009 [P] Create `Catalog/Restaurants/OpeningPeriod.cs` with the fields of the OpeningPeriod table in `data-model.md`
+- [X] T010 [P] Create `Catalog/Restaurants/MenuSection.cs` and `Catalog/Restaurants/MenuItem.cs` with the fields of the MenuSection and MenuItem tables in `data-model.md`
+- [X] T011 Create `Catalog/Data/CatalogDbContext.cs` and one `IEntityTypeConfiguration` file per entity in `Catalog/Data/`, with the relationships and indexes from `data-model.md`. Apply the field rules defined in `data-model.md` for:
   - `data-model.md` `Restaurant.Id`, `Restaurant.Name`, `Restaurant.Cuisine`, `Restaurant.AddressLine`, `Restaurant.City`, `Restaurant.Pincode` (with a check constraint) and `Restaurant.IsActive`
   - `data-model.md` `OpeningPeriod.Id`, `OpeningPeriod.RestaurantId`, `OpeningPeriod.Day`, `OpeningPeriod.OpensAt` and `OpeningPeriod.ClosesAt`
   - `data-model.md` `MenuSection.Id`, `MenuSection.RestaurantId`, `MenuSection.Name` and `MenuSection.SortOrder`
   - `data-model.md` `MenuItem.Id`, `MenuItem.SectionId`, `MenuItem.Name`, `MenuItem.Description`, `MenuItem.Price` (with a check constraint), `MenuItem.IsVegetarian`, `MenuItem.IsAvailable`, `MenuItem.IsActive` and `MenuItem.SortOrder`
-- [ ] T012 First write `ReadinessTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/`: with an unreachable database, `/health/ready` answers 503 within 5 seconds and `/health` still answers 200. Then register the `CatalogDbContext` with retry on failure, `TimeProvider.System`, a database check tagged `ready`, and `/health/ready` in `Catalog/Program.cs`. Remove the `sa` connection string from `Catalog/appsettings.Development.json`; running outside Docker uses `dotnet user-secrets`
-- [ ] T013 Create the first migration in `Catalog/Data/Migrations/` with `dotnet ef migrations add InitialCatalog`, and check that its columns match `data-model.md`
+- [X] T012 First write `ReadinessTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/`: with an unreachable database, `/health/ready` answers 503 within 5 seconds and `/health` still answers 200. Then register the `CatalogDbContext` with retry on failure, `TimeProvider.System`, a database check tagged `ready`, and `/health/ready` in `Catalog/Program.cs`. Remove the `sa` connection string from `Catalog/appsettings.Development.json`; running outside Docker uses `dotnet user-secrets`
+- [X] T013 Create the first migration in `Catalog/Data/Migrations/` with `dotnet ef migrations add InitialCatalog`, and check that its columns match `data-model.md`
 
 ### Local environment
 
-- [ ] T014 [P] Add the `methy_catalog` database and a `methy_catalog` login with only the `db_datareader` role to `infra/docker/sql/init.sql`, safe to run again, with the password passed in by `sql-init` in `infra/docker/docker-compose.yml`. Add `CATALOG_DB_PASSWORD` to `.env.example`
-- [ ] T015 [P] Write `infra/docker/sql/catalog-sample-data.sql` with fixed ids and every case listed under "Sample data" in `data-model.md`. Insert only missing rows, in one transaction, without `GO` so that tests can run it too (R9)
-- [ ] T016 Add a `migrate` stage to `Catalog/Dockerfile` that builds the EF Core migration bundle. Keep `runtime` as the last stage, because CI builds the last one (R8)
-- [ ] T017 Add the one-shot `catalog-migrate` and `catalog-seed` services to `infra/docker/docker-compose.yml`, make `methy-catalog` wait for `catalog-seed`, and give Catalog its own login in `infra/docker/docker-compose.override.yml`
-- [ ] T018 Replace the placeholder in `scripts/seed-db.ps1` with a call that runs `catalog-seed`, and check that `scripts/reset.ps1` still works
+- [X] T014 [P] Add the `methy_catalog` database and a `methy_catalog` login with only the `db_datareader` role to `infra/docker/sql/init.sql`, safe to run again, with the password passed in by `sql-init` in `infra/docker/docker-compose.yml`. Add `CATALOG_DB_PASSWORD` to `.env.example`
+- [X] T015 [P] Write `infra/docker/sql/catalog-sample-data.sql` with fixed ids and every case listed under "Sample data" in `data-model.md`. Insert only missing rows, in one transaction, without `GO` so that tests can run it too (R9)
+- [X] T016 Add a `migrate` stage to `Catalog/Dockerfile` that builds the EF Core migration bundle. Keep `runtime` as the last stage, because CI builds the last one (R8)
+- [X] T017 Add the one-shot `catalog-migrate` and `catalog-seed` services to `infra/docker/docker-compose.yml`, make `methy-catalog` wait for `catalog-seed`, and give Catalog its own login in `infra/docker/docker-compose.override.yml`
+- [X] T018 Replace the placeholder in `scripts/seed-db.ps1` with a call that runs `catalog-seed`, and check that `scripts/reset.ps1` still works
 
 ### Gateway route
 
-- [ ] T019 Write `backend/tests/Methy.Gateway.Tests/CatalogRouteTests.cs` with a small fake Catalog on a free port: the path and query arrive unchanged, `traceparent` is forwarded, each security header has exactly one value, a stopped Catalog gives 502, and a Catalog slower than the timeout gives 504, both as Problem Details. Use a short timeout in the test
-- [ ] T020 Make T019 pass: add YARP in `Gateway/Program.cs` and the Catalog route with a 10-second timeout in `Gateway/appsettings.json`. Set the Catalog address in `Gateway/appsettings.Development.json` and `infra/docker/docker-compose.yml` (R5)
+- [X] T019 Write `backend/tests/Methy.Gateway.Tests/CatalogRouteTests.cs` with a small fake Catalog on a free port: the path and query arrive unchanged, `traceparent` is forwarded, each security header has exactly one value, a stopped Catalog gives 502, and a Catalog slower than the timeout gives 504, both as Problem Details. Use a short timeout in the test
+- [X] T020 Make T019 pass: add YARP in `Gateway/Program.cs` and the Catalog route with a 10-second timeout in `Gateway/appsettings.json`. Set the Catalog address in `Gateway/appsettings.Development.json` and `infra/docker/docker-compose.yml` (R5)
 
 ### Test and app base
 
-- [ ] T021 [P] Create `CatalogFixture.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: start one SQL Server container, run the migrations and the sample data script, and host Catalog with a fake clock. Prove it works with `ReadinessTests.cs` in the same project: `/health/ready` answers 200
-- [ ] T022 [P] Create `frontend/methy-app/proxy.conf.json` to send `/api` to `http://localhost:5000`, use it in the `serve` section of `frontend/methy-app/angular.json`, and delete the unused `frontend/methy-app/src/environments/` files (R10)
-- [ ] T023 [P] Set the locale to `en-IN` and turn on route values as component inputs in `app/app.config.ts` (R12)
+- [X] T021 [P] Create `CatalogFixture.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: start one SQL Server container, run the migrations and the sample data script, and host Catalog with a fake clock. Prove it works with `ReadinessTests.cs` in the same project: `/health/ready` answers 200
+- [X] T022 [P] Create `frontend/methy-app/proxy.conf.json` to send `/api` to `http://localhost:5000`, use it in the `serve` section of `frontend/methy-app/angular.json`, and delete the unused `frontend/methy-app/src/environments/` files (R10)
+- [X] T023 [P] Set the locale to `en-IN` and turn on route values as component inputs in `app/app.config.ts` (R12)
 
 **Checkpoint**: `docker compose --project-directory infra/docker up --build` starts everything, and `http://localhost:5002/health/ready` answers 200
 
@@ -92,18 +92,18 @@ Short names used below:
 
 ### Tests for User Story 1
 
-- [ ] T024 [P] [US1] Write `OpeningHoursTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/` covering every row under "Opening examples" in `data-model.md`, two periods in one day, no periods, and the change from UTC to India time
-- [ ] T025 [P] [US1] Write `RestaurantValidationTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/`: page 0, 10001 and `abc`, and page size 0 and 51, each give 400 with the parameter named. Must run without a database
-- [ ] T026 [P] [US1] Write `ListRestaurantsTests.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: open first then by name, all pages together give each of the 50 active restaurants once, the inactive one never appears, a page past the end is 200 and empty, and running the sample data script again adds nothing
-- [ ] T027 [P] [US1] Write `restaurants.page.spec.ts` in `app/features/restaurants/`: name, cuisine and status in text, a link per restaurant, the empty list message, next and previous limits, and a page past the end offering the first page
+- [X] T024 [P] [US1] Write `OpeningHoursTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/` covering every row under "Opening examples" in `data-model.md`, two periods in one day, no periods, and the change from UTC to India time
+- [X] T025 [P] [US1] Write `RestaurantValidationTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/`: page 0, 10001 and `abc`, and page size 0 and 51, each give 400 with the parameter named. Must run without a database
+- [X] T026 [P] [US1] Write `ListRestaurantsTests.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: open first then by name, all pages together give each of the 50 active restaurants once, the inactive one never appears, a page past the end is 200 and empty, and running the sample data script again adds nothing
+- [X] T027 [P] [US1] Write `restaurants.page.spec.ts` in `app/features/restaurants/`: name, cuisine and status in text, a link per restaurant, the empty list message, next and previous limits, and a page past the end offering the first page
 
 ### Implementation for User Story 1
 
-- [ ] T028 [US1] Create `Catalog/Restaurants/OpeningHours.cs`: the India time conversion and the single opening rule as an expression (R1, R2)
-- [ ] T029 [US1] Create `Catalog/Restaurants/ListRestaurants.cs` with the endpoint and response types from `api/catalog-service.openapi.yml`, using the rule from T028 for both status and order. Turn on validation and map it in `Catalog/Program.cs` (R3, R4)
-- [ ] T030 [P] [US1] Create `app/features/restaurants/restaurant.models.ts` with the types from `api/gateway.openapi.yml`
-- [ ] T031 [US1] Build the list in `app/features/restaurants/restaurants.page.ts`, `.html` and `.scss` with `httpResource`, the page number from the address, and an `h2` heading. Add an HTTP test provider to `app/app.routes.spec.ts` (R11)
-- [ ] T032 [US1] Create `e2e/Tests/BrowseRestaurantsTests.cs`: open the list without signing in, go through all three pages and back. Delete `e2e/Tests/OrderFlowTests.cs`, which holds only placeholders and a TODO without an issue
+- [X] T028 [US1] Create `Catalog/Restaurants/OpeningHours.cs`: the India time conversion and the single opening rule as an expression (R1, R2)
+- [X] T029 [US1] Create `Catalog/Restaurants/ListRestaurants.cs` with the endpoint and response types from `api/catalog-service.openapi.yml`, using the rule from T028 for both status and order. Turn on validation and map it in `Catalog/Program.cs` (R3, R4)
+- [X] T030 [P] [US1] Create `app/features/restaurants/restaurant.models.ts` with the types from `api/gateway.openapi.yml`
+- [X] T031 [US1] Build the list in `app/features/restaurants/restaurants.page.ts`, `.html` and `.scss` with `httpResource`, the page number from the address, and an `h2` heading. Add an HTTP test provider to `app/app.routes.spec.ts` (R11)
+- [X] T032 [US1] Create `e2e/Tests/BrowseRestaurantsTests.cs`: open the list without signing in, go through all three pages and back. Delete `e2e/Tests/OrderFlowTests.cs`, which holds only placeholders and a TODO without an issue
 
 **Checkpoint**: The list works on its own and can be demonstrated
 

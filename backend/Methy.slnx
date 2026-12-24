@@ -10,6 +10,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Methy.Gateway.Tests/Methy.Gateway.Tests.csproj" />
+    <Project Path="tests/Methy.Services.Catalog.IntegrationTests/Methy.Services.Catalog.IntegrationTests.csproj" />
     <Project Path="tests/Methy.Services.Catalog.Tests/Methy.Services.Catalog.Tests.csproj" />
     <Project Path="tests/Methy.Services.Delivery.Tests/Methy.Services.Delivery.Tests.csproj" />
     <Project Path="tests/Methy.Services.Notification.Tests/Methy.Services.Notification.Tests.csproj" />

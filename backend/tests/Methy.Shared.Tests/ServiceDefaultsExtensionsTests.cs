@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -53,12 +54,72 @@ public class ServiceDefaultsExtensionsTests
         Assert.Equal(value, Assert.Single(response.Headers.GetValues(header)));
     }
 
-    private static WebApplication CreateApp(string environment, HealthStatus status)
+    [Theory]
+    [InlineData("/missing", HttpStatusCode.NotFound)]
+    [InlineData("/boom", HttpStatusCode.InternalServerError)]
+    public async Task Errors_are_problem_details_without_internal_details(string path, HttpStatusCode expectedCode)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = CreateApp(Environments.Development, HealthStatus.Healthy);
+        app.MapGet("/boom", string () => throw new InvalidOperationException("secret detail"));
+        await app.StartAsync(cancellationToken);
+
+        using var response = await app.GetTestClient().GetAsync(path, cancellationToken);
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+        Assert.Equal(expectedCode, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("\"traceId\"", body);
+        Assert.DoesNotContain("secret detail", body);
+    }
+
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Production")]
+    public async Task Malformed_values_give_400(string environment)
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = CreateApp(environment, HealthStatus.Healthy);
+        app.MapGet("/number", (int value) => value);
+        await app.StartAsync(cancellationToken);
+
+        using var response = await app.GetTestClient().GetAsync("/number?value=abc", cancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task A_security_header_already_on_the_response_is_not_repeated()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = CreateApp(Environments.Production, HealthStatus.Healthy);
+        app.MapGet("/proxied", (HttpResponse response) => response.Headers.Append("X-Content-Type-Options", "nosniff"));
+        await app.StartAsync(cancellationToken);
+
+        using var response = await app.GetTestClient().GetAsync("/proxied", cancellationToken);
+
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+    }
+
+    [Fact]
+    public async Task Health_leaves_out_readiness_checks()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var app = CreateApp(Environments.Production, HealthStatus.Unhealthy, "ready");
+        await app.StartAsync(cancellationToken);
+
+        using var response = await app.GetTestClient().GetAsync("/health", cancellationToken);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    private static WebApplication CreateApp(string environment, HealthStatus status, params string[] tags)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environment });
         builder.WebHost.UseTestServer();
         builder.AddServiceDefaults();
-        builder.Services.AddHealthChecks().AddCheck("test", () => new HealthCheckResult(status));
+        builder.Services.AddHealthChecks().AddCheck("test", () => new HealthCheckResult(status), tags);
         var app = builder.Build();
         app.UseServiceDefaults();
         return app;
