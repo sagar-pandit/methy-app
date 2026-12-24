@@ -133,6 +133,44 @@ jobs:
       - name: Build
         run: dotnet build e2e/Methy.E2E.csproj -c Release
 
+  accessibility:
+    name: Accessibility
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/methy-app/package-lock.json
+
+      - name: Build the tests
+        run: dotnet build e2e/Methy.E2E.csproj -c Release
+
+      - name: Install the browser
+        run: pwsh e2e/bin/Release/net10.0/playwright.ps1 install --with-deps --only-shell chromium
+
+      - name: Start the frontend
+        working-directory: frontend/methy-app
+        run: |
+          npm ci --ignore-scripts
+          npm start &
+          timeout 120 bash -c 'until curl -sf -o /dev/null http://localhost:4200; do sleep 1; done'
+
+      - name: Test
+        run: >
+          dotnet test e2e/Methy.E2E.csproj
+          --no-build -c Release
+          --filter "FullyQualifiedName~AccessibilityTests"
+
   angular-build:
     name: Angular Build
     runs-on: ubuntu-latest
