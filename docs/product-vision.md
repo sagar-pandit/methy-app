@@ -174,7 +174,6 @@ Before starting this project, participants should have:
    - ⏸️ Azure integration deferred (reserved for AZ-900 practice)
    - ✅ Learn cloud-native patterns using local alternatives
    - ✅ Container orchestration with Minikube
-   - ✅ Serverless concepts with Azure Functions Core Tools (local)
    - ✅ Message queuing with RabbitMQ
    - 🔮 **Future**: Migrate to Azure after AZ-900 certification
 
@@ -262,14 +261,12 @@ Before starting this project, participants should have:
   - SQL Server Developer Edition for database
   - Docker Hub for container registry (free)
   - Local secrets management (dotnet user-secrets, .env files)
-  - Azure Functions Core Tools for local serverless development
 
 - **Azure Services** ⏸️ _Deferred for Future_:
   - ⏸️ **Status**: All Azure services deferred (budget reserved for AZ-900)
   - ⏸️ **Reason**: $50/month subscription dedicated to certification practice
   - 🔮 **Future Phase**: After AZ-900 completion
     - Azure Service Bus (message queue)
-    - Azure Functions (serverless)
     - Azure Static Web Apps (frontend hosting)
     - Azure Container Registry (ACR)
     - Azure Key Vault (secrets management)
@@ -490,7 +487,6 @@ Backend (.NET):
 - **Container Registry**: Docker Hub (free)
 - **Orchestration**: Minikube (local Kubernetes)
 - **Messaging**: RabbitMQ (local message broker)
-- **Serverless**: Azure Functions Core Tools (local runtime)
 - **Static Hosting**: Local development server or Netlify/Vercel (free)
 
 ### DevOps Tools
@@ -621,7 +617,6 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 - [ ] Kubernetes manifests (deployments, services, ingress)
 - [ ] Docker Hub for container registry (free)
 - [ ] RabbitMQ setup for local message queue and pub/sub patterns
-- [ ] Azure Functions Core Tools (local serverless development)
 - [ ] Infrastructure as Code with Terraform (syntax learning, local apply)
 - [ ] Gateway API or a maintained ingress controller, routing to the gateway
 
@@ -766,7 +761,6 @@ Phase 8: Optimization & Polish (Weeks 33-36)
 | **Database**           | SQL Server 2022 Developer | ✅ 100% identical to Azure SQL  | → Azure SQL Database             |
 | **Message Queue**      | RabbitMQ                  | ✅ Same pub/sub patterns        | → Azure Service Bus              |
 | **Container Registry** | Docker Hub (free)         | ✅ Same docker push/pull        | → Azure Container Registry       |
-| **Serverless**         | Functions Core Tools      | ✅ Same function code           | → Azure Functions                |
 | **Secrets**            | dotnet user-secrets       | ✅ Same access patterns         | → Azure Key Vault                |
 | **Monitoring**         | Grafana + Prometheus      | ✅ Same dashboards/queries      | → Azure Monitor/App Insights     |
 | **CI/CD**              | GitHub Actions            | ✅ Production-quality           | → Keep GitHub Actions (free)     |
@@ -789,7 +783,6 @@ When AZ-900 is complete and Azure budget becomes available:
 | ------------------------ | ----------------------- | ---------------- | ---------------------- |
 | Azure Static Web Apps    | Free tier               | Low (1 day)      | High                   |
 | Azure Container Registry | $5/month                | Low (1 day)      | Medium                 |
-| Azure Functions          | $0-5/month (free tier)  | Low (2 days)     | Medium                 |
 | Azure Service Bus        | $0-5/month (basic tier) | Medium (3 days)  | Medium                 |
 | Azure SQL Database       | $5-15/month             | Medium (3 days)  | Low (local works fine) |
 | Azure Kubernetes Service | $60-80/month            | High (1-2 weeks) | Low (Minikube works)   |
