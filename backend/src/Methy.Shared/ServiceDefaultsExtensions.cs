@@ -25,9 +25,17 @@ public static class ServiceDefaultsExtensions
             app.MapOpenApi();
         }
 
+        app.Use(AddSecurityHeaders);
         app.UseObservability();
         app.MapHealthChecks("/health", new HealthCheckOptions { ResponseWriter = WriteStatusAsJson });
         return app;
+    }
+
+    private static Task AddSecurityHeaders(HttpContext context, RequestDelegate next)
+    {
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        context.Response.Headers["Cross-Origin-Resource-Policy"] = "same-origin";
+        return next(context);
     }
 
     private static Task WriteStatusAsJson(HttpContext context, HealthReport report)
