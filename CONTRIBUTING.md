@@ -72,6 +72,9 @@ dotnet test e2e/Methy.E2E.csproj --filter "FullyQualifiedName~AccessibilityTests
 # GitHub Actions workflows
 docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12   # No workflow errors
 
+# API contracts
+docker run --rm -v "${PWD}:/repo" -w /repo stoplight/spectral:6.17.1 lint "api/*.{openapi,asyncapi}.yml" --fail-severity=warn
+
 # Docker
 docker compose -f infra/docker/docker-compose.yml build  # All 6 images build
 ```
