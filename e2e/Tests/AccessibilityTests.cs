@@ -96,9 +96,11 @@ public class AccessibilityTests : IAsyncLifetime
 
         await PressWithKeyboardAsync(page, "Next");
         await Expect(page.GetByText("Page 2 of 3")).ToBeVisibleAsync();
+        await ExpectFocusThenTabToTheListAsync(page, Heading(page));
 
         await PressWithKeyboardAsync(page, "Previous");
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+        await ExpectFocusThenTabToTheListAsync(page, Heading(page));
     }
 
     [Fact]
@@ -117,6 +119,7 @@ public class AccessibilityTests : IAsyncLifetime
 
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
         Assert.True(await page.EvaluateAsync<bool>("() => window.stillLoaded === true"));
+        await ExpectFocusThenTabToTheListAsync(page, page.Locator("app-request-status"));
     }
 
     private static async Task ExpectNoViolationsAsync(IPage page)
@@ -124,6 +127,19 @@ public class AccessibilityTests : IAsyncLifetime
         var result = await page.RunAxe(WcagRules);
 
         Assert.Empty(result.Violations.Select(violation => $"{violation.Id}: {violation.Help}"));
+    }
+
+    private static ILocator Heading(IPage page) =>
+        page.GetByRole(AriaRole.Heading, new() { Name = "Restaurants" });
+
+    // Focus stays above the new content rather than falling to the document, and Tab moves into it.
+    private static async Task ExpectFocusThenTabToTheListAsync(IPage page, ILocator focused)
+    {
+        await Expect(focused).ToBeFocusedAsync();
+
+        await page.Keyboard.PressAsync("Tab");
+
+        await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Dosa Corner" })).ToBeFocusedAsync();
     }
 
     // Tabs to the button, as a visitor without a mouse would, then presses Enter.

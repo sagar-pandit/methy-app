@@ -94,6 +94,7 @@ describe('retryOnce', () => {
     await settle(5_000);
 
     await succeed('/second');
+    expect(page.resource.value()).toBe('content');
   });
 
   it('drops the wait when something else is asked for', async () => {
@@ -105,7 +106,8 @@ describe('retryOnce', () => {
     await succeed('/second');
     await settle(5_000);
 
-    http.expectNone(() => true);
+    expect(http.match(() => true)).toHaveLength(0);
+    expect(page.retryIn()).toBeUndefined();
   });
 
   it.each([404, 500])('leaves status %i to the visitor', async (status) => {
@@ -125,6 +127,6 @@ describe('retryOnce', () => {
     fixture.destroy();
     await settle(5_000);
 
-    http.expectNone('/first');
+    expect(http.match('/first')).toHaveLength(0);
   });
 });

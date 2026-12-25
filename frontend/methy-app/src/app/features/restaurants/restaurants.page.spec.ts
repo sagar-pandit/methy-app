@@ -95,6 +95,15 @@ describe('RestaurantsPage', () => {
     expect(navigate).toHaveBeenCalledWith(['/restaurants'], { queryParams: { page: 2 } });
   });
 
+  it('moves to the heading when the page changes, as the buttons go away', async () => {
+    const element = await show(listing());
+    vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    button(element, 'Next').click();
+
+    expect(document.activeElement).toBe(element.querySelector('h2'));
+  });
+
   it('offers the first page when there is nothing on this one', async () => {
     const element = await show(listing({ items: [], page: 9 }), '9');
 

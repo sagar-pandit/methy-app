@@ -1,5 +1,5 @@
 import { httpResource } from '@angular/common/http';
-import { Component, inject, input } from '@angular/core';
+import { Component, ElementRef, inject, input, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { Router, RouterLink } from '@angular/router';
@@ -18,6 +18,7 @@ export class RestaurantsPage {
   readonly page = input<string>();
 
   private readonly router = inject(Router);
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   protected readonly restaurants = httpResource<RestaurantPage>(() => ({
     url: '/api/v1/restaurants',
@@ -30,6 +31,8 @@ export class RestaurantsPage {
   }
 
   protected goTo(page: number): void {
+    // The buttons go away while the next page loads, which would lose the keyboard's place.
+    this.heading().nativeElement.focus();
     void this.router.navigate(['/restaurants'], { queryParams: { page } });
   }
 }

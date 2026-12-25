@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, ElementRef, computed, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
@@ -13,6 +13,8 @@ import { RouterLink } from '@angular/router';
   imports: [MatButtonModule, MatProgressBarModule, RouterLink],
   templateUrl: './request-status.html',
   styleUrl: './request-status.scss',
+  // Lets the component hold the keyboard's place when its button goes away.
+  host: { tabindex: '-1' },
 })
 export class RequestStatus {
   readonly loading = input(false);
@@ -21,6 +23,8 @@ export class RequestStatus {
   readonly retryIn = input<number>();
   readonly retry = output<void>();
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
   protected readonly state = computed(() => {
     if (this.loading()) {
       return 'loading';
@@ -28,6 +32,11 @@ export class RequestStatus {
     const error = this.error();
     return error && stateFor(error);
   });
+
+  protected tryAgain(): void {
+    this.host.nativeElement.focus();
+    this.retry.emit();
+  }
 }
 
 // Only the status decides. Nothing else in the answer is ever shown.
