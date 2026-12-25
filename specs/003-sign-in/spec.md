@@ -8,6 +8,18 @@
 
 **Input**: User description: "sign-in for 003-sign-in"
 
+## Clarifications
+
+### Session 2026-12-25
+
+- Q: Must this feature let the driver client sign in without a browser? → A: No, that is left to the delivery feature
+- Q: Does HTTPS also apply to traffic between Methy's own parts on the local machine? → A: No, only to what users reach: the app and the sign-in pages
+- Q: Must sign-in also work in Kubernetes (Minikube), or only in Docker Compose? → A: Docker Compose only. Kubernetes follows later, with issue #86
+- Q: Should the sign-in and registration pages match the Methy app's design? → A: No, they keep the identity tool's standard look and show the Methy name
+- Q: If someone closes the browser and opens it again within 30 minutes, are they still signed in? → A: No, closing the browser signs them out
+- Q: After 5 wrong passwords in a row, how long are further attempts on that account blocked? → A: 1 minute, growing with repeated failures up to 15 minutes, then the block clears by itself
+- Q: Does signing out on one device also sign out the others? → A: No, only the current browser. An admin can end all sessions for an account
+
 ## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Sign in and out securely (Priority: P1)
@@ -88,7 +100,7 @@ A user who is active is not interrupted. A user whose session has ended is told 
 - **Signed out in another tab**: the next protected action in other tabs asks the user to sign in.
 - **Account with several roles**: the user gets everything that any of their roles allows.
 - **Disabled account or removed role**: takes effect within 5 minutes, even for someone already signed in.
-- **Too many wrong passwords**: further attempts for that account are delayed for a while.
+- **Too many wrong passwords**: attempts on that account are blocked for a time (FR-006), even with the right password, and the message does not say whether the account exists.
 - **Session storage unavailable**: signed-in users are asked to try later, and public browsing still works.
 - **Untrusted certificate**: a developer who has not completed the one-time local setup can find the step in the project's instructions.
 
@@ -103,9 +115,11 @@ A user who is active is not interrupted. A user whose session has ended is told 
 - **FR-003**: There MUST be four roles: customer, restaurant staff, driver and admin. One account may have several
 - **FR-004**: The system MUST provide repeatable sample accounts covering each role. Their passwords MUST NOT be stored in the repository
 - **FR-005**: Passwords MUST have at least 12 characters and MUST NOT equal the email address
-- **FR-006**: The system MUST delay further attempts on an account after 5 wrong passwords in a row
-- **FR-007**: Signing out MUST end the session everywhere it is held, so that the old session cannot be used again
+- **FR-006**: After 5 wrong passwords in a row, the system MUST block further attempts on that account for 1 minute. Repeated failures MUST make the block longer, up to 15 minutes. The block MUST clear by itself
+- **FR-007**: Signing out MUST end the current browser's session in every place it is stored, so that it cannot be used again. Sessions on the user's other devices MUST stay signed in
+- **FR-007a**: An admin MUST be able to end all sessions for an account, using the identity tool's console. This takes effect within 5 minutes
 - **FR-008**: A session MUST end after 30 minutes without activity and after 10 hours in any case. Both limits MUST be configurable
+- **FR-008a**: Closing the browser MUST sign the user out of that browser. The app MUST NOT offer "Remember me". A browser set to restore its previous session may keep the user signed in, within the limits in FR-008
 - **FR-009**: Sessions MUST survive a restart of the gateway and work when more than one copy of it runs
 
 **Access**
@@ -127,29 +141,28 @@ A user who is active is not interrupted. A user whose session has ended is told 
 
 **Secure connections**
 
-- **FR-016**: All traffic between users and Methy, including sign-in pages, MUST use HTTPS, and plain HTTP requests MUST NOT be served content. [NEEDS CLARIFICATION: must traffic between Methy's own parts inside the local stack also be encrypted?]
+- **FR-016**: All traffic between users and Methy, including sign-in pages, MUST use HTTPS, and plain HTTP requests MUST NOT be served content. Traffic between Methy's own parts inside the local stack MAY stay unencrypted, and that traffic MUST NOT be reachable from other machines
 - **FR-017**: The app and all its requests MUST be served from one address, through the gateway
-- **FR-018**: The temporary plain-HTTP exception in the project constitution (Principle V) MUST be removed when this feature is complete
+- **FR-018**: When this feature is complete, the temporary plain-HTTP exception in the project constitution (Principle V) MUST be replaced by the rule in FR-016
 - **FR-019**: The project's existing automated checks (end-to-end, accessibility, security scan and load test) MUST keep passing over secure connections
-
-**Clients without a browser**
-
-- **FR-020**: [NEEDS CLARIFICATION: must this feature already let the driver client sign in and call protected requests without a browser, or is that left to the delivery feature?]
 
 **Quality**
 
-- **FR-021**: Every page and state in this feature that Methy controls, including sign-in and registration pages, MUST be usable by keyboard and screen reader and pass the project's automated accessibility checks
-- **FR-022**: Sign-ins, failed sign-ins, sign-outs and refused requests MUST be recorded with enough context to investigate them. Passwords, session identifiers and proofs of identity MUST never be recorded
-- **FR-023**: No password, key or certificate may be committed to the repository
+- **FR-020**: Every page and state in this feature, including the sign-in and registration pages, MUST be usable by keyboard and screen reader and pass the project's automated accessibility checks
+- **FR-020a**: The sign-in and registration pages MUST use the identity tool's standard look and show the Methy name. A custom theme is not part of this feature
+- **FR-021**: Sign-ins, failed sign-ins, sign-outs and refused requests MUST be recorded with enough context to investigate them. Passwords, session identifiers and proofs of identity MUST never be recorded
+- **FR-022**: No password, key or certificate may be committed to the repository
 
 ### Key Entities
 
 - **Account**: A person who can sign in. Has a name, email address, password and roles, and can be disabled.
 - **Role**: What an account may do: customer, restaurant staff, driver or admin.
-- **Session**: One signed-in browser. Belongs to one account, and ends on sign-out or when a time limit passes.
+- **Session**: One signed-in browser. Belongs to one account, which may have several. Ends on sign-out, when the browser closes, when an admin ends it or when a time limit passes.
 
 ### Out of Scope
 
+- Sign-in for the driver client or anything else without a browser (left to the delivery feature)
+- Sign-in and HTTPS in Kubernetes (Minikube). This feature covers Docker Compose only; Kubernetes follows with [issue #86](https://github.com/sagar-pandit/methy-app/issues/86)
 - Password reset, email confirmation and other email (Methy cannot send email yet)
 - Sign-in with Google or other outside providers, and two-step verification
 - Editing a profile, saved addresses and deleting an account
@@ -175,6 +188,7 @@ A user who is active is not interrupted. A user whose session has ended is told 
 - **Approved design**: `docs/architecture/target-architecture.md`, ADR-002 and `docs/architecture/flows/01-sign-in.md` apply. If they conflict with this spec, the design wins.
 - **Accounts**: the identity provider named in ADR-002 holds accounts, passwords and roles. Methy keeps no user database of its own.
 - **Email addresses**: they are not confirmed, which is acceptable only because Methy runs locally with no real users.
+- **Account discovery**: sign-in does not reveal whether an account exists, but registration does, because it cannot create a second account for the same email address. Hiding that needs email, so it is accepted for now.
 - **Time limits**: 30 minutes idle and 10 hours in total are the identity provider's usual defaults.
 - **Staff, drivers and admins**: they do not register themselves. Their accounts are sample accounts or are created by an admin.
 - **Certificates**: the local environment uses a certificate that each developer trusts once on their own machine. No bought or public certificate is needed.
