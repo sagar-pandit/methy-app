@@ -28,5 +28,5 @@
 @if (current === 'not-found') {
   <a mat-stroked-button routerLink="/restaurants">Back to restaurants</a>
 } @else if (current === 'failed' || (current === 'limited' && !retryIn())) {
-  <button mat-stroked-button type="button" (click)="retry.emit()">Try again</button>
+  <button mat-stroked-button type="button" (click)="tryAgain()">Try again</button>
 }

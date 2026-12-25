@@ -91,6 +91,17 @@ describe('RequestStatus', () => {
     expect(retry).toHaveBeenCalledOnce();
   });
 
+  it("keeps the keyboard's place when the button goes away", async () => {
+    const state = await show({ error: failure(500) });
+    state.button!.focus();
+
+    state.button!.click();
+    state.fixture.componentRef.setInput('loading', true);
+    await state.fixture.whenStable();
+
+    expect(document.activeElement).toBe(state.element);
+  });
+
   it.each([404, 429, 500])('shows no technical details for %i', async (status) => {
     const state = await show({ error: failure(status) });
 
