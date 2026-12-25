@@ -173,6 +173,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ReverseProxy__Clusters__catalog__Destinations__primary__Address: 'http://methy-catalog:8080'
+      # Set this in the shell to raise the request limit, for example for a load test.
+      RateLimit__PermitLimit:
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck

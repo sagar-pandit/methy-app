@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
@@ -68,6 +69,38 @@ public class BrowseRestaurantsTests : IAsyncLifetime
 
         await page.ReloadAsync();
         await ExpectRestaurantAsync(page, name);
+    }
+
+    // SC-002: 95% of list and menu pages show their content within 1 second.
+    [Fact]
+    public async Task Pages_show_their_content_within_a_second()
+    {
+        var page = await _browser.NewPageAsync();
+        await page.GotoAsync($"{BaseUrl}/restaurants");
+        var link = page.GetByRole(AriaRole.Navigation, new() { Name = "Restaurants" })
+            .GetByRole(AriaRole.Link).First;
+        var address = await link.GetAttributeAsync("href");
+
+        await ExpectFastLoadsAsync(page, $"{BaseUrl}/restaurants", page.GetByText("Page 1 of 3"));
+        await ExpectFastLoadsAsync(page, $"{BaseUrl}{address}",
+            page.GetByRole(AriaRole.Heading, new() { Name = "Menu" }));
+    }
+
+    // Loads the address 20 times, so one slow load is allowed.
+    private static async Task ExpectFastLoadsAsync(IPage page, string url, ILocator content)
+    {
+        var times = new List<long>();
+        for (var load = 0; load < 20; load++)
+        {
+            var clock = Stopwatch.StartNew();
+            await page.GotoAsync(url);
+            await content.WaitForAsync();
+            times.Add(clock.ElapsedMilliseconds);
+        }
+
+        TestContext.Current.TestOutputHelper?.WriteLine($"{url}: {string.Join(", ", times)} ms");
+        Assert.True(times.Count(time => time <= 1000) >= 19,
+            $"Too slow: {url} took {string.Join(", ", times)} ms.");
     }
 
     private static async Task ExpectRestaurantAsync(IPage page, string name)
