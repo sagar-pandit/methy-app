@@ -79,12 +79,12 @@ When payment is declined, takes too long or gets no answer, or the restaurant ne
 
 **Acceptance Scenarios**:
 
-1. **Given** a payment method that declines, **When** the customer places the order, **Then** the order is cancelled, the reason says the payment was declined, and no money is held
+1. **Given** a payment method that declines, **When** the customer places the order, **Then** the order is cancelled, the reason says the payment was declined, no money is held, and the items are back in the basket
 2. **Given** an order waiting for payment, **When** 5 minutes pass without a result, **Then** it is cancelled
 3. **Given** an order was cancelled while its payment result was unknown, **When** the payment is later found to be approved, **Then** the held money is released and the order stays cancelled
 4. **Given** the payment provider does not answer in time, **When** the system tries again, **Then** the customer is charged at most once
 5. **Given** an order waiting for the restaurant, **When** 8 minutes pass without a response, **Then** it is cancelled, the held money is released and the customer can see why
-6. **Given** a cancelled order, **When** the customer wants the same food, **Then** they can fill a new basket and order again
+6. **Given** a customer who has started a new basket, **When** an earlier order's payment is declined, **Then** the new basket is not changed
 
 ---
 
@@ -116,6 +116,7 @@ If a part of the system stops while orders are being processed, orders are compl
 - **Basket holds an item that was removed**: it is shown as no longer on the menu and must be removed before checkout.
 - **Empty basket**: checkout is not offered and is refused if requested.
 - **Session ends during checkout**: the customer signs in again and finds the basket unchanged.
+- **Closed restaurant**: items can be added, the basket says it is closed, and checkout is refused.
 - **Same account in two tabs**: a checkout made from an out-of-date view of the basket is refused, and the current basket is shown.
 
 ## Clarifications
@@ -123,6 +124,11 @@ If a part of the system stops while orders are being processed, orders are compl
 ### Session 2026-12-26
 
 - Q: How should menus be changed in this feature? → A: Administrator-only requests to change price, availability and opening hours, with no screens
+- Q: What happens to the basket when a payment is declined or times out? → A: The items are put back into the basket, unless the customer has started a new one
+- Q: Can a customer have more than one order in progress? → A: Yes, there is no limit
+- Q: Can items be added to the basket while the restaurant is closed? → A: Yes; only checkout is refused
+- Q: How is a long list of orders shown? → A: In pages of 20, newest first
+- Q: What happens to a message that is set aside after its retries? → A: It is kept, logged and counted, and replayed by hand; there is no screen
 
 ## Requirements _(mandatory)_
 
@@ -135,13 +141,15 @@ If a part of the system stops while orders are being processed, orders are compl
 - **FR-003**: Customers MUST be able to add, remove and change quantities, from 1 to 20 of an item and at most 50 items in total
 - **FR-004**: The basket total MUST be the sum of item prices in Indian rupees, with no tax, fees or discounts
 - **FR-005**: Replacing a basket with another restaurant's items MUST need the customer's confirmation
+- **FR-005a**: Items MUST be addable while the restaurant is closed, with the closed status shown in the basket
+- **FR-005b**: When an order is cancelled because its payment was declined or timed out, its items MUST be put back into the basket if the basket is empty
 
 **Checkout**
 
 - **FR-006**: Checkout MUST require a delivery address (address line, city, six-digit PIN code) and a contact phone number (10-digit Indian mobile number), and MUST remember the last ones used
 - **FR-007**: Checkout MUST refuse the order, saying why, if the restaurant is closed or inactive, an item is unavailable or removed, or a price differs from the one the customer was shown
 - **FR-008**: Ordering MUST check and charge using its own copy of menus, prices, opening hours and restaurant address
-- **FR-009**: One checkout MUST create at most one order, however often or concurrently it is sent; reuse of the same checkout with different contents MUST be rejected
+- **FR-009**: A customer MAY have any number of orders in progress. One checkout MUST create at most one order, however often or concurrently it is sent; reuse of the same checkout with different contents MUST be rejected
 - **FR-010**: An accepted checkout MUST be acknowledged without waiting for the payment result
 - **FR-011**: An order MUST keep the item names, prices, total, address and contact number as they were when it was placed
 
@@ -157,7 +165,7 @@ If a part of the system stops while orders are being processed, orders are compl
 
 - **FR-017**: An order MUST be in one of: waiting for payment, waiting for restaurant, or cancelled. A cancelled order MUST NOT change again
 - **FR-018**: An order waiting for payment MUST be cancelled after 5 minutes, and one waiting for the restaurant after 8 minutes. Both limits MUST be configurable
-- **FR-019**: Customers MUST be able to list their orders and open one, showing items, total, address, status and, if cancelled, the reason
+- **FR-019**: Customers MUST be able to list their orders, newest first in pages of 20, and open one, showing items, total, address, status and, if cancelled, the reason
 - **FR-020**: An open order view MUST show a status change within 5 seconds without a manual reload
 - **FR-021**: A customer MUST NOT be able to see or change another customer's basket, details or orders
 
@@ -171,7 +179,7 @@ If a part of the system stops while orders are being processed, orders are compl
 
 - **FR-025**: An accepted order, and every step that follows it, MUST NOT be lost when any one part of Methy stops and restarts
 - **FR-026**: Handling a repeated, late or early message MUST NOT repeat an action or move an order backwards. Early messages MUST be kept and tried again
-- **FR-027**: A message that keeps failing MUST be set aside and reported, without blocking others
+- **FR-027**: A message that keeps failing MUST be set aside without blocking others, kept until handled, logged and counted, and able to be replayed by hand
 - **FR-028**: All input MUST be validated, and errors MUST NOT reveal internal details
 - **FR-029**: Every order MUST be traceable from the customer's request through all the parts that handled it, without recording personal or payment data
 - **FR-030**: The new pages and states MUST be usable by keyboard and screen reader and pass the project's automated accessibility checks
