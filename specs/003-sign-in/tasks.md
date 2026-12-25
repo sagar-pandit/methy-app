@@ -196,11 +196,11 @@ description: 'Task list for sign in'
 
 ## Phase 7: Polish and Cross-Cutting Concerns
 
-- [ ] T079 [P] Update `README.md`: the setup script, the reset for existing databases, new addresses and ports, sample accounts, the certificate step and Keycloak logs
-- [ ] T080 [P] Update `CONTRIBUTING.md`, `api/README.md`, `load/README.md` and `docs/architecture/folder-structure.md` for sign-in, the new test project and HTTPS
-- [ ] T081 [P] Update the gateway address and requests in `postman/methy-gateway.postman_collection.json` and `postman/methy-local.postman_environment.json`
-- [ ] T082 [P] Rewrite `frontend/methy-app/src/app/features/profile/README.md` to describe the account page as built
-- [ ] T083 [P] Mark build step 2 as built in `docs/architecture/target-architecture.md` and `docs/architecture/flows/README.md`
+- [X] T079 [P] Update `README.md`: the setup script, the reset for existing databases, new addresses and ports, sample accounts, the certificate step and Keycloak logs
+- [X] T080 [P] Update `CONTRIBUTING.md`, `api/README.md`, `load/README.md` and `docs/architecture/folder-structure.md` for sign-in, the new test project and HTTPS
+- [X] T081 [P] Update the gateway address and requests in `postman/methy-gateway.postman_collection.json` and `postman/methy-local.postman_environment.json`
+- [X] T082 [P] Rewrite `frontend/methy-app/src/app/features/profile/README.md` to describe the account page as built
+- [X] T083 [P] Mark build step 2 as built in `docs/architecture/target-architecture.md` and `docs/architecture/flows/README.md`
 - [ ] T084 Run `.github/workflows/zap.yml`'s commands locally and fix or justify every warning
 - [ ] T085 Run the load test and the full backend, frontend and end-to-end suites, and check coverage is at least 70% (`backend/coverage.runsettings`)
 - [ ] T086 From a fresh clone, follow `specs/003-sign-in/quickstart.md` from start to end, including the by-hand table, and check SC-008. For SC-006, load `/profile` 20 times with the browser's network panel open: at least 19 must show content within 1 second

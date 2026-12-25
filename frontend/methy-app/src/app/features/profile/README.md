@@ -1,22 +1,22 @@
 # Profile Feature
 
-User account management, addresses, and preferences.
+The account page of the signed-in user.
 
-## Responsibilities
+## What it does
 
-- View and edit profile information
-- Manage saved delivery addresses
-- Payment methods management
-- Notification preferences
+- Shows the name, email address and roles, from `GET /api/v1/me`. Ordering answers it, through the
+  gateway.
+- Shows loading and error states with one automatic retry, like the other pages.
 
-## Key Components
+The page is read-only. Changing details, saved addresses, payment methods and notification settings
+are not built.
 
-- `ProfileComponent` — account info form
-- `AddressListComponent` — CRUD for saved addresses
-- `PreferencesComponent` — notification and app settings
+## Files
 
-## Routes
+- `profile.page.ts`, `.html`, `.scss` — the page
+- `account.models.ts` — the answer of `GET /api/v1/me`
 
-- `/profile` — profile overview
-- `/profile/addresses` — address management
-- `/profile/preferences` — settings page
+## Route
+
+- `/profile` — any signed-in user. A visitor is asked to sign in and then returns here
+  (`core/auth/auth.guard.ts`).
