@@ -73,7 +73,8 @@ public class AccessTests : IAsyncLifetime
 
         await page.GotoAsync($"{Gateway}/{path}");
 
-        await Expect(page.Locator("#username")).ToBeVisibleAsync();
+        // The way to Keycloak takes longer than an assertion's usual wait while the whole suite runs.
+        await Expect(page.Locator("#username")).ToBeVisibleAsync(new() { Timeout = 30_000 });
         Assert.StartsWith(LocalStack.Keycloak, page.Url);
     }
 

@@ -5,7 +5,8 @@ How to prove the finished feature works. Settings are in [contracts/identity.md]
 ## Start
 
 ```powershell
-# One time on each machine: trust the certificate and write local secrets
+# One time on each machine: trust the certificate and write local secrets.
+# In a new clone, run ./scripts/setup.ps1 instead: it also installs what the tests need, then runs this.
 ./scripts/setup-sign-in.ps1
 
 # Only if you ran the stack before this feature: recreate the databases and realm
@@ -18,7 +19,9 @@ Open `https://localhost:5001`. The sample accounts are in [data-model.md](./data
 
 ## Automated checks
 
-The end-to-end tests all come from one address. Before starting the stack for them, raise the request limit with `$env:RateLimit__PermitLimit = 1000000`.
+The end-to-end tests all come from one address. Before starting the stack for them, raise the request limit with `$env:RateLimit__PermitLimit = 1000000`. On a stack that has served no requests yet, the first few tests can time out; run them again.
+
+If another SQL Server uses port 1433, set `SQL_HOST_PORT` in `infra/docker/.env` to a free one before starting.
 
 ```powershell
 dotnet test backend/Methy.slnx                        # integration tests need Docker
@@ -49,6 +52,6 @@ docker compose --project-directory infra/docker run --rm k6
 | `curl -i -H "Authorization: Bearer abc" http://localhost:5003/api/v1/me` | 401 from Ordering itself                                |
 | `POST https://localhost:5001/auth/logout` with a session but no token    | 403, still signed in                                    |
 
-To check the time limits without waiting, set `SignIn__IdleTimeout` or `SignIn__Lifetime` to a short value before starting the gateway.
+To check the time limits without waiting, set `$env:SignIn__IdleTimeout` or `$env:SignIn__Lifetime` to a short value, such as `00:00:30`, and start the gateway again with `docker compose up -d methy-gateway`. Remove the variable and repeat to restore the limit.
 
 Run the `docker compose` commands above from `infra/docker`.
