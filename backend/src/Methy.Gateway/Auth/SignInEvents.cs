@@ -17,6 +17,34 @@ public static class SignInEvents
     private static readonly Counter Refusals = Metrics.CreateCounter(
         "methy_refused_requests_total", "Requests refused with 401 or 403.", "status");
 
+    private static readonly Counter SessionsEnded = Metrics.CreateCounter(
+        "methy_sessions_ended_total", "Sessions ended other than by signing out.", "reason");
+
+    private static readonly Counter RenewalFailures = Metrics.CreateCounter(
+        "methy_token_renewal_failures_total", "Token renewals that got no usable answer from Keycloak.");
+
+    public static void SessionEnded(HttpContext context, string? userId, string reason)
+    {
+        SessionsEnded.WithLabels(reason).Inc();
+        Logger(context).LogInformation(
+            "Session of user {UserId} ended: {Reason}, trace {TraceId}", userId, reason, TraceId(context));
+    }
+
+    public static void RenewalFailed(HttpContext context, string? userId)
+    {
+        RenewalFailures.Inc();
+        Logger(context).LogWarning(
+            "Tokens of user {UserId} could not be renewed, trace {TraceId}", userId, TraceId(context));
+    }
+
+    public static void SessionsUnreachable(HttpContext context, Exception exception) =>
+        Logger(context).LogError(exception, "Sessions cannot be reached, trace {TraceId}", TraceId(context));
+
+    // The failure's message describes the step that failed, and carries no token or code.
+    public static void SignInFailed(HttpContext context, Exception? failure) =>
+        Logger(context).LogWarning(
+            "A sign-in failed: {Reason}, trace {TraceId}", failure?.Message, TraceId(context));
+
     /// <summary>Records every request answered with 401 or 403, whichever step refused it.</summary>
     public static WebApplication UseRefusalRecording(this WebApplication app)
     {

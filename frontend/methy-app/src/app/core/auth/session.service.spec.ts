@@ -43,6 +43,26 @@ describe('SessionService', () => {
     http.expectOne('/api/v1/session');
   });
 
+  it('says when signing in is unavailable', async () => {
+    const answer = sessions.load();
+    http.expectOne('/api/v1/session').flush(null, { status: 503, statusText: 'Unavailable' });
+
+    expect(await answer).toEqual({ isSignedIn: false, isUnavailable: true });
+    expect(sessions.session()?.isUnavailable).toBe(true);
+  });
+
+  it('asks again when told to reload', async () => {
+    const first = sessions.load();
+    http.expectOne('/api/v1/session').flush({ isSignedIn: true });
+    await first;
+
+    const second = sessions.reload();
+    http.expectOne('/api/v1/session').flush({ isSignedIn: false });
+
+    expect((await second).isSignedIn).toBe(false);
+    expect(sessions.session()?.isSignedIn).toBe(false);
+  });
+
   it('signs in and comes back to the page it was on', () => {
     location.path.mockReturnValue('/restaurants?page=2');
 

@@ -174,21 +174,21 @@ description: 'Task list for sign in'
 
 ### Tests for User Story 4
 
-- [ ] T067 [P] [US4] Write `backend/tests/Methy.Gateway.Tests/SessionLifetimeTests.cs` with `FakeTimeProvider`, also driving the in-memory cache: `Session.expiry` slides with use and ends after the idle limit; `Session.signed_in_at` ends the session after the lifetime however active
-- [ ] T068 [P] [US4] Write `backend/tests/Methy.Gateway.Tests/TokenRenewalTests.cs` with a fake token endpoint: renewal under 30 seconds left updates tokens and claims; a refusal ends the session; an unreachable Keycloak keeps it and gives 503 on protected requests only
-- [ ] T069 [P] [US4] Write `backend/tests/Methy.Gateway.Tests/SessionUnavailableTests.cs` with a failing cache: `/api/v1/session` and protected requests give 503, restaurant requests still answer, and the cookie is not removed; an expired sign-in attempt starts sign-in again once, and a second failure shows the problem page
-- [ ] T070 [P] [US4] Write `backend/tests/Methy.Gateway.IntegrationTests/SessionTests.cs`: two gateway copies share a session and it survives a restart (FR-009); disabling the account, removing a role and ending its sessions take effect at the next renewal (`Account.enabled`, `Account.roles`)
+- [X] T067 [P] [US4] Write `backend/tests/Methy.Gateway.Tests/SessionLifetimeTests.cs` with `FakeTimeProvider`, also driving the in-memory cache: `Session.expiry` slides with use and ends after the idle limit; `Session.signed_in_at` ends the session after the lifetime however active
+- [X] T068 [P] [US4] Write `backend/tests/Methy.Gateway.Tests/TokenRenewalTests.cs` with a fake token endpoint: renewal under 30 seconds left updates tokens and claims; a refusal ends the session; an unreachable Keycloak keeps it and gives 503 on protected requests only
+- [X] T069 [P] [US4] Write `backend/tests/Methy.Gateway.Tests/SessionUnavailableTests.cs` with a failing cache: `/api/v1/session` and protected requests give 503, restaurant requests still answer, and the cookie is not removed; an expired sign-in attempt starts sign-in again once, and a second failure shows the problem page
+- [X] T070 [P] [US4] Write `backend/tests/Methy.Gateway.IntegrationTests/SessionTests.cs`: two gateway copies share a session and it survives a restart (FR-009); disabling the account, removing a role and ending its sessions take effect at the next renewal (`Account.enabled`, `Account.roles`)
 
 ### Implementation for User Story 4
 
-- [ ] T071 [US4] Enforce the idle and absolute limits, both configurable, in `backend/src/Methy.Gateway/Auth/SessionLifetime.cs` and `SessionTicketStore.cs` (R3), using `Session.signed_in_at` and `Session.expiry`
-- [ ] T072 [US4] Implement token renewal in `backend/src/Methy.Gateway/Auth/TokenRenewal.cs`, and call it with the lifetime check from the cookie events in `SignInSetup.cs` (R4)
-- [ ] T073 [US4] Answer 503 when sessions or Keycloak cannot be reached, with short Redis timeouts, restart an expired sign-in attempt once, and send other failures to `/sign-in-problem`, in `backend/src/Methy.Gateway/Auth/SignInUnavailable.cs`, `SessionTicketStore.cs` and `SignInSetup.cs`
-- [ ] T074 [US4] Log and count ended sessions and failed renewals in `backend/src/Methy.Gateway/Auth/SignInEvents.cs`
-- [ ] T075 [US4] Create the 401 handling interceptor with its spec in `frontend/methy-app/src/app/core/auth/unauthorized.interceptor.ts`, and register it in `app.config.ts`
-- [ ] T076 [P] [US4] Create the sign-in problem page with its spec in `frontend/methy-app/src/app/shared/sign-in-problem/`
-- [ ] T077 [US4] Add the `/sign-in-problem` route to `app.routes.ts`, and the "Sign-in unavailable" state to `shared/header/` and `core/auth/session.service.ts` in `frontend/methy-app/src/app/`, with spec cases
-- [ ] T078 [US4] Write `e2e/Tests/SessionTests.cs`: ended session returns to the same page; a sign-out in one tab is noticed in another; add the sign-in problem page and unavailable header to `e2e/Tests/AccessibilityTests.cs`
+- [X] T071 [US4] Enforce the idle and absolute limits, both configurable, in `backend/src/Methy.Gateway/Auth/SessionLifetime.cs` and `SessionTicketStore.cs` (R3), using `Session.signed_in_at` and `Session.expiry`
+- [X] T072 [US4] Implement token renewal in `backend/src/Methy.Gateway/Auth/TokenRenewal.cs`, and call it with the lifetime check from the cookie events in `SignInSetup.cs` (R4)
+- [X] T073 [US4] Answer 503 when sessions or Keycloak cannot be reached, with short Redis timeouts, restart an expired sign-in attempt once, and send other failures to `/sign-in-problem`, in `backend/src/Methy.Gateway/Auth/SignInUnavailable.cs`, `SessionTicketStore.cs` and `SignInSetup.cs`
+- [X] T074 [US4] Log and count ended sessions and failed renewals in `backend/src/Methy.Gateway/Auth/SignInEvents.cs`
+- [X] T075 [US4] Create the 401 handling interceptor with its spec in `frontend/methy-app/src/app/core/auth/unauthorized.interceptor.ts`, and register it in `app.config.ts`
+- [X] T076 [P] [US4] Create the sign-in problem page with its spec in `frontend/methy-app/src/app/shared/sign-in-problem/`
+- [X] T077 [US4] Add the `/sign-in-problem` route to `app.routes.ts`, and the "Sign-in unavailable" state to `shared/header/` and `core/auth/session.service.ts` in `frontend/methy-app/src/app/`, with spec cases
+- [X] T078 [US4] Write `e2e/Tests/SessionTests.cs`: ended session returns to the same page; a sign-out in one tab is noticed in another; add the sign-in problem page and unavailable header to `e2e/Tests/AccessibilityTests.cs`
 
 **Checkpoint**: All four stories work
 

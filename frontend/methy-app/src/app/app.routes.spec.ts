@@ -30,6 +30,7 @@ describe('routes', () => {
     ['/admin', 'Admin'],
     ['/profile', 'Account'],
     ['/no-access', 'No access'],
+    ['/sign-in-problem', 'Sign-in problem'],
   ])('%s shows the %s page', async (url, heading) => {
     const harness = await RouterTestingHarness.create(url);
 

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { BrowserLocation } from './browser-location';
@@ -18,6 +18,12 @@ export class SessionService {
   /** Asks the gateway once. Later calls share the answer. */
   load(): Promise<Session> {
     return (this.request ??= this.ask());
+  }
+
+  /** Asks again, such as when the gateway refuses a request. */
+  reload(): Promise<Session> {
+    this.request = undefined;
+    return this.load();
   }
 
   signIn(returnUrl = this.location.path()): void {
@@ -43,11 +49,16 @@ export class SessionService {
       const session = await firstValueFrom(this.http.get<Session>('/api/v1/session'));
       this.current.set(session);
       return session;
-    } catch {
+    } catch (error) {
       // Not knowing counts as signed out, and the next call asks again.
       this.request = undefined;
-      this.current.set({ isSignedIn: false });
-      return { isSignedIn: false };
+      const unknown: Session = { isSignedIn: false };
+      if (error instanceof HttpErrorResponse && error.status === 503) {
+        unknown.isUnavailable = true;
+      }
+
+      this.current.set(unknown);
+      return unknown;
     }
   }
 }

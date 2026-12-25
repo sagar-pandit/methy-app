@@ -32,7 +32,9 @@ app.UseAngularApp();
 // The limit comes before the session is read, so that refused requests count too.
 app.UseRateLimiter();
 app.UseRefusalRecording();
+app.UseSessionFailureHandling();
 app.UseAuthentication();
+app.UseSignInUnavailable();
 app.UseAuthorization();
 app.UseCsrfProtection();
 app.MapReverseProxy().RequireRateLimiting(VisitorLimit);

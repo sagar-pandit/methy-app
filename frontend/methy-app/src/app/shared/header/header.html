@@ -6,7 +6,9 @@
       <a mat-button routerLink="/restaurants">Restaurants</a>
 
       @if (sessions.session(); as session) {
-        @if (session.isSignedIn) {
+        @if (session.isUnavailable) {
+          <span>Sign-in unavailable</span>
+        } @else if (session.isSignedIn) {
           <a mat-button routerLink="/profile">{{ session.name }}</a>
           @for (area of areas; track area.path) {
             @if (session.roles?.includes(area.role)) {

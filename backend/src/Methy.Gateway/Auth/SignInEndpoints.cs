@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace Methy.Gateway.Auth;
 
@@ -24,14 +25,33 @@ public static class SignInEndpoints
         routes.MapGet("/api/v1/session", GetSession);
     }
 
-    private static IResult SignIn(string? returnUrl) => AskKeycloak(returnUrl);
+    private static Task<IResult> SignIn(HttpContext context, string? returnUrl) => AskKeycloak(context, returnUrl);
 
     // Keycloak shows its registration page, and signs the new customer in when it succeeds (R1).
-    private static IResult Register(string? returnUrl) => AskKeycloak(returnUrl, prompt: "create");
+    private static Task<IResult> Register(HttpContext context, string? returnUrl) =>
+        AskKeycloak(context, returnUrl, prompt: "create");
 
-    private static IResult AskKeycloak(string? returnUrl, string? prompt = null) => Results.Challenge(
-        new OpenIdConnectChallengeProperties { RedirectUri = ReturnUrl.InApp(returnUrl), Prompt = prompt },
-        [OpenIdConnectDefaults.AuthenticationScheme]);
+    // The challenge talks to Keycloak before redirecting, so it fails when Keycloak cannot be reached.
+    private static async Task<IResult> AskKeycloak(HttpContext context, string? returnUrl, string? prompt = null)
+    {
+        var properties = new OpenIdConnectChallengeProperties
+        {
+            RedirectUri = ReturnUrl.InApp(returnUrl),
+            Prompt = prompt,
+        };
+        try
+        {
+            await context.ChallengeAsync(OpenIdConnectDefaults.AuthenticationScheme, properties);
+            return Results.Empty;
+        }
+        catch (Exception exception) when (exception
+            is HttpRequestException or IOException or OperationCanceledException
+            or InvalidOperationException or OpenIdConnectProtocolException)
+        {
+            SignInEvents.SignInFailed(context, exception);
+            return Results.Redirect(SignInUnavailable.ProblemPage);
+        }
+    }
 
     // Ends the session here, then sends the browser to Keycloak to end its session there (R5).
     private static IResult SignOut(ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true

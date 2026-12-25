@@ -4,13 +4,14 @@ import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
+  RedirectCommand,
   Router,
   RouterStateSnapshot,
   provideRouter,
 } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
-import { signedInGuard } from './auth.guard';
+import { roleGuard, signedInGuard } from './auth.guard';
 import { Role } from './session.models';
 import { SessionService } from './session.service';
 
@@ -42,6 +43,31 @@ describe('signedInGuard', () => {
 
     expect(await open('/profile')).toBe(false);
     expect(sessions.signIn).toHaveBeenCalledWith('/profile');
+  });
+});
+
+describe('guards while signing in is unavailable', () => {
+  const sessions = { load: vi.fn(), signIn: vi.fn() };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    sessions.load.mockResolvedValue({ isSignedIn: false, isUnavailable: true });
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: SessionService, useValue: sessions }],
+    });
+  });
+
+  it.each([
+    ['the signed-in guard', signedInGuard],
+    ['a role guard', roleGuard('customer')],
+  ])('%s shows the sign-in problem page', async (_name, guard) => {
+    const result = await TestBed.runInInjectionContext(() =>
+      guard({} as ActivatedRouteSnapshot, { url: '/orders' } as RouterStateSnapshot),
+    );
+
+    expect((result as RedirectCommand).redirectTo.toString()).toBe('/sign-in-problem');
+    expect((result as RedirectCommand).navigationBehaviorOptions?.browserUrl).toBe('/orders');
+    expect(sessions.signIn).not.toHaveBeenCalled();
   });
 });
 

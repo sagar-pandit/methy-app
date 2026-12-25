@@ -30,5 +30,35 @@ public sealed class SessionTicketStore(IDistributedCache cache, IOptions<SignInO
     public async Task<AuthenticationTicket?> RetrieveAsync(string key) =>
         await cache.GetAsync(key) is { } session ? TicketSerializer.Default.Deserialize(session) : null;
 
+    // The overload the cookie handler calls. A session that cannot be read is not one that has ended,
+    // so the browser keeps its cookie.
+    public async Task<AuthenticationTicket?> RetrieveAsync(
+        string key, HttpContext httpContext, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var ticket = await RetrieveAsync(key);
+            if (ticket is null)
+            {
+                Forget(httpContext);
+            }
+
+            return ticket;
+        }
+        catch (Exception exception) when (SignInUnavailable.IsConnectionProblem(exception))
+        {
+            SignInEvents.SessionsUnreachable(httpContext, exception);
+            SignInUnavailable.SessionsCannotBeRead(httpContext);
+            return null;
+        }
+    }
+
     public Task RemoveAsync(string key) => cache.RemoveAsync(key);
+
+    // The cookie points at nothing: the session ran out idle, or was ended from another browser.
+    private static void Forget(HttpContext context)
+    {
+        SignInEvents.SessionEnded(context, userId: null, "no longer stored");
+        context.Response.Cookies.Delete(SignInSetup.SessionCookie, new CookieOptions { Secure = true });
+    }
 }

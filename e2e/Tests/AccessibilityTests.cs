@@ -48,6 +48,7 @@ public class AccessibilityTests : IAsyncLifetime
     [InlineData("profile", "customer", "Account")]
     [InlineData("no-access", "customer", "No access")]
     [InlineData("admin", "customer", "No access")]
+    [InlineData("sign-in-problem", "customer", "Sign-in problem")]
     public async Task Page_HasNoAccessibilityViolations(string path, string role, string heading)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
@@ -69,6 +70,20 @@ public class AccessibilityTests : IAsyncLifetime
         await FakeSessionAsync(page, signedIn);
         await page.GotoAsync($"{BaseUrl}/restaurants");
         await Expect(page.GetByRole(AriaRole.Button, new() { Name = button, Exact = true })).ToBeVisibleAsync();
+        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Fact]
+    public async Task The_header_has_no_violations_when_sign_in_is_unavailable()
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
+        await page.RouteAsync("**/api/v1/session", route => AnswerAsync(route, 503, new { }));
+        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await Expect(page.GetByText("Sign-in unavailable")).ToBeVisibleAsync();
+        // Browsing keeps working.
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);

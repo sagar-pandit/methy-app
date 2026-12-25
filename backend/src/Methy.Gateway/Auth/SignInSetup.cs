@@ -15,6 +15,9 @@ namespace Methy.Gateway.Auth;
 /// </summary>
 public static class SignInSetup
 {
+    // The __Host- prefix makes the browser insist on Secure, Path=/ and no Domain.
+    public const string SessionCookie = "__Host-methy-session";
+
     public static WebApplicationBuilder AddSignIn(this WebApplicationBuilder builder)
     {
         builder.Services.Configure<SignInOptions>(builder.Configuration.GetSection(SignInOptions.Section));
@@ -38,6 +41,9 @@ public static class SignInSetup
         var settings = ConfigurationOptions.Parse(address);
         // Keeps trying, rather than failing for good, when Redis is not there yet.
         settings.AbortOnConnectFail = false;
+        // And says so quickly while it is not, so that requests do not queue up behind it.
+        settings.ConnectTimeout = settings.SyncTimeout = settings.AsyncTimeout = 2000;
+        settings.BacklogPolicy = BacklogPolicy.FailFast;
         var redis = new Lazy<IConnectionMultiplexer>(() => ConnectionMultiplexer.Connect(settings));
         builder.Services.AddStackExchangeRedisCache(
             cache => cache.ConnectionMultiplexerFactory = () => Task.FromResult(redis.Value));
@@ -74,11 +80,10 @@ public static class SignInSetup
         services.AddAuthorization();
     }
 
-    // The __Host- prefix makes the browser insist on Secure, Path=/ and no Domain. With no expiry
-    // date, the cookie goes when the browser closes (FR-008a).
+    // With no expiry date, the cookie goes when the browser closes (FR-008a).
     private static void ConfigureCookie(CookieAuthenticationOptions cookie)
     {
-        cookie.Cookie.Name = "__Host-methy-session";
+        cookie.Cookie.Name = SessionCookie;
         cookie.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         cookie.Cookie.SameSite = SameSiteMode.Lax;
         cookie.Cookie.HttpOnly = true;
@@ -91,10 +96,45 @@ public static class SignInSetup
             OnSigningIn = context =>
             {
                 context.Principal = SessionUser(context.Principal!);
+                SessionLifetime.Start(context.Properties, context.Options.TimeProvider!.GetUtcNow());
                 return Task.CompletedTask;
             },
-            OnSigningOut = context => SignInEvents.SignedOut(context.HttpContext),
+            OnValidatePrincipal = CheckSessionAsync,
+            // Also raised when a session is ended for the user, who is then not yet known.
+            OnSigningOut = context => context.HttpContext.User.Identity?.IsAuthenticated == true
+                ? SignInEvents.SignedOut(context.HttpContext)
+                : Task.CompletedTask,
         };
+    }
+
+    // Runs on every request that has a session.
+    private static async Task CheckSessionAsync(CookieValidatePrincipalContext context)
+    {
+        var userId = context.Principal!.FindFirstValue("sub");
+        var now = context.Options.TimeProvider!.GetUtcNow();
+        if (SessionLifetime.IsOver(context.Properties, context.Options.ExpireTimeSpan, now))
+        {
+            await EndSessionAsync(context, userId, "lifetime reached");
+            return;
+        }
+
+        switch (await TokenRenewal.RenewIfDueAsync(context))
+        {
+            case Renewal.Refused:
+                await EndSessionAsync(context, userId, "renewal refused");
+                break;
+            case Renewal.Unavailable:
+                SignInEvents.RenewalFailed(context.HttpContext, userId);
+                SignInUnavailable.TokensCannotBeRenewed(context.HttpContext);
+                break;
+        }
+    }
+
+    private static Task EndSessionAsync(CookieValidatePrincipalContext context, string? userId, string reason)
+    {
+        SignInEvents.SessionEnded(context.HttpContext, userId, reason);
+        context.RejectPrincipal();
+        return context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     }
 
     private static Task Refuse(HttpResponse response, int statusCode)
@@ -104,7 +144,7 @@ public static class SignInSetup
     }
 
     // A session keeps only the claims the app needs, not everything in the ID token.
-    private static ClaimsPrincipal SessionUser(ClaimsPrincipal signedIn) => new(new ClaimsIdentity(
+    internal static ClaimsPrincipal SessionUser(ClaimsPrincipal signedIn) => new(new ClaimsIdentity(
         signedIn.Claims.Where(claim => claim.Type is "sub" or "name" or "email" or "roles"),
         "Methy", "name", "roles"));
 
@@ -120,7 +160,12 @@ public static class SignInSetup
         // An ended Methy session is never restored silently by a Keycloak session that is still alive.
         // Registration asks for its own page instead.
         keycloak.Prompt = "login";
-        keycloak.Events.OnTicketReceived = context => SignInEvents.SignedIn(context.HttpContext, context.Principal!);
+        keycloak.Events.OnTicketReceived = context =>
+        {
+            SignInUnavailable.ForgetRetry(context.HttpContext);
+            return SignInEvents.SignedIn(context.HttpContext, context.Principal!);
+        };
+        keycloak.Events.OnRemoteFailure = SignInUnavailable.HandleFailedSignIn;
     }
 
     private static void ConfigureClient(OpenIdConnectOptions keycloak, SignInOptions signIn)
@@ -131,6 +176,8 @@ public static class SignInSetup
             keycloak.MetadataAddress = signIn.MetadataAddress;
         }
 
+        // A Keycloak that does not answer is given up on quickly.
+        keycloak.BackchannelTimeout = TimeSpan.FromSeconds(5);
         // The settings may be fetched inside the local stack (FR-016).
         keycloak.RequireHttpsMetadata = false;
         keycloak.ClientId = signIn.ClientId;

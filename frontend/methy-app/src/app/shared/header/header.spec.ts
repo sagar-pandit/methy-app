@@ -43,6 +43,13 @@ describe('Header', () => {
     expect(sessions.load).toHaveBeenCalled();
   });
 
+  it('says that sign-in is unavailable, and keeps the way to the restaurants', async () => {
+    const element = await show({ isSignedIn: false, isUnavailable: true });
+
+    expect(actions(element)).toEqual(['Restaurants']);
+    expect(element.querySelector('nav')?.textContent).toContain('Sign-in unavailable');
+  });
+
   it('offers a visitor to sign in or create an account', async () => {
     const element = await show({ isSignedIn: false });
 

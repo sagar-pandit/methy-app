@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -29,12 +30,15 @@ public static class TestSession
         var context = new DefaultHttpContext { RequestServices = scope.ServiceProvider };
         context.Request.Scheme = Uri.UriSchemeHttps;
         context.Request.Host = new HostString("localhost");
+        var time = scope.ServiceProvider.GetService<TimeProvider>() ?? TimeProvider.System;
+        var expires = time.GetUtcNow().AddMinutes(5).ToString("o", CultureInfo.InvariantCulture);
         var properties = new AuthenticationProperties();
         properties.StoreTokens(
         [
             new AuthenticationToken { Name = "access_token", Value = AccessToken },
             new AuthenticationToken { Name = "refresh_token", Value = RefreshToken },
             new AuthenticationToken { Name = "id_token", Value = IdToken },
+            new AuthenticationToken { Name = "expires_at", Value = expires },
         ]);
         await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, User(roles), properties);
         return context.Response.Headers.SetCookie.ToString();

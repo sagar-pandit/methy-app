@@ -37,6 +37,11 @@ export const routes: Routes = [
     loadComponent: () => import('./shared/no-access/no-access.page').then((m) => m.NoAccessPage),
   },
   {
+    path: 'sign-in-problem',
+    loadComponent: () =>
+      import('./shared/sign-in-problem/sign-in-problem.page').then((m) => m.SignInProblemPage),
+  },
+  {
     path: '',
     pathMatch: 'full',
     redirectTo: 'restaurants',

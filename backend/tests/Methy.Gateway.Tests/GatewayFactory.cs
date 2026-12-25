@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using Methy.Tests;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.AspNetCore.DataProtection.Repositories;
@@ -41,6 +42,7 @@ public class GatewayFactory : WebApplicationFactory<Program>
         AuthorizationEndpoint = $"{Keycloak}/protocol/openid-connect/auth",
         TokenEndpoint = $"{Keycloak}/protocol/openid-connect/token",
         EndSessionEndpoint = $"{Keycloak}/protocol/openid-connect/logout",
+        SigningKeys = { TestTokens.SigningKey },
     };
 
     private sealed class KeysInMemory : IXmlRepository
