@@ -1,11 +1,13 @@
 <h2>Restaurants</h2>
 
-@if (restaurants.isLoading()) {
-  <p role="status">Loading restaurants…</p>
-} @else if (restaurants.error()) {
-  <p role="alert">The restaurants could not be loaded.</p>
-  <a mat-stroked-button routerLink="/restaurants">Go to the first page</a>
-} @else if (restaurants.hasValue()) {
+<app-request-status
+  [loading]="restaurants.isLoading()"
+  [error]="restaurants.error()"
+  [retryIn]="retryIn()"
+  (retry)="restaurants.reload()"
+/>
+
+@if (restaurants.hasValue()) {
   @let result = restaurants.value();
 
   @if (result.items.length) {

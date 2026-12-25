@@ -1,8 +1,8 @@
 import { CurrencyPipe } from '@angular/common';
 import { httpResource } from '@angular/common/http';
 import { Component, computed, input } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import { RequestStatus } from '../../shared/request-status/request-status';
+import { retryOnce } from '../../shared/request-status/retry-once';
 import { OpeningPeriod, Restaurant } from './restaurant.models';
 
 const DAYS = [
@@ -17,7 +17,7 @@ const DAYS = [
 
 @Component({
   selector: 'app-restaurant-page',
-  imports: [CurrencyPipe, MatButtonModule, RouterLink],
+  imports: [CurrencyPipe, RequestStatus],
   templateUrl: './restaurant.page.html',
   styleUrl: './restaurant.page.scss',
 })
@@ -28,6 +28,7 @@ export class RestaurantDetailsPage {
   protected readonly restaurant = httpResource<Restaurant>(
     () => `/api/v1/restaurants/${encodeURIComponent(this.id())}`,
   );
+  protected readonly retryIn = retryOnce(this.restaurant);
 
   protected readonly week = computed(() => {
     const periods = this.restaurant.hasValue() ? this.restaurant.value().openingPeriods : [];

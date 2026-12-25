@@ -140,17 +140,17 @@ Short names used below:
 
 ### Tests for User Story 3
 
-- [ ] T040 [P] [US3] Write `RateLimitTests.cs` in `backend/tests/Methy.Gateway.Tests/`: 120 requests pass and the next gives 429 as Problem Details with `Retry-After`, the limit follows configuration, and `/health` is never limited
-- [ ] T041 [P] [US3] Write `request-status.spec.ts` in `app/shared/request-status/`: the message and action for each row of the state table in R11, no technical details shown, and changes announced to screen readers
-- [ ] T042 [P] [US3] Write `retry-once.spec.ts` in `app/shared/request-status/` with fake timers: waits for `Retry-After`, retries only once, allows a new retry after a success, and cancels when the page is left
+- [X] T040 [P] [US3] Write `RateLimitTests.cs` in `backend/tests/Methy.Gateway.Tests/`: 120 requests pass and the next gives 429 as Problem Details with `Retry-After`, the limit follows configuration, and `/health` is never limited
+- [X] T041 [P] [US3] Write `request-status.spec.ts` in `app/shared/request-status/`: the message and action for each row of the state table in R11, no technical details shown, and changes announced to screen readers
+- [X] T042 [P] [US3] Write `retry-once.spec.ts` in `app/shared/request-status/` with fake timers: waits for `Retry-After`, retries only once, allows a new retry after a success, and cancels when the page is left
 
 ### Implementation for User Story 3
 
-- [ ] T043 [US3] Add the fixed-window limit to the proxied routes in `Gateway/Program.cs`, with a `RateLimit` section in `Gateway/appsettings.json` (R6)
-- [ ] T044 [P] [US3] Create `app/shared/request-status/request-status.ts`, `.html` and `.scss` with the loading, not-found, "too many requests" and error states
-- [ ] T045 [P] [US3] Create `app/shared/request-status/retry-once.ts`
-- [ ] T046 [US3] Use both in `app/features/restaurants/restaurants.page.ts` and `app/features/restaurants/restaurant.page.ts`, and cover this in their spec files
-- [ ] T047 [US3] Update `e2e/Tests/AccessibilityTests.cs` to fake `/api` responses and check the list, the restaurant page and every state (loading, empty, not found, too many requests, error), including keyboard use of the paging and "Try again". It must pass with only the frontend running
+- [X] T043 [US3] Add the fixed-window limit to the proxied routes in `Gateway/Program.cs`, with a `RateLimit` section in `Gateway/appsettings.json` (R6)
+- [X] T044 [P] [US3] Create `app/shared/request-status/request-status.ts`, `.html` and `.scss` with the loading, not-found, "too many requests" and error states
+- [X] T045 [P] [US3] Create `app/shared/request-status/retry-once.ts`
+- [X] T046 [US3] Use both in `app/features/restaurants/restaurants.page.ts` and `app/features/restaurants/restaurant.page.ts`, and cover this in their spec files
+- [X] T047 [US3] Update `e2e/Tests/AccessibilityTests.cs` to fake `/api` responses and check the list, the restaurant page and every state (loading, empty, not found, too many requests, error), including keyboard use of the paging and "Try again". It must pass with only the frontend running
 
 **Checkpoint**: All three stories work
 

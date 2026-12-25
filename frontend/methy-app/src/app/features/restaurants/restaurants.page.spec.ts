@@ -51,7 +51,7 @@ describe('RestaurantsPage', () => {
     const { fixture, element } = open();
     fixture.detectChanges();
 
-    expect(element.textContent).toContain('Loading restaurants');
+    expect(element.querySelector('[role="status"]')?.textContent).toContain('Loading');
   });
 
   it('shows the name, cuisine and status of each restaurant, with a link', async () => {
@@ -102,11 +102,49 @@ describe('RestaurantsPage', () => {
     expect(element.querySelector('a')?.getAttribute('href')).toBe('/restaurants');
   });
 
-  it('says when the restaurants could not be loaded', async () => {
+  it('shows the list after trying again, without reloading the page', async () => {
     const { fixture, request, element } = open();
     request.flush('broken', { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
+    expect(element.textContent).toContain('Something went wrong');
 
-    expect(element.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
+    button(element, 'Try again').click();
+    TestBed.tick();
+    http.expectOne((r) => r.url === '/api/v1/restaurants').flush(listing());
+    await fixture.whenStable();
+
+    expect(element.textContent).toContain('Dosa Corner');
+    expect(element.textContent).not.toContain('Something went wrong');
+  });
+
+  it('offers the whole list when the page number is invalid', async () => {
+    const { fixture, request, element } = open('abc');
+    request.flush('invalid', { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+
+    expect(element.textContent).toContain('Not found');
+    expect(element.querySelector('a')?.getAttribute('href')).toBe('/restaurants');
+  });
+
+  it('tries again by itself after too many requests', async () => {
+    vi.useFakeTimers();
+    const { request, element } = open();
+    request.flush('slow down', {
+      status: 429,
+      statusText: 'Too Many Requests',
+      headers: { 'Retry-After': '5' },
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    TestBed.tick();
+    expect(element.textContent).toContain('try again by itself in 5 seconds');
+
+    await vi.advanceTimersByTimeAsync(5_000);
+    TestBed.tick();
+    http.expectOne((r) => r.url === '/api/v1/restaurants').flush(listing());
+    await vi.advanceTimersByTimeAsync(0);
+    TestBed.tick();
+
+    expect(element.textContent).toContain('Dosa Corner');
+    vi.useRealTimers();
   });
 });

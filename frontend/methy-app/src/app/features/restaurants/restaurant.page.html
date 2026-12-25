@@ -1,9 +1,11 @@
-@if (restaurant.isLoading()) {
-  <p role="status">Loading the restaurant…</p>
-} @else if (restaurant.error()) {
-  <p role="alert">The restaurant could not be loaded.</p>
-  <a mat-stroked-button routerLink="/restaurants">Back to restaurants</a>
-} @else if (restaurant.hasValue()) {
+<app-request-status
+  [loading]="restaurant.isLoading()"
+  [error]="restaurant.error()"
+  [retryIn]="retryIn()"
+  (retry)="restaurant.reload()"
+/>
+
+@if (restaurant.hasValue()) {
   @let details = restaurant.value();
   @let status = details.isOpen ? 'Open now' : 'Closed';
 
