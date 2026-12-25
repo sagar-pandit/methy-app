@@ -1,0 +1,175 @@
+using Methy.Messaging.Contracts;
+using Methy.Services.Payment.Data;
+using Methy.Services.Payment.Payments;
+using Methy.Services.Payment.Provider;
+using Methy.Tests;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+
+namespace Methy.Services.Payment.IntegrationTests;
+
+public class VoidAndTimeoutTests(ContainerStack stack)
+{
+    private static readonly TimeSpan AMinute = TimeSpan.FromMinutes(1);
+
+    [Fact]
+    public async Task A_late_answer_is_found_when_the_provider_is_asked_again()
+    {
+        await using var app = await PaymentApp.StartAsync(stack);
+        var order = await AskAsync(app, MockPaymentProvider.AnswersLate);
+        await WaitForNoAnswerAsync(app);
+        Assert.Empty(await app.PublishedAsync(order));
+
+        app.Clock.Advance(AMinute);
+
+        await app.WaitForMessageAsync(order, nameof(PaymentAuthorised));
+        Assert.Equal(PaymentStatus.Authorised, (await app.FindAsync(order))!.Status);
+    }
+
+    [Fact]
+    public async Task A_payment_that_is_never_answered_is_given_up_after_its_time_limit()
+    {
+        await using var app = await PaymentApp.StartAsync(stack);
+        var order = await AskAsync(app, MockPaymentProvider.NeverAnswers);
+        await WaitForNoAnswerAsync(app);
+
+        app.Clock.Advance(TimeSpan.FromMinutes(6));
+
+        await app.WaitForStatusAsync(order, PaymentStatus.NotCharged);
+        Assert.Empty(await app.PublishedAsync(order));
+
+        await app.PublishAsync(new VoidPayment(order));
+        await app.WaitForMessageAsync(order, nameof(PaymentVoided));
+    }
+
+    [Fact]
+    public async Task A_release_that_arrives_first_means_nothing_is_ever_charged()
+    {
+        await using var app = await PaymentApp.StartAsync(stack);
+        var order = Guid.NewGuid();
+
+        await app.PublishAsync(new VoidPayment(order));
+        await app.PublishAsync(Authorise(order, MockPaymentProvider.Approves));
+        var later = await AskAsync(app, MockPaymentProvider.Approves);
+
+        await app.WaitForStatusAsync(later, PaymentStatus.Authorised);
+        Assert.Equal(PaymentStatus.NotCharged, (await app.FindAsync(order))!.Status);
+        Assert.Equal([nameof(PaymentVoided)], await app.PublishedAsync(order));
+        Assert.Null(await ProviderStatusAsync(app, order));
+    }
+
+    [Theory]
+    [InlineData(MockPaymentProvider.AnswersLate, ProviderStatus.Voided, PaymentStatus.Voided)]
+    [InlineData(MockPaymentProvider.NeverAnswers, null, PaymentStatus.NotCharged)]
+    public async Task A_release_asked_for_while_the_answer_is_unknown_leaves_nothing_held(
+        string token, ProviderStatus? atProvider, PaymentStatus status)
+    {
+        await using var app = await PaymentApp.StartAsync(stack);
+        var order = await AskAsync(app, token);
+        await WaitForNoAnswerAsync(app);
+
+        await app.PublishAsync(new VoidPayment(order));
+        await ContainerStack.EventuallyAsync(
+            async () => (await app.FindAsync(order))!.VoidRequested, "the release is noted");
+        app.Clock.Advance(AMinute);
+        await ContainerStack.EventuallyAsync(
+            async () =>
+            {
+                // The release of held money is a second step, due at once.
+                app.Clock.Advance(TimeSpan.FromSeconds(1));
+                return (await app.FindAsync(order))!.Status == status;
+            },
+            $"the payment is {status}");
+
+        await app.WaitForMessageAsync(order, nameof(PaymentVoided));
+        Assert.Equal([nameof(PaymentVoided)], await app.PublishedAsync(order));
+        Assert.Equal(atProvider, await ProviderStatusAsync(app, order));
+    }
+
+    [Fact]
+    public async Task Held_money_is_released_when_asked()
+    {
+        await using var app = await PaymentApp.StartAsync(stack);
+        var order = await AskAsync(app, MockPaymentProvider.Approves);
+        await app.WaitForStatusAsync(order, PaymentStatus.Authorised);
+
+        await app.PublishAsync(new VoidPayment(order));
+
+        await app.WaitForStatusAsync(order, PaymentStatus.Voided);
+        Assert.Equal([nameof(PaymentAuthorised), nameof(PaymentVoided)], await app.PublishedAsync(order));
+        Assert.Equal(ProviderStatus.Voided, await ProviderStatusAsync(app, order));
+    }
+
+    [Fact]
+    public async Task A_payment_not_tried_before_its_time_limit_is_never_tried()
+    {
+        await using var app = await PaymentApp.StartAsync(stack);
+        var order = Guid.NewGuid();
+
+        await app.PublishAsync(new AuthorisePayment(order, 250m, MockPaymentProvider.Approves, PaymentApp.Now));
+
+        await app.WaitForStatusAsync(order, PaymentStatus.NotCharged);
+        Assert.Null(await ProviderStatusAsync(app, order));
+        Assert.False((await app.FindAsync(order))!.Attempted);
+    }
+
+    [Fact]
+    public async Task A_release_that_keeps_failing_is_left_for_a_person()
+    {
+        await using var app = await PaymentApp.StartAsync(stack, services =>
+            services.Replace(ServiceDescriptor.Singleton<IPaymentProvider>(provider =>
+                new CannotRelease(new MockPaymentProvider(
+                    provider.GetRequiredService<IServiceScopeFactory>(),
+                    provider.GetRequiredService<IOptions<PaymentOptions>>())))));
+        var order = await AskAsync(app, MockPaymentProvider.Approves);
+        await app.WaitForStatusAsync(order, PaymentStatus.Authorised);
+
+        await app.PublishAsync(new VoidPayment(order));
+        for (var attempt = 1; attempt <= Payments.Payment.MaxVoidAttempts; attempt++)
+        {
+            await ContainerStack.EventuallyAsync(
+                async () => (await app.FindAsync(order))!.VoidAttempts == attempt, $"attempt {attempt} failed");
+            app.Clock.Advance(AMinute);
+        }
+
+        var payment = (await app.FindAsync(order))!;
+        Assert.True(payment.NeedsAttention);
+        Assert.Null(payment.NextAttemptAt);
+        Assert.Equal(PaymentStatus.Authorised, payment.Status);
+        Assert.Contains(app.Logs.Entries, entry =>
+            entry.Level == Microsoft.Extensions.Logging.LogLevel.Error && entry.Text.Contains("Release failed"));
+    }
+
+    private static AuthorisePayment Authorise(Guid order, string token) =>
+        new(order, 250m, token, PaymentApp.Now.AddMinutes(5));
+
+    private static async Task<Guid> AskAsync(PaymentApp app, string token)
+    {
+        var order = Guid.NewGuid();
+        await app.PublishAsync(Authorise(order, token));
+        return order;
+    }
+
+    // The wait for the answer is over once this is logged, so the clock can be moved.
+    private static Task WaitForNoAnswerAsync(PaymentApp app) => ContainerStack.EventuallyAsync(
+        () => Task.FromResult(app.Logs.Entries.Any(entry => entry.Text.Contains("No answer"))),
+        "the missing answer is logged");
+
+    private static Task<ProviderStatus?> ProviderStatusAsync(PaymentApp app, Guid order) =>
+        app.Services.GetRequiredService<IPaymentProvider>()
+            .FindAsync(order, TestContext.Current.CancellationToken);
+
+    private sealed class CannotRelease(IPaymentProvider provider) : IPaymentProvider
+    {
+        public Task<ProviderStatus> AuthoriseAsync(
+            Guid key, decimal amount, string token, CancellationToken cancellationToken) =>
+            provider.AuthoriseAsync(key, amount, token, cancellationToken);
+
+        public Task<ProviderStatus?> FindAsync(Guid key, CancellationToken cancellationToken) =>
+            provider.FindAsync(key, cancellationToken);
+
+        public Task VoidAsync(Guid key, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("The provider cannot release it.");
+    }
+}

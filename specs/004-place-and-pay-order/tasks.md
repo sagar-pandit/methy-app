@@ -96,12 +96,12 @@
 
 **Independent Test**: Use "Declines", "Answers late" and "Never answers" and move the clock past each limit.
 
-- [ ] T040 [P] [US4] Write `backend/tests/Methy.Services.Ordering.Tests/OrderStateTests.cs` for every cell of the event table in `data-model.md`
-- [ ] T041 [P] [US4] Write `backend/tests/Methy.Services.Ordering.IntegrationTests/DeadlineTests.cs` with `FakeTimeProvider`: both limits, void command, basket restored only when empty
-- [ ] T042 [P] [US4] Write `backend/tests/Methy.Services.Payment.IntegrationTests/VoidAndTimeoutTests.cs`: late and missing answers, void before, during and after authorisation, expiry before the first try, a failing release ending in `Payments.NeedsAttention`
-- [ ] T043 [US4] Implement the order state rules, cancellation with basket restore, the decline and voided handlers and the deadline worker of R9 in `backend/src/Methy.Services.Ordering/Orders/`; make both limits configurable and count orders by status
-- [ ] T044 [US4] Implement void, retry, expiry and release failure (`Payments.VoidAttempts`, `Payments.ExpiresAt`, `Payments.NextAttemptAt`) in `backend/src/Methy.Services.Payment/Payments/`; a release request is due at once; count payment results
-- [ ] T045 [US4] Show the cancellation reason and released money in `frontend/methy-app/src/app/features/orders/`, with specs
+- [X] T040 [P] [US4] Write `backend/tests/Methy.Services.Ordering.Tests/OrderStateTests.cs` for every cell of the event table in `data-model.md`
+- [X] T041 [P] [US4] Write `backend/tests/Methy.Services.Ordering.IntegrationTests/DeadlineTests.cs` with `FakeTimeProvider`: both limits, void command, basket restored only when empty
+- [X] T042 [P] [US4] Write `backend/tests/Methy.Services.Payment.IntegrationTests/VoidAndTimeoutTests.cs`: late and missing answers, void before, during and after authorisation, expiry before the first try, a failing release ending in `Payments.NeedsAttention`
+- [X] T043 [US4] Implement the order state rules, cancellation with basket restore, the decline and voided handlers and the deadline worker of R9 in `backend/src/Methy.Services.Ordering/Orders/`; make both limits configurable and count orders by status
+- [X] T044 [US4] Implement void, retry, expiry and release failure (`Payments.VoidAttempts`, `Payments.ExpiresAt`, `Payments.NextAttemptAt`) in `backend/src/Methy.Services.Payment/Payments/`; a release request is due at once; count payment results
+- [X] T045 [US4] Show the cancellation reason and released money in `frontend/methy-app/src/app/features/orders/`, with specs
 
 **Checkpoint**: no order waits for ever
 

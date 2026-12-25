@@ -9,6 +9,8 @@ public static class OrderSetup
     {
         builder.Services.Configure<OrderingOptions>(builder.Configuration.GetSection(OrderingOptions.Section));
         builder.Services.AddScoped<Checkout>();
+        builder.Services.AddSingleton<Deadlines>();
+        builder.Services.AddHostedService<DeadlineWorker>();
     }
 
     public static void MapOrders(this IEndpointRouteBuilder app)

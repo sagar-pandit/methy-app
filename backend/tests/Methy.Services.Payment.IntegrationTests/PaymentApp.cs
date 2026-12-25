@@ -29,7 +29,8 @@ public sealed class PaymentApp : IAsyncDisposable
     public RecordedLogs Logs { get; } = new();
     public IServiceProvider Services => _factory.Services;
 
-    public static async Task<PaymentApp> StartAsync(ContainerStack stack)
+    public static async Task<PaymentApp> StartAsync(
+        ContainerStack stack, Action<IServiceCollection>? configure = null)
     {
         var settings = await stack.NewBrokerAsync();
         var connectionString = stack.NewDatabase();
@@ -50,6 +51,7 @@ public sealed class PaymentApp : IAsyncDisposable
             {
                 services.Replace(ServiceDescriptor.Singleton<TimeProvider>(_ => app!.Clock));
                 services.AddSingleton<ILoggerProvider>(_ => app!.Logs);
+                configure?.Invoke(services);
             });
         });
         app = new PaymentApp(factory);

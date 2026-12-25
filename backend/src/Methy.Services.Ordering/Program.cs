@@ -20,7 +20,9 @@ builder.AddMethyMessaging<OrderingDbContext>()
     .Consume(Topology.Ordering)
     .Handle<RestaurantChanged, RestaurantChangedHandler>()
     .Handle<MenuChanged, MenuChangedHandler>()
-    .Handle<PaymentAuthorised, PaymentAuthorisedHandler>();
+    .Handle<PaymentAuthorised, PaymentAuthorisedHandler>()
+    .Handle<PaymentDeclined, PaymentDeclinedHandler>()
+    .Handle<PaymentVoided, PaymentVoidedHandler>();
 builder.AddMethyAuthentication();
 builder.Services.AddCustomerPolicy();
 builder.Services.AddValidation();
