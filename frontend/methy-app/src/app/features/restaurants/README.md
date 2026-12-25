@@ -1,20 +1,14 @@
 # Restaurants Feature
 
-Browse, search, and view restaurant details and menus.
+Browse restaurants and read their menus, without signing in.
 
-## Responsibilities
+## Pages
 
-- Restaurant listing with filters (cuisine, rating, distance)
-- Restaurant detail page with menu categories and items
-- Search and sort functionality
+| Route              | Component               | Shows                                                       |
+| ------------------ | ----------------------- | ----------------------------------------------------------- |
+| `/restaurants`     | `RestaurantsPage`       | 20 restaurants a page, open ones first; `?page=2` and so on |
+| `/restaurants/:id` | `RestaurantDetailsPage` | Address, opening hours and menu of one restaurant           |
 
-## Key Components
-
-- `RestaurantListComponent` — grid/list of restaurants
-- `RestaurantDetailComponent` — single restaurant view with menu
-- `MenuItemCardComponent` — reusable menu item display
-
-## Routes
-
-- `/restaurants` — listing page
-- `/restaurants/:id` — detail page
+The shapes of the API answers are in `restaurant.models.ts`. Loading, not-found, "too many requests" and
+error states come from [`shared/request-status`](../../shared/request-status/), which also handles the one
+automatic retry.

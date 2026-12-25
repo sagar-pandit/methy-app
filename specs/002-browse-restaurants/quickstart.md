@@ -68,4 +68,4 @@ Expect `1` for reading and `0` for adding.
 
 1. Open the restaurant list, then open Jaeger at `http://localhost:16686`.
 2. Search for `Methy.Gateway`. The newest trace contains spans from both `Methy.Gateway` and `Methy.Services.Catalog`.
-3. For a failed request, search Loki in Grafana for the `traceId` from the error response.
+3. For a failed request, take the `traceId` from the error response, for example `00-90ba…eeee-0d23…acf9-03`. The part between the first and second hyphen (32 characters) is the trace id. In Grafana, search Loki for `{service_name=~"Methy.+"} | trace_id="<trace id>"`. Searching for the whole `traceId` finds nothing.

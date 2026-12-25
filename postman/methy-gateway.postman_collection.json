@@ -15,6 +15,38 @@
           "path": ["health"]
         }
       }
+    },
+    {
+      "name": "List Restaurants",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/restaurants?page=1&pageSize=20",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "restaurants"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "20"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Restaurant and Menu",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/restaurants/{{restaurantId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "restaurants", "{{restaurantId}}"]
+        }
+      }
     }
   ]
 }

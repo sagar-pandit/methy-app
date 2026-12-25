@@ -158,13 +158,13 @@ Short names used below:
 
 ## Phase 6: Finish
 
-- [ ] T048 [P] Change `load/gateway.js` to call the list and one restaurant, and update `load/README.md` with how to raise the request limit for a run
-- [ ] T049 [P] Change `.github/workflows/zap.yml` to start Catalog and its database as well, with a raised request limit
-- [ ] T050 [P] Measure 20 list and menu page loads in `e2e/Tests/BrowseRestaurantsTests.cs` and check that 95% show content within 1 second (SC-002)
-- [ ] T051 [P] Add the new requests to `postman/methy-catalog.postman_collection.json` and `postman/methy-gateway.postman_collection.json`
-- [ ] T052 [P] Update `README.md`, `CONTRIBUTING.md`, `api/README.md`, `docs/architecture/folder-structure.md` and `app/features/restaurants/README.md`: the Catalog database, the new password, Docker for integration tests, and what is built. Remove search, filters and ratings from the feature README
-- [ ] T053 Run every command under "Code Quality Gates" in `CONTRIBUTING.md` and fix what fails
-- [ ] T054 Go through `specs/002-browse-restaurants/quickstart.md` from an empty environment, including the trace and repeated sample data checks, and fix what fails
+- [X] T048 [P] Change `load/gateway.js` to call the list and one restaurant, and update `load/README.md` with how to raise the request limit for a run
+- [X] T049 [P] Change `.github/workflows/zap.yml` to start Catalog and its database as well, with a raised request limit
+- [X] T050 [P] Measure 20 list and menu page loads in `e2e/Tests/BrowseRestaurantsTests.cs` and check that 95% show content within 1 second (SC-002)
+- [X] T051 [P] Add the new requests to `postman/methy-catalog.postman_collection.json` and `postman/methy-gateway.postman_collection.json`
+- [X] T052 [P] Update `README.md`, `CONTRIBUTING.md`, `api/README.md`, `docs/architecture/folder-structure.md` and `app/features/restaurants/README.md`: the Catalog database, the new password, Docker for integration tests, and what is built. Remove search, filters and ratings from the feature README
+- [X] T053 Run every command under "Code Quality Gates" in `CONTRIBUTING.md` and fix what fails
+- [X] T054 Go through `specs/002-browse-restaurants/quickstart.md` from an empty environment, including the trace and repeated sample data checks, and fix what fails
 
 ---
 

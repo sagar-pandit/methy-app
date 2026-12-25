@@ -1,6 +1,6 @@
 # Methy Platform — Folder Structure
 
-> The repository layout **as it is today** (Phase 1 scaffold). The approved design it is moving
+> The repository layout **as it is today** (scaffold, plus browsing restaurants). The approved design it is moving
 > towards is in [target-architecture.md](target-architecture.md).
 
 ```
@@ -39,9 +39,11 @@ methy-app/                               ← repository root
 │   └── workflows/
 │       ├── build.yml                    ← formatting, build, tests, coverage, lint and workflow checks
 │       ├── docker.yml                   ← Docker image builds
-│       └── sonar.yml                    ← SonarQube Cloud analysis
+│       ├── sonar.yml                    ← SonarQube Cloud analysis
+│       ├── api-breaking-changes.yml     ← breaking changes need a new contract version
+│       └── zap.yml                      ← weekly security scan of the gateway
 │
-├── api/                                 ← contract-first OpenAPI stubs, one per service
+├── api/                                 ← contract-first OpenAPI files, one per service
 │
 ├── backend/                             ← .NET 10 solution
 │   ├── .dockerignore                    ← used by every image build (context is backend/)
@@ -49,7 +51,7 @@ methy-app/                               ← repository root
 │   ├── Directory.Build.props
 │   ├── Directory.Packages.props
 │   ├── coverage.runsettings             ← leaves generated code out of coverage
-│   ├── dotnet-tools.json                ← ReportGenerator (coverage check) and the SonarQube scanner
+│   ├── dotnet-tools.json                ← EF Core, ReportGenerator and the SonarQube scanner
 │   │
 │   ├── src/
 │   │   ├── Methy.Gateway/               ← API Gateway (port 5000)
@@ -60,6 +62,8 @@ methy-app/                               ← repository root
 │   │   │   ├── appsettings.json
 │   │   │   └── appsettings.Development.json
 │   │   ├── Methy.Services.Catalog/      ← port 5002
+│   │   │   ├── Data/                    ← DbContext, table setup and migrations
+│   │   │   └── Restaurants/             ← entities, opening rule and endpoints
 │   │   ├── Methy.Services.Ordering/     ← port 5003
 │   │   ├── Methy.Services.Payment/      ← port 5004
 │   │   ├── Methy.Services.Notification/ ← port 5005
@@ -67,7 +71,8 @@ methy-app/                               ← repository root
 │   │   └── Methy.Shared/                ← class library for technical code (no Dockerfile)
 │   │
 │   └── tests/                           ← one test project per project in src/
-│       └── Methy.<name>.Tests/
+│       ├── Methy.<name>.Tests/
+│       └── Methy.Services.Catalog.IntegrationTests/  ← uses a real SQL Server container
 │
 ├── e2e/                                 ← Playwright E2E tests in C# (not part of Methy.slnx)
 │   ├── Methy.E2E.csproj
@@ -79,6 +84,7 @@ methy-app/                               ← repository root
 │       ├── angular.json
 │       ├── eslint.config.js
 │       ├── package.json
+│       ├── proxy.conf.json              ← the dev server sends /api to the gateway
 │       ├── tsconfig.json
 │       ├── public/
 │       └── src/
@@ -86,15 +92,15 @@ methy-app/                               ← repository root
 │           ├── index.html
 │           ├── styles.scss
 │           ├── styles/_theme.scss       ← M3 custom theme
-│           ├── environments/
 │           └── app/
 │               ├── app.ts               ← root component (app.html, app.scss)
 │               ├── app.config.ts        ← providers (standalone-first)
 │               ├── app.routes.ts        ← lazy-loaded feature routes
 │               ├── core/                ← guards and interceptors
 │               ├── shared/              ← standalone shared components
+│               │   └── request-status/  ← loading and error states, single retry
 │               └── features/
-│                   ├── restaurants/
+│                   ├── restaurants/     ← list and restaurant pages
 │                   ├── orders/
 │                   ├── delivery/
 │                   ├── admin/
@@ -105,15 +111,17 @@ methy-app/                               ← repository root
 │   │   ├── docker-compose.yml           ← all services; observability is a profile
 │   │   ├── docker-compose.override.yml  ← dev overrides
 │   │   ├── rabbitmq/definitions.json
-│   │   └── sql/init.sql                 ← creates the methy database
+│   │   └── sql/                         ← creates the databases, and the Catalog sample data
 │   ├── k8s/                             ← namespace, deployments, services, ingress
 │   └── observability/                   ← Prometheus, Grafana and Jaeger config
+│
+├── load/                                ← k6 load tests
 │
 ├── postman/                             ← API collections and local environment
 │
 ├── scripts/                             ← dev automation (PowerShell)
 │   ├── setup.ps1                        ← first-time environment setup
-│   ├── seed-db.ps1                      ← sample data (placeholder)
+│   ├── seed-db.ps1                      ← loads the sample restaurants
 │   └── reset.ps1                        ← remove containers and data, then restart
 │
 ├── docs/
@@ -123,7 +131,8 @@ methy-app/                               ← repository root
 │   └── prompts/                         ← prompts used in Spec Kit planning
 │
 └── specs/                               ← Spec Kit feature specifications
-    └── 001-folder-structure-scaffolding/
+    ├── 001-folder-structure-scaffolding/
+    └── 002-browse-restaurants/
 ```
 
 ## Port Assignments
