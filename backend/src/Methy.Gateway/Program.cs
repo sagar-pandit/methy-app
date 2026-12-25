@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
+using Methy.Gateway.Auth;
 using Methy.Gateway.Hosting;
 using Methy.Shared;
 using Microsoft.AspNetCore.RateLimiting;
@@ -8,7 +9,10 @@ const string VisitorLimit = "visitor";
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
-builder.Services.AddReverseProxy().LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+builder.AddSignIn();
+builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
+    .AddTokenForwarding();
 
 var limit = builder.Configuration.GetRequiredSection("RateLimit");
 builder.Services.AddRateLimiter(options =>
@@ -25,8 +29,13 @@ var app = builder.Build();
 app.UseHttpsOnly();
 app.UseServiceDefaults();
 app.UseAngularApp();
+// The limit comes before the session is read, so that refused requests count too.
 app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+app.UseCsrfProtection();
 app.MapReverseProxy().RequireRateLimiting(VisitorLimit);
+app.MapGroup("").RequireRateLimiting(VisitorLimit).MapSignIn();
 app.MapAngularApp();
 
 await app.RunAsync();

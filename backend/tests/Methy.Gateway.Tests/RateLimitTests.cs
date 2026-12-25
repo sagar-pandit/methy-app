@@ -14,7 +14,7 @@ public class RateLimitTests(GatewayFactory factory)
     [Fact]
     public async Task The_request_after_120_gives_429_with_the_wait()
     {
-        await using var catalog = await FakeCatalog.StartAsync();
+        await using var catalog = await FakeService.StartAsync();
         using var client = CreateApp(catalog.Address).CreateClient();
         for (var request = 1; request <= 120; request++)
         {
@@ -36,7 +36,7 @@ public class RateLimitTests(GatewayFactory factory)
     [Fact]
     public async Task The_limit_and_window_follow_configuration()
     {
-        await using var catalog = await FakeCatalog.StartAsync();
+        await using var catalog = await FakeService.StartAsync();
         using var client = CreateApp(catalog.Address, permitLimit: 2, window: "00:00:30").CreateClient();
         Assert.Equal(HttpStatusCode.OK, await GetStatusAsync(client, Restaurants));
         Assert.Equal(HttpStatusCode.OK, await GetStatusAsync(client, Restaurants));
@@ -50,7 +50,7 @@ public class RateLimitTests(GatewayFactory factory)
     [Fact]
     public async Task Each_network_address_has_its_own_limit()
     {
-        await using var catalog = await FakeCatalog.StartAsync();
+        await using var catalog = await FakeService.StartAsync();
         var app = CreateApp(catalog.Address, permitLimit: 1);
 
         Assert.Equal(StatusCodes.Status200OK, await GetStatusFromAsync(app, "10.0.0.1"));
@@ -61,7 +61,7 @@ public class RateLimitTests(GatewayFactory factory)
     [Fact]
     public async Task Health_is_never_limited()
     {
-        await using var catalog = await FakeCatalog.StartAsync();
+        await using var catalog = await FakeService.StartAsync();
         using var client = CreateApp(catalog.Address, permitLimit: 1).CreateClient();
         Assert.Equal(HttpStatusCode.OK, await GetStatusAsync(client, Restaurants));
         Assert.Equal(HttpStatusCode.TooManyRequests, await GetStatusAsync(client, Restaurants));

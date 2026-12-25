@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { signedInGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -25,6 +26,7 @@ export const routes: Routes = [
   },
   {
     path: 'profile',
+    canActivate: [signedInGuard],
     loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
   },
   {

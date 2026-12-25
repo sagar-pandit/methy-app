@@ -1,0 +1,15 @@
+:host {
+  display: block;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+dt {
+  font-weight: 500;
+}
+
+dd {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}

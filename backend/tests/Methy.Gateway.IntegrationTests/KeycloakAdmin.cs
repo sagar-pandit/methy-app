@@ -41,6 +41,13 @@ public sealed class KeycloakAdmin(Uri keycloak)
         await SendAsync(HttpMethod.Post, $"/users/{id}/role-mappings/realm", await FindRolesAsync(roles));
     }
 
+    /// <summary>Whether too many wrong passwords have blocked the account for now.</summary>
+    public async Task<bool> IsLockedAsync(string email)
+    {
+        var id = await FindAccountIdAsync(email);
+        return (await GetAsync($"/attack-detection/brute-force/users/{id}")).GetProperty("disabled").GetBoolean();
+    }
+
     public async Task DisableAccountAsync(string email) =>
         await SendAsync(HttpMethod.Put, $"/users/{await FindAccountIdAsync(email)}", new { enabled = false, email });
 

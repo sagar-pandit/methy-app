@@ -48,8 +48,39 @@ public class AccessibilityTests : IAsyncLifetime
     public async Task Page_HasNoAccessibilityViolations(string path)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
+        await FakeSessionAsync(page, signedIn: path == "profile");
+        await FakeAccountAsync(page, status: 200);
         await page.GotoAsync($"{BaseUrl}/{path}");
         await page.GetByRole(AriaRole.Heading).First.WaitForAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Theory]
+    [InlineData(false, "Sign in")]
+    [InlineData(true, "Sign out")]
+    public async Task The_header_has_no_violations_signed_in_and_out(bool signedIn, string button)
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
+        await FakeSessionAsync(page, signedIn);
+        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = button, Exact = true })).ToBeVisibleAsync();
+        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Theory]
+    [InlineData(200, "customer@methy.local")]
+    [InlineData(500, "Something went wrong.")]
+    public async Task The_account_page_and_its_problem_state_have_no_violations(int status, string expected)
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await FakeSessionAsync(page, signedIn: true);
+        await FakeAccountAsync(page, status);
+        await page.GotoAsync($"{BaseUrl}/profile");
+        await Expect(page.GetByText(expected)).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
     }
@@ -95,11 +126,11 @@ public class AccessibilityTests : IAsyncLifetime
         await page.GotoAsync($"{BaseUrl}/restaurants");
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
 
-        await PressWithKeyboardAsync(page, "Next");
+        await page.PressWithKeyboardAsync("Next");
         await Expect(page.GetByText("Page 2 of 3")).ToBeVisibleAsync();
         await ExpectFocusThenTabToTheListAsync(page, Heading(page));
 
-        await PressWithKeyboardAsync(page, "Previous");
+        await page.PressWithKeyboardAsync("Previous");
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
         await ExpectFocusThenTabToTheListAsync(page, Heading(page));
     }
@@ -116,7 +147,7 @@ public class AccessibilityTests : IAsyncLifetime
         await page.EvaluateAsync("() => window.stillLoaded = true");
 
         status = 200;
-        await PressWithKeyboardAsync(page, "Try again");
+        await page.PressWithKeyboardAsync("Try again");
 
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
         Assert.True(await page.EvaluateAsync<bool>("() => window.stillLoaded === true"));
@@ -141,9 +172,9 @@ public class AccessibilityTests : IAsyncLifetime
     {
         var page = await OpenKeycloakAsync("login");
 
-        await TypeWithKeyboardAsync(page, page.Locator("#username"), "nobody@methy.local");
-        await TypeWithKeyboardAsync(page, page.Locator("#password"), "Wrong-Password-1");
-        await PressWithKeyboardAsync(page, "Sign In");
+        await page.TypeWithKeyboardAsync("#username", "nobody@methy.local");
+        await page.TypeWithKeyboardAsync("#password", "Wrong-Password-1");
+        await page.PressWithKeyboardAsync("Sign In");
 
         await Expect(page.GetByText("Invalid username or password.")).ToBeVisibleAsync();
         await ExpectNoViolationsAsync(page);
@@ -154,12 +185,12 @@ public class AccessibilityTests : IAsyncLifetime
     {
         var page = await OpenKeycloakAsync("create");
 
-        await TypeWithKeyboardAsync(page, page.Locator("#email"), "keyboard@methy.local");
-        await TypeWithKeyboardAsync(page, page.Locator("#password"), "short");
-        await TypeWithKeyboardAsync(page, page.Locator("#password-confirm"), "short");
-        await TypeWithKeyboardAsync(page, page.Locator("#firstName"), "Key");
-        await TypeWithKeyboardAsync(page, page.Locator("#lastName"), "Board");
-        await PressWithKeyboardAsync(page, "Register");
+        await page.TypeWithKeyboardAsync("#email", "keyboard@methy.local");
+        await page.TypeWithKeyboardAsync("#password", "short");
+        await page.TypeWithKeyboardAsync("#password-confirm", "short");
+        await page.TypeWithKeyboardAsync("#firstName", "Key");
+        await page.TypeWithKeyboardAsync("#lastName", "Board");
+        await page.PressWithKeyboardAsync("Register");
 
         await Expect(page.GetByText("Invalid password: minimum length 12.")).ToBeVisibleAsync();
         await ExpectNoViolationsAsync(page);
@@ -198,32 +229,18 @@ public class AccessibilityTests : IAsyncLifetime
         await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Dosa Corner" })).ToBeFocusedAsync();
     }
 
-    // Tabs to the button, as a visitor without a mouse would, then presses Enter.
-    private static async Task PressWithKeyboardAsync(IPage page, string name)
-    {
-        var button = page.GetByRole(AriaRole.Button, new() { Name = name, Exact = true });
-        await Expect(button).ToBeEnabledAsync();
-        await TabToAsync(page, button, name);
-        await page.Keyboard.PressAsync("Enter");
-    }
-
-    private static async Task TypeWithKeyboardAsync(IPage page, ILocator field, string text)
-    {
-        await Expect(field).ToBeVisibleAsync();
-        await TabToAsync(page, field, field.ToString()!);
-        await page.Keyboard.TypeAsync(text);
-    }
-
-    private static async Task TabToAsync(IPage page, ILocator target, string name)
-    {
-        const string hasFocus = "element => element === document.activeElement";
-        for (var tab = 0; tab < 20 && !await target.EvaluateAsync<bool>(hasFocus); tab++)
+    // A route added later wins, so these answer even where all of "/api" is faked.
+    private static Task FakeSessionAsync(IPage page, bool signedIn) =>
+        page.RouteAsync("**/api/v1/session", route => route.FulfillAsync(new()
         {
-            await page.Keyboard.PressAsync("Tab");
-        }
+            Json = signedIn
+                ? new { isSignedIn = true, name = "Asha Rao", roles = new[] { "customer" } }
+                : (object)new { isSignedIn = false },
+        }));
 
-        Assert.True(await target.EvaluateAsync<bool>(hasFocus), $"The keyboard never reaches \"{name}\".");
-    }
+    private static Task FakeAccountAsync(IPage page, int status) =>
+        page.RouteAsync("**/api/v1/me", route => AnswerAsync(
+            route, status, new { name = "Asha Rao", email = "customer@methy.local", roles = new[] { "customer" } }));
 
     private static Task AnswerAsync(IRoute route, int status, object body) =>
         route.FulfillAsync(new()

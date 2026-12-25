@@ -1,0 +1,14 @@
+// The links wrap below the name on a narrow screen.
+mat-toolbar {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  height: auto;
+  min-height: var(--mat-toolbar-standard-height, 4rem);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}

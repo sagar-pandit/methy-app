@@ -254,6 +254,10 @@ services:
       Kestrel__Endpoints__Http__Url: 'http://+:8080'
       Kestrel__Endpoints__Redirect__Url: 'http://+:8081'
       SignIn__Authority: 'https://localhost:8443/realms/methy'
+      SignIn__MetadataAddress: 'http://keycloak:8080/realms/methy/.well-known/openid-configuration'
+      SignIn__ClientSecret: '${GATEWAY_CLIENT_SECRET:?run scripts/setup-sign-in.ps1 first}'
+      ConnectionStrings__Sessions: 'redis-session:6379,password=${SESSION_REDIS_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
+      ReverseProxy__Clusters__ordering__Destinations__primary__Address: 'http://methy-ordering:8080'
       ReverseProxy__Clusters__catalog__Destinations__primary__Address: 'http://methy-catalog:8080'
       # Set this in the shell to raise the request limit, for example for a load test.
       RateLimit__PermitLimit:
@@ -265,6 +269,10 @@ services:
         condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully
+      redis-session:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
 
   methy-catalog:
     build:
@@ -297,6 +305,8 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Issuer: 'https://localhost:8443/realms/methy'
+      Jwt__MetadataAddress: 'http://keycloak:8080/realms/methy/.well-known/openid-configuration'
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck

@@ -26,6 +26,10 @@
     <ProjectReference Include="..\..\src\Methy.Gateway\Methy.Gateway.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="..\Methy.Shared.Tests\RecordedLogs.cs" Link="RecordedLogs.cs" />
+  </ItemGroup>
+
   <!-- The tests import the same realm as the local stack. -->
   <ItemGroup>
     <None Include="..\..\..\infra\docker\keycloak\methy-realm.json" Link="methy-realm.json" CopyToOutputDirectory="PreserveNewest" />

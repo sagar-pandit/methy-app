@@ -1,0 +1,18 @@
+<header>
+  <mat-toolbar>
+    <span class="name">Methy</span>
+
+    <nav aria-label="Main">
+      <a mat-button routerLink="/restaurants">Restaurants</a>
+
+      @if (sessions.session(); as session) {
+        @if (session.isSignedIn) {
+          <a mat-button routerLink="/profile">{{ session.name }}</a>
+          <button mat-button type="button" (click)="sessions.signOut()">Sign out</button>
+        } @else {
+          <button mat-button type="button" (click)="sessions.signIn()">Sign in</button>
+        }
+      }
+    </nav>
+  </mat-toolbar>
+</header>

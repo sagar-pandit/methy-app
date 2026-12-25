@@ -1,0 +1,56 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { Session } from '../../core/auth/session.models';
+import { SessionService } from '../../core/auth/session.service';
+import { Header } from './header';
+
+describe('Header', () => {
+  const current = signal<Session | undefined>(undefined);
+  const sessions = { session: current, load: vi.fn(), signIn: vi.fn(), signOut: vi.fn() };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    current.set(undefined);
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: SessionService, useValue: sessions }],
+    });
+  });
+
+  async function show(session?: Session) {
+    current.set(session);
+    const fixture = TestBed.createComponent(Header);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function actions(element: HTMLElement) {
+    const controls = Array.from(element.querySelectorAll<HTMLElement>('nav a, nav button'));
+    return controls.map((control) => control.textContent?.trim());
+  }
+
+  it('shows the name and the restaurant link while the session is loading', async () => {
+    const element = await show();
+
+    expect(element.textContent).toContain('Methy');
+    expect(actions(element)).toEqual(['Restaurants']);
+    expect(sessions.load).toHaveBeenCalled();
+  });
+
+  it('offers a visitor to sign in', async () => {
+    const element = await show({ isSignedIn: false });
+
+    expect(actions(element)).toEqual(['Restaurants', 'Sign in']);
+    element.querySelector('button')!.click();
+    expect(sessions.signIn).toHaveBeenCalled();
+  });
+
+  it('shows the name of a signed-in user, linked to the account, and offers to sign out', async () => {
+    const element = await show({ isSignedIn: true, name: 'Asha Rao', roles: ['customer'] });
+
+    expect(actions(element)).toEqual(['Restaurants', 'Asha Rao', 'Sign out']);
+    expect(element.querySelector('a[href="/profile"]')?.textContent?.trim()).toBe('Asha Rao');
+    element.querySelector('button')!.click();
+    expect(sessions.signOut).toHaveBeenCalled();
+  });
+});
