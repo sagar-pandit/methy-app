@@ -7,6 +7,11 @@ export const routes: Routes = [
       import('./features/restaurants/restaurants.page').then((m) => m.RestaurantsPage),
   },
   {
+    path: 'restaurants/:id',
+    loadComponent: () =>
+      import('./features/restaurants/restaurant.page').then((m) => m.RestaurantDetailsPage),
+  },
+  {
     path: 'orders',
     loadComponent: () => import('./features/orders/orders.page').then((m) => m.OrdersPage),
   },

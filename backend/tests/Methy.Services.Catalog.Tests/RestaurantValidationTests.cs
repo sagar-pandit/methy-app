@@ -26,6 +26,19 @@ public class RestaurantValidationTests(WebApplicationFactory<Program> factory)
         Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty(parameter, out _));
     }
 
+    [Fact]
+    public async Task A_malformed_restaurant_id_gives_400_naming_it()
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        using var client = CreateClientWithoutDatabase();
+
+        using var response = await client.GetAsync("/api/v1/restaurants/not-a-guid", cancellationToken);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(cancellationToken));
+        Assert.True(problem.RootElement.GetProperty("errors").TryGetProperty("restaurantId", out _));
+    }
+
     // Nothing listens on port 1, so a request that got past validation would fail.
     private HttpClient CreateClientWithoutDatabase() =>
         factory.WithWebHostBuilder(builder => builder.UseSetting(

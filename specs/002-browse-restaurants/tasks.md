@@ -117,16 +117,16 @@ Short names used below:
 
 ### Tests for User Story 2
 
-- [ ] T033 [P] [US2] Write `GetRestaurantTests.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: details and hours with Monday first, sections and items in order, unavailable items included, inactive items and sections without active items left out, an empty menu, and 404 for unknown and inactive restaurants
-- [ ] T034 [P] [US2] Add a malformed restaurant id, which gives 400 with a message for `restaurantId` under `errors`, to `backend/tests/Methy.Services.Catalog.Tests/RestaurantValidationTests.cs`
-- [ ] T035 [P] [US2] Write `restaurant.page.spec.ts` in `app/features/restaurants/`: prices such as ₹1,250.00, food type and "Unavailable" in text, a closed restaurant still showing its menu, the empty menu message, and hours for all seven days, including closed days, periods ending the next day, and 24 hours
+- [X] T033 [P] [US2] Write `GetRestaurantTests.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: details and hours with Monday first, sections and items in order, unavailable items included, inactive items and sections without active items left out, an empty menu, and 404 for unknown and inactive restaurants
+- [X] T034 [P] [US2] Add a malformed restaurant id, which gives 400 with a message for `restaurantId` under `errors`, to `backend/tests/Methy.Services.Catalog.Tests/RestaurantValidationTests.cs`
+- [X] T035 [P] [US2] Write `restaurant.page.spec.ts` in `app/features/restaurants/`: prices such as ₹1,250.00, food type and "Unavailable" in text, a closed restaurant still showing its menu, the empty menu message, and hours for all seven days, including closed days, periods ending the next day, and 24 hours
 
 ### Implementation for User Story 2
 
-- [ ] T036 [US2] Create `Catalog/Restaurants/GetRestaurant.cs` with the endpoint and response types from `api/catalog-service.openapi.yml`, checking the id as described in R4, and map it in `Catalog/Program.cs` (R3, R4)
-- [ ] T037 [US2] Add the restaurant and menu types to `app/features/restaurants/restaurant.models.ts`
-- [ ] T038 [US2] Build `app/features/restaurants/restaurant.page.ts`, `.html` and `.scss`, and add the `restaurants/:id` route to `app/app.routes.ts`
-- [ ] T039 [US2] Add to `e2e/Tests/BrowseRestaurantsTests.cs`: open a restaurant from the list in no more than two selections, and refresh its direct link
+- [X] T036 [US2] Create `Catalog/Restaurants/GetRestaurant.cs` with the endpoint and response types from `api/catalog-service.openapi.yml`, checking the id as described in R4, and map it in `Catalog/Program.cs` (R3, R4)
+- [X] T037 [US2] Add the restaurant and menu types to `app/features/restaurants/restaurant.models.ts`
+- [X] T038 [US2] Build `app/features/restaurants/restaurant.page.ts`, `.html` and `.scss`, and add the `restaurants/:id` route to `app/app.routes.ts`
+- [X] T039 [US2] Add to `e2e/Tests/BrowseRestaurantsTests.cs`: open a restaurant from the list in no more than two selections, and refresh its direct link
 
 **Checkpoint**: Stories 1 and 2 both work
 

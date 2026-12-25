@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.hours {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+
+  dd {
+    margin: 0;
+  }
+}
+
+.items {
+  list-style: none;
+  padding: 0;
+
+  li {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #ddd;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+  }
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.name,
+.unavailable {
+  font-weight: 500;
+}
+
+// The words say the same as the colours, so colour is never the only sign.
+.vegetarian {
+  color: #1b5e20;
+}
+
+.non-vegetarian {
+  color: #8e1c14;
+}

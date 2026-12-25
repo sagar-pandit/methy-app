@@ -26,5 +26,6 @@ var app = builder.Build();
 app.UseServiceDefaults();
 app.MapReadinessCheck();
 app.MapListRestaurants();
+app.MapGetRestaurant();
 
 await app.RunAsync();

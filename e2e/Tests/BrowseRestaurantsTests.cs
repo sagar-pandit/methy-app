@@ -50,6 +50,32 @@ public class BrowseRestaurantsTests : IAsyncLifetime
         Assert.Equal(first, await ReadLinksAsync(page, 1));
     }
 
+    [Fact]
+    public async Task A_visitor_can_open_a_restaurant_and_reload_its_address()
+    {
+        var page = await _browser.NewPageAsync();
+        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+        var link = page.GetByRole(AriaRole.Navigation, new() { Name = "Restaurants" })
+            .GetByRole(AriaRole.Link).First;
+        var address = await link.GetAttributeAsync("href");
+        var name = await link.Locator("[matListItemTitle]").InnerTextAsync();
+
+        // One selection reaches the menu; SC-001 allows two.
+        await link.ClickAsync();
+        await ExpectRestaurantAsync(page, name);
+        await Expect(page).ToHaveURLAsync($"{BaseUrl}{address}");
+
+        await page.ReloadAsync();
+        await ExpectRestaurantAsync(page, name);
+    }
+
+    private static async Task ExpectRestaurantAsync(IPage page, string name)
+    {
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Level = 2 })).ToHaveTextAsync(name);
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Menu" })).ToBeVisibleAsync();
+    }
+
     private static Task ClickAsync(IPage page, string button) =>
         page.GetByRole(AriaRole.Button, new() { Name = button }).ClickAsync();
 
