@@ -8,6 +8,11 @@
       @if (sessions.session(); as session) {
         @if (session.isSignedIn) {
           <a mat-button routerLink="/profile">{{ session.name }}</a>
+          @for (area of areas; track area.path) {
+            @if (session.roles?.includes(area.role)) {
+              <a mat-button [routerLink]="area.path">{{ area.name }}</a>
+            }
+          }
           <button mat-button type="button" (click)="sessions.signOut()">Sign out</button>
         } @else {
           <button mat-button type="button" (click)="sessions.signIn()">Sign in</button>

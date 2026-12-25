@@ -11,7 +11,7 @@ describe('routes', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    sessions.load.mockResolvedValue({ isSignedIn: true });
+    sessions.load.mockResolvedValue({ isSignedIn: true, roles: ['customer', 'driver', 'admin'] });
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
@@ -29,6 +29,7 @@ describe('routes', () => {
     ['/delivery', 'Delivery'],
     ['/admin', 'Admin'],
     ['/profile', 'Account'],
+    ['/no-access', 'No access'],
   ])('%s shows the %s page', async (url, heading) => {
     const harness = await RouterTestingHarness.create(url);
 

@@ -150,17 +150,17 @@ description: 'Task list for sign in'
 
 ### Tests for User Story 3
 
-- [ ] T059 [P] [US3] Extend `frontend/methy-app/src/app/core/auth/auth.guard.spec.ts` with every role, several roles and signed out against every route in `contracts/app-pages.md`
-- [ ] T060 [P] [US3] Write `e2e/Tests/AccessTests.cs`: the same matrix in the browser; `/api/v1/me` directly without a session and with a forged cookie or token; and a form posted from another origin to `/auth/logout` changes nothing (SC-003)
+- [X] T059 [P] [US3] Extend `frontend/methy-app/src/app/core/auth/auth.guard.spec.ts` with every role, several roles and signed out against every route in `contracts/app-pages.md`
+- [X] T060 [P] [US3] Write `e2e/Tests/AccessTests.cs`: the same matrix in the browser; `/api/v1/me` directly without a session and with a forged cookie or token; and a form posted from another origin to `/auth/logout` changes nothing (SC-003)
 
 ### Implementation for User Story 3
 
-- [ ] T061 [US3] Add the role guard to `frontend/methy-app/src/app/core/auth/auth.guard.ts`, and apply it to `/orders`, `/delivery` and `/admin` in `app.routes.ts` and `app.routes.spec.ts` (`Account.roles`). In `e2e/Tests/AccessibilityTests.cs`, give `/orders`, `/delivery` and `/admin` a faked session with the matching role
-- [ ] T062 [P] [US3] Create the no-access page with its spec in `frontend/methy-app/src/app/shared/no-access/`
-- [ ] T063 [US3] Add the `/no-access` route to `frontend/methy-app/src/app/app.routes.ts`, keeping the requested address in the address bar
-- [ ] T064 [US3] Show only the links the user's roles allow in `frontend/methy-app/src/app/shared/header/`, with spec cases
-- [ ] T065 [US3] Log and count refused requests (401 and 403) with user id and trace id in `backend/src/Methy.Gateway/Auth/SignInEvents.cs`, with a case in `backend/tests/Methy.Gateway.Tests/CsrfTests.cs`
-- [ ] T066 [US3] Add the no-access page to `e2e/Tests/AccessibilityTests.cs`
+- [X] T061 [US3] Add the role guard to `frontend/methy-app/src/app/core/auth/auth.guard.ts`, and apply it to `/orders`, `/delivery` and `/admin` in `app.routes.ts` and `app.routes.spec.ts` (`Account.roles`). In `e2e/Tests/AccessibilityTests.cs`, give `/orders`, `/delivery` and `/admin` a faked session with the matching role
+- [X] T062 [P] [US3] Create the no-access page with its spec in `frontend/methy-app/src/app/shared/no-access/`
+- [X] T063 [US3] Add the `/no-access` route to `frontend/methy-app/src/app/app.routes.ts`, keeping the requested address in the address bar
+- [X] T064 [US3] Show only the links the user's roles allow in `frontend/methy-app/src/app/shared/header/`, with spec cases
+- [X] T065 [US3] Log and count refused requests (401 and 403) with user id and trace id in `backend/src/Methy.Gateway/Auth/SignInEvents.cs`, with a case in `backend/tests/Methy.Gateway.Tests/CsrfTests.cs`
+- [X] T066 [US3] Add the no-access page to `e2e/Tests/AccessibilityTests.cs`
 
 **Checkpoint**: Stories 1 to 3 work
 

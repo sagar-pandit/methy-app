@@ -21,6 +21,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\Methy.Shared.Tests\RecordedLogs.cs" Link="RecordedLogs.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Methy.Gateway\Methy.Gateway.csproj" />
   </ItemGroup>
 

@@ -1,4 +1,8 @@
 using System.Net;
+using Methy.Tests;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Methy.Gateway.Tests;
 
@@ -95,6 +99,27 @@ public class CsrfTests(GatewayFactory factory) : IClassFixture<GatewayFactory>
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/", response.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
+    public async Task A_refused_request_is_recorded_with_the_user_and_the_trace()
+    {
+        var logs = new RecordedLogs();
+        await using var gateway = factory.WithWebHostBuilder(builder =>
+            builder.ConfigureTestServices(services => services.AddSingleton<ILoggerProvider>(logs)));
+        using var browser = gateway.CreateBrowser();
+        var session = TestSession.Pair(await gateway.SignInAsync("customer"));
+
+        using var unknown = await browser.SendAsync(HttpMethod.Get, "/api/v1/me");
+        using var forged = await browser.SendAsync(HttpMethod.Post, Logout, session);
+
+        var refusals = logs.Entries
+            .Where(entry => entry.Category == "Methy.SignIn" && entry.Text.Contains("refused"))
+            .ToArray();
+        Assert.Equal([401, 403], refusals.Select(entry => entry.Values["StatusCode"]));
+        Assert.Equal(
+            [null, "0b6f7a1e-0000-4000-8000-000000000001"], refusals.Select(entry => entry.Values["UserId"]));
+        Assert.All(refusals, entry => Assert.NotEmpty(Assert.IsType<string>(entry.Values["TraceId"])));
     }
 
     private async Task<(string Cookies, string Token)> SignInAndReadTokenAsync(HttpClient browser)

@@ -40,18 +40,21 @@ public class AccessibilityTests : IAsyncLifetime
         GC.SuppressFinalize(this);
     }
 
+    // The last one is the no-access page, shown where a customer may not go.
     [Theory]
-    [InlineData("orders")]
-    [InlineData("delivery")]
-    [InlineData("admin")]
-    [InlineData("profile")]
-    public async Task Page_HasNoAccessibilityViolations(string path)
+    [InlineData("orders", "customer", "Orders")]
+    [InlineData("delivery", "driver", "Delivery")]
+    [InlineData("admin", "admin", "Admin")]
+    [InlineData("profile", "customer", "Account")]
+    [InlineData("no-access", "customer", "No access")]
+    [InlineData("admin", "customer", "No access")]
+    public async Task Page_HasNoAccessibilityViolations(string path, string role, string heading)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
-        await FakeSessionAsync(page, signedIn: path == "profile");
+        await FakeSessionAsync(page, signedIn: true, role);
         await FakeAccountAsync(page, status: 200);
         await page.GotoAsync($"{BaseUrl}/{path}");
-        await page.GetByRole(AriaRole.Heading).First.WaitForAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = heading, Exact = true })).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
     }
@@ -230,11 +233,11 @@ public class AccessibilityTests : IAsyncLifetime
     }
 
     // A route added later wins, so these answer even where all of "/api" is faked.
-    private static Task FakeSessionAsync(IPage page, bool signedIn) =>
+    private static Task FakeSessionAsync(IPage page, bool signedIn, string role = "customer") =>
         page.RouteAsync("**/api/v1/session", route => route.FulfillAsync(new()
         {
             Json = signedIn
-                ? new { isSignedIn = true, name = "Asha Rao", roles = new[] { "customer" } }
+                ? new { isSignedIn = true, name = "Asha Rao", roles = new[] { role } }
                 : (object)new { isSignedIn = false },
         }));
 

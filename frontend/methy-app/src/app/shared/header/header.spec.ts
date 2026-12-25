@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { Session } from '../../core/auth/session.models';
+import { Role, Session } from '../../core/auth/session.models';
 import { SessionService } from '../../core/auth/session.service';
 import { Header } from './header';
 
@@ -57,9 +57,24 @@ describe('Header', () => {
   it('shows the name of a signed-in user, linked to the account, and offers to sign out', async () => {
     const element = await show({ isSignedIn: true, name: 'Asha Rao', roles: ['customer'] });
 
-    expect(actions(element)).toEqual(['Restaurants', 'Asha Rao', 'Sign out']);
+    expect(actions(element)).toEqual(['Restaurants', 'Asha Rao', 'Orders', 'Sign out']);
     expect(element.querySelector('a[href="/profile"]')?.textContent?.trim()).toBe('Asha Rao');
     element.querySelector('button')!.click();
     expect(sessions.signOut).toHaveBeenCalled();
+  });
+
+  it.each<[Role[], string[]]>([
+    [['customer'], ['Orders']],
+    [['restaurant-staff'], []],
+    [['driver'], ['Delivery']],
+    [['admin'], ['Admin']],
+    [
+      ['customer', 'driver'],
+      ['Orders', 'Delivery'],
+    ],
+  ])('links only to what %s may open', async (roles, links) => {
+    const element = await show({ isSignedIn: true, name: 'Asha Rao', roles });
+
+    expect(actions(element)).toEqual(['Restaurants', 'Asha Rao', ...links, 'Sign out']);
   });
 });

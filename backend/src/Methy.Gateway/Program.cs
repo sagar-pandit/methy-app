@@ -31,6 +31,7 @@ app.UseServiceDefaults();
 app.UseAngularApp();
 // The limit comes before the session is read, so that refused requests count too.
 app.UseRateLimiter();
+app.UseRefusalRecording();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCsrfProtection();
