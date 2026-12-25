@@ -38,9 +38,16 @@ describe('Header', () => {
   it('shows the name and the restaurant link while the session is loading', async () => {
     const element = await show();
 
-    expect(element.textContent).toContain('Methy');
+    expect(element.querySelector('img')?.alt).toBe('Methi home');
     expect(actions(element)).toEqual(['Restaurants']);
     expect(sessions.load).toHaveBeenCalled();
+  });
+
+  it('links the logo to the home page', async () => {
+    const element = await show();
+    const home = element.querySelector('a[href="/"]')!;
+
+    expect(home.querySelector('img')?.getAttribute('src')).toBe('/methi/logo.svg');
   });
 
   it('says that sign-in is unavailable, and keeps the way to the restaurants', async () => {

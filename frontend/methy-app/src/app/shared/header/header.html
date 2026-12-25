@@ -1,6 +1,11 @@
 <header>
   <mat-toolbar>
-    <span class="name">Methy</span>
+    <a class="home" routerLink="/">
+      <picture>
+        <source srcset="/methi/logo-dark-bg.svg" media="(prefers-color-scheme: dark)" />
+        <img src="/methi/logo.svg" width="147" height="49" alt="Methi home" />
+      </picture>
+    </a>
 
     <nav aria-label="Main">
       <a mat-button routerLink="/restaurants">Restaurants</a>

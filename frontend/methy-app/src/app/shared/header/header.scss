@@ -6,6 +6,16 @@ mat-toolbar {
   min-height: var(--mat-toolbar-standard-height, 4rem);
 }
 
+.home {
+  display: flex;
+}
+
+@media (prefers-color-scheme: light) {
+  mat-toolbar {
+    --mat-toolbar-container-background-color: #f8f5e9; // warm ivory
+  }
+}
+
 nav {
   display: flex;
   flex-wrap: wrap;
