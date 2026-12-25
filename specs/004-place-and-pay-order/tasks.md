@@ -111,8 +111,8 @@
 
 **Independent Test**: Stop the broker or Payment, place orders, start it again.
 
-- [ ] T046 [US5] Write `backend/tests/Methy.Saga.IntegrationTests/FailureTests.cs`: checkout while the broker is down, Payment started later, every message delivered twice, two copies of each service, Ordering restarted with orders waiting
-- [ ] T047 [US5] Make every case in T046 pass, changing `backend/src/Methy.Messaging/` or the services, without weakening a test
+- [X] T046 [US5] Write `backend/tests/Methy.Saga.IntegrationTests/FailureTests.cs`: checkout while the broker is down, Payment started later, every message delivered twice, two copies of each service, Ordering restarted with orders waiting
+- [X] T047 [US5] Make every case in T046 pass, changing `backend/src/Methy.Messaging/` or the services, without weakening a test
 
 **Checkpoint**: the failure tests pass
 

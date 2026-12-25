@@ -15,6 +15,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
+using RabbitMQ.Client;
 using OrderingDbContext = OrderingApp::Methy.Services.Ordering.Data.OrderingDbContext;
 using PaymentDbContext = PaymentApp::Methy.Services.Payment.Data.PaymentDbContext;
 
@@ -126,6 +127,10 @@ public sealed class Shop : IAsyncDisposable
         var services = _ordering.Concat(_payment).First();
         await Broker.PublishAsync(services.GetRequiredService<RabbitConnection>(), message, messageId);
     }
+
+    public async Task<IChannel> ChannelAsync() =>
+        await _ordering[0].GetRequiredService<RabbitConnection>()
+            .CreateChannelAsync(TestContext.Current.CancellationToken);
 
     /// <summary>Fills the basket with one dosa and checks out.</summary>
     public async Task<Guid> PlaceOrderAsync(string token = "tok_approve")
