@@ -201,7 +201,7 @@ description: 'Task list for sign in'
 - [X] T081 [P] Update the gateway address and requests in `postman/methy-gateway.postman_collection.json` and `postman/methy-local.postman_environment.json`
 - [X] T082 [P] Rewrite `frontend/methy-app/src/app/features/profile/README.md` to describe the account page as built
 - [X] T083 [P] Mark build step 2 as built in `docs/architecture/target-architecture.md` and `docs/architecture/flows/README.md`
-- [ ] T084 Run `.github/workflows/zap.yml`'s commands locally and fix or justify every warning
+- [X] T084 Run `.github/workflows/zap.yml`'s commands locally and fix or justify every warning
 - [ ] T085 Run the load test and the full backend, frontend and end-to-end suites, and check coverage is at least 70% (`backend/coverage.runsettings`)
 - [ ] T086 From a fresh clone, follow `specs/003-sign-in/quickstart.md` from start to end, including the by-hand table, and check SC-008. For SC-006, load `/profile` 20 times with the browser's network panel open: at least 19 must show content within 1 second
 - [ ] T087 Draft a note for [issue #86](https://github.com/sagar-pandit/methy-app/issues/86) listing the settings the Kubernetes files now lack, in `specs/003-sign-in/kubernetes-note.md`, and ask the user before posting it

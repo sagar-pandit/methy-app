@@ -34,11 +34,20 @@ public static class AppHosting
                     return;
                 }
 
-                file.Context.Response.Headers.ContentSecurityPolicy = policy;
-                // The page names the current build's files, so it is checked again each time.
-                file.Context.Response.Headers.CacheControl = "no-cache";
+                SetPageHeaders(file.Context.Response.Headers, policy);
             },
         };
+    }
+
+    private static void SetPageHeaders(IHeaderDictionary headers, string contentSecurityPolicy)
+    {
+        headers.ContentSecurityPolicy = contentSecurityPolicy;
+        // No other site's window or content shares the page's process.
+        headers["Cross-Origin-Opener-Policy"] = "same-origin";
+        headers["Cross-Origin-Embedder-Policy"] = "require-corp";
+        headers["Permissions-Policy"] = "camera=(), geolocation=(), microphone=(), payment=()";
+        // The page names the current build's files, so it is checked again each time.
+        headers.CacheControl = "no-cache";
     }
 
     // Angular adds component styles as they are needed, hence 'unsafe-inline' for styles only.

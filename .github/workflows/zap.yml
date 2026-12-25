@@ -32,8 +32,12 @@ jobs:
           RateLimit__PermitLimit: '1000000'
         run: docker compose -p zap -f infra/docker/docker-compose.yml up -d --build --wait --no-deps methy-gateway
 
-      # Fails on warnings too. The scan sends attacks, so only aim it at these throwaway containers.
+      # Fails on warnings too, except those that .github/zap-rules.tsv accepts and explains. The scan
+      # sends attacks, so only aim it at these throwaway containers.
       - name: Scan every endpoint in the contract
         run: |
-          docker run --rm --network zap_methy-network -v "$PWD/api:/zap/wrk:ro" ghcr.io/zaproxy/zaproxy:2.17.1 \
-            zap-api-scan.py -t gateway.openapi.yml -f openapi -O https://methy-gateway:8443 -T 5
+          docker run --rm --network zap_methy-network \
+            -v "$PWD/api/gateway.openapi.yml:/zap/wrk/gateway.openapi.yml:ro" \
+            -v "$PWD/.github/zap-rules.tsv:/zap/wrk/zap-rules.tsv:ro" \
+            ghcr.io/zaproxy/zaproxy:2.17.1 \
+            zap-api-scan.py -t gateway.openapi.yml -f openapi -O https://methy-gateway:8443 -T 5 -c zap-rules.tsv

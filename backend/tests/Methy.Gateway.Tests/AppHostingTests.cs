@@ -68,6 +68,19 @@ public sealed class AppHostingTests : IClassFixture<GatewayFactory>, IDisposable
         Assert.DoesNotContain("script-src 'self' 'unsafe", policy);
     }
 
+    [Fact]
+    public async Task The_page_is_kept_apart_from_other_sites_and_gets_no_device_features()
+    {
+        using var response = await GetAsync("/");
+
+        Assert.Equal("same-origin", Header(response, "Cross-Origin-Opener-Policy"));
+        Assert.Equal("require-corp", Header(response, "Cross-Origin-Embedder-Policy"));
+        Assert.Equal("camera=(), geolocation=(), microphone=(), payment=()", Header(response, "Permissions-Policy"));
+    }
+
+    private static string Header(HttpResponseMessage response, string name) =>
+        Assert.Single(response.Headers.GetValues(name));
+
     public void Dispose()
     {
         _app.Dispose();
