@@ -131,7 +131,9 @@ services:
     networks:
       - methy-network
     healthcheck:
-      test: ['CMD', 'rabbitmq-diagnostics', '-q', 'check_port_connectivity']
+      # As the rabbitmq user: run as root before the server is up, this check creates a cookie file
+      # that the server cannot read, and RabbitMQ then fails to start.
+      test: ['CMD', 'gosu', 'rabbitmq', 'rabbitmq-diagnostics', '-q', 'check_port_connectivity']
       interval: 10s
       timeout: 5s
       retries: 10
