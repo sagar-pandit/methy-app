@@ -58,5 +58,9 @@ dotnet build -c Release
 pwsh bin/Release/net10.0/playwright.ps1 install chromium
 Set-Location ..
 
+# ─── Sign-in certificate and secrets ───────────────────────────────────────
+Write-Step 'Preparing sign-in'
+& "$PSScriptRoot/setup-sign-in.ps1"
+
 Write-Host "`n[DONE] Development environment is ready." -ForegroundColor Green
 Write-Host "       Run 'docker compose up --build' to start all services."

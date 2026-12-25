@@ -21,11 +21,11 @@ description: 'Task list for sign in'
 
 **Purpose**: Contracts, packages, secrets and the new test project
 
-- [ ] T001 [P] Copy `specs/003-sign-in/contracts/gateway.openapi.yml` and `ordering-service.openapi.yml` over the files of the same name in `api/`, and lint them with `.spectral.yaml`
-- [ ] T002 [P] Add the four ASP.NET Core packages from [plan.md](./plan.md), `Testcontainers.Keycloak` and `Testcontainers.Redis` to `backend/Directory.Packages.props`
-- [ ] T003 [P] Add `infra/docker/certs/` to `.gitignore`, and add `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DB_PASSWORD`, `GATEWAY_CLIENT_SECRET`, `SESSION_REDIS_PASSWORD` and `SAMPLE_USER_PASSWORD`, all empty, to `.env.example` (purposes in `contracts/identity.md`)
-- [ ] T004 Create `scripts/setup-sign-in.ps1` (R10): trust the .NET development certificate; export it as `localhost.pem` and `localhost.key` to `infra/docker/certs/`, readable by containers on Linux; write each missing or empty secret into `infra/docker/.env` as a random value that meets SQL Server and `Account.password` rules, never overwriting one that is set; work without the trust step on a CI runner
-- [ ] T005 Call `scripts/setup-sign-in.ps1` from `scripts/setup.ps1`
+- [X] T001 [P] Copy `specs/003-sign-in/contracts/gateway.openapi.yml` and `ordering-service.openapi.yml` over the files of the same name in `api/`, and lint them with `.spectral.yaml`
+- [X] T002 [P] Add the four ASP.NET Core packages from [plan.md](./plan.md), `Testcontainers.Keycloak` and `Testcontainers.Redis` to `backend/Directory.Packages.props`
+- [X] T003 [P] Add `infra/docker/certs/` to `.gitignore`, and add `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DB_PASSWORD`, `GATEWAY_CLIENT_SECRET`, `SESSION_REDIS_PASSWORD` and `SAMPLE_USER_PASSWORD`, all empty, to `.env.example` (purposes in `contracts/identity.md`)
+- [X] T004 Create `scripts/setup-sign-in.ps1` (R10): trust the .NET development certificate; export it as `localhost.pem` and `localhost.key` to `infra/docker/certs/`, readable by containers on Linux; write each missing or empty secret into `infra/docker/.env` as a random value that meets SQL Server and `Account.password` rules, never overwriting one that is set; work without the trust step on a CI runner
+- [X] T005 Call `scripts/setup-sign-in.ps1` from `scripts/setup.ps1`
 - [ ] T006 Create the xUnit project `backend/tests/Methy.Gateway.IntegrationTests/Methy.Gateway.IntegrationTests.csproj`, set up like `Methy.Services.Catalog.IntegrationTests`, and add it to `backend/Methy.slnx`
 
 ---
