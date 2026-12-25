@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Methy.Gateway.Tests;
 
-public class CatalogRouteTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class CatalogRouteTests(GatewayFactory factory)
+    : IClassFixture<GatewayFactory>
 {
     private const string Restaurants = "/api/v1/restaurants";
 

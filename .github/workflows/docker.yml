@@ -41,6 +41,8 @@ jobs:
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: backend
+          # The gateway image also builds the Angular app. The other images ignore this.
+          build-contexts: frontend=frontend/methy-app
           file: backend/src/${{ matrix.service }}/Dockerfile
           push: false
           load: true # the scan below needs the image in the local Docker

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
+using Methy.Gateway.Hosting;
 using Methy.Shared;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -21,9 +22,12 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+app.UseHttpsOnly();
 app.UseServiceDefaults();
+app.UseAngularApp();
 app.UseRateLimiter();
 app.MapReverseProxy().RequireRateLimiting(VisitorLimit);
+app.MapAngularApp();
 
 await app.RunAsync();
 

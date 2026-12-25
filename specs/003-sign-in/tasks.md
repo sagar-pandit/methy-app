@@ -26,7 +26,7 @@ description: 'Task list for sign in'
 - [X] T003 [P] Add `infra/docker/certs/` to `.gitignore`, and add `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_DB_PASSWORD`, `GATEWAY_CLIENT_SECRET`, `SESSION_REDIS_PASSWORD` and `SAMPLE_USER_PASSWORD`, all empty, to `.env.example` (purposes in `contracts/identity.md`)
 - [X] T004 Create `scripts/setup-sign-in.ps1` (R10): trust the .NET development certificate; export it as `localhost.pem` and `localhost.key` to `infra/docker/certs/`, readable by containers on Linux; write each missing or empty secret into `infra/docker/.env` as a random value that meets SQL Server and `Account.password` rules, never overwriting one that is set; work without the trust step on a CI runner
 - [X] T005 Call `scripts/setup-sign-in.ps1` from `scripts/setup.ps1`
-- [ ] T006 Create the xUnit project `backend/tests/Methy.Gateway.IntegrationTests/Methy.Gateway.IntegrationTests.csproj`, set up like `Methy.Services.Catalog.IntegrationTests`, and add it to `backend/Methy.slnx`
+- [X] T006 Create the xUnit project `backend/tests/Methy.Gateway.IntegrationTests/Methy.Gateway.IntegrationTests.csproj`, set up like `Methy.Services.Catalog.IntegrationTests`, and add it to `backend/Methy.slnx`
 
 ---
 
@@ -36,43 +36,43 @@ description: 'Task list for sign in'
 
 ### Identity and session infrastructure
 
-- [ ] T007 [P] Add database `methy_keycloak` with `READ_COMMITTED_SNAPSHOT ON`, its login and its user with `db_owner` to `infra/docker/sql/init.sql`, safe to run again
-- [ ] T008 [P] Create `infra/docker/keycloak/methy-realm.json` with everything in `contracts/identity.md`, the sample accounts in `data-model.md`, and the rules for `Account.id`, `Account.email`, `Account.first name`, `Account.last name`, `Account.password`, `Account.roles` and `Account.enabled`. Secrets are `${VARIABLE}` placeholders
-- [ ] T009 Add `keycloak` (26.8.4, `start-dev --import-realm`, SQL Server, settings from R9 and R13, HTTPS on 8443, health check on port 9000) and `redis-session` (Redis 8.6, password, no published port, health check with `redis-cli ping`) to `infra/docker/docker-compose.yml`, pass `KEYCLOAK_DB_PASSWORD` to `sql-init`, make every new secret required with a message naming `scripts/setup-sign-in.ps1`, and bind every published port to `127.0.0.1` (R11)
+- [X] T007 [P] Add database `methy_keycloak` with `READ_COMMITTED_SNAPSHOT ON`, its login and its user with `db_owner` to `infra/docker/sql/init.sql`, safe to run again
+- [X] T008 [P] Create `infra/docker/keycloak/methy-realm.json` with everything in `contracts/identity.md`, the sample accounts in `data-model.md`, and the rules for `Account.id`, `Account.email`, `Account.first name`, `Account.last name`, `Account.password`, `Account.roles` and `Account.enabled`. Secrets are `${VARIABLE}` placeholders
+- [X] T009 Add `keycloak` (26.8.4, `start-dev --import-realm`, SQL Server, settings from R9 and R13, HTTPS on 8443, health check on port 9000) and `redis-session` (Redis 8.6, password, no published port, health check with `redis-cli ping`) to `infra/docker/docker-compose.yml`, pass `KEYCLOAK_DB_PASSWORD` to `sql-init`, make every new secret required with a message naming `scripts/setup-sign-in.ps1`, and bind every published port to `127.0.0.1` (R11)
 
 ### Test support and integration check of the realm
 
-- [ ] T010 Create `backend/tests/Methy.Gateway.Tests/GatewayFactory.cs`: a `WebApplicationFactory` with an HTTPS base address, in-memory distributed cache and temporary data protection keys, and move `CatalogRouteTests.cs`, `RateLimitTests.cs` and `ServiceEndpointTests.cs` onto it
-- [ ] T011 Create `backend/tests/Methy.Gateway.IntegrationTests/SignInStackFixture.cs`: start Keycloak with the committed realm file and Redis through Testcontainers, start the gateway against them, and give helpers that read and change accounts through Keycloak's admin API
-- [ ] T012 Create `backend/tests/Methy.Gateway.IntegrationTests/RealmTests.cs`: the realm imports, and read through the admin API, each sample account has exactly its roles from `data-model.md` and the lockout settings match `contracts/identity.md` (FR-006)
+- [X] T010 Create `backend/tests/Methy.Gateway.Tests/GatewayFactory.cs`: a `WebApplicationFactory` with an HTTPS base address, in-memory distributed cache and temporary data protection keys, and move `CatalogRouteTests.cs`, `RateLimitTests.cs` and `ServiceEndpointTests.cs` onto it
+- [X] T011 Create `backend/tests/Methy.Gateway.IntegrationTests/SignInStackFixture.cs`: start Keycloak with the committed realm file and Redis through Testcontainers, start the gateway against them, and give helpers that read and change accounts through Keycloak's admin API
+- [X] T012 Create `backend/tests/Methy.Gateway.IntegrationTests/RealmTests.cs`: the realm imports, and read through the admin API, each sample account has exactly its roles from `data-model.md` and the lockout settings match `contracts/identity.md` (FR-006)
 
 ### HTTPS and one address
 
-- [ ] T013 [P] Write `backend/tests/Methy.Gateway.Tests/HttpsTests.cs`: plain HTTP gets 308 to HTTPS with no content, except `/health` and `/metrics` on the internal port; HSTS is sent for hosts other than `localhost` (R11)
-- [ ] T014 [P] Write `backend/tests/Methy.Gateway.Tests/AppHostingTests.cs`: unknown paths return `index.html`, unknown `/api` and `/auth` paths return 404 as Problem Details, and the page carries the Content Security Policy from R12
-- [ ] T015 Implement the redirect and HSTS in `backend/src/Methy.Gateway/Hosting/HttpsOnly.cs`, and use it in `backend/src/Methy.Gateway/Program.cs`. Give `appsettings.Development.json` endpoints named `Https` (`localhost:5001`) and `Http` (`localhost:5000`, redirect only), and match `launchSettings.json`, so that `dotnet run` still works
-- [ ] T016 Implement static files, the fallback to the app and the Content Security Policy (allowing form posts to Keycloak's address) in `backend/src/Methy.Gateway/Hosting/AppHosting.cs`, and use it in `Program.cs`
-- [ ] T017 [P] Turn off inlining of critical CSS for the production build and give the dev server `ssl` with the files in `infra/docker/certs/` in `frontend/methy-app/angular.json`
-- [ ] T018 [P] Point `frontend/methy-app/proxy.conf.json` at `https://localhost:5001` for `/api`, `/auth`, `/signin-oidc` and `/signout-callback-oidc`, keeping the host name
-- [ ] T019 Add a Node stage that builds the app from a `frontend` build context to `backend/src/Methy.Gateway/Dockerfile`, and copy its output into `wwwroot`. Add `frontend/methy-app/.dockerignore` for `node_modules`, `dist`, `.angular` and `coverage`, so that host files are not copied into the image
-- [ ] T020 Give `methy-gateway` in `infra/docker/docker-compose.yml` and `docker-compose.override.yml` the `frontend` build context, the certificate, listeners on 8080, 8081 and 8443, and ports 5001 and 5000 as in R11
+- [X] T013 [P] Write `backend/tests/Methy.Gateway.Tests/HttpsTests.cs`: plain HTTP gets 308 to HTTPS with no content, except `/health` and `/metrics` on the internal port; HSTS is sent for hosts other than `localhost` (R11)
+- [X] T014 [P] Write `backend/tests/Methy.Gateway.Tests/AppHostingTests.cs`: unknown paths return `index.html`, unknown `/api` and `/auth` paths return 404 as Problem Details, and the page carries the Content Security Policy from R12
+- [X] T015 Implement the redirect and HSTS in `backend/src/Methy.Gateway/Hosting/HttpsOnly.cs`, and use it in `backend/src/Methy.Gateway/Program.cs`. Give `appsettings.Development.json` endpoints named `Https` (`localhost:5001`) and `Http` (`localhost:5000`, redirect only), and match `launchSettings.json`, so that `dotnet run` still works
+- [X] T016 Implement static files, the fallback to the app and the Content Security Policy (allowing form posts to Keycloak's address) in `backend/src/Methy.Gateway/Hosting/AppHosting.cs`, and use it in `Program.cs`
+- [X] T017 [P] Turn off inlining of critical CSS for the production build and give the dev server `ssl` with the files in `infra/docker/certs/` in `frontend/methy-app/angular.json`
+- [X] T018 [P] Point `frontend/methy-app/proxy.conf.json` at `https://localhost:5001` for `/api`, `/auth`, `/signin-oidc` and `/signout-callback-oidc`, keeping the host name
+- [X] T019 Add a Node stage that builds the app from a `frontend` build context to `backend/src/Methy.Gateway/Dockerfile`, and copy its output into `wwwroot`. Add `frontend/methy-app/.dockerignore` for `node_modules`, `dist`, `.angular` and `coverage`, so that host files are not copied into the image
+- [X] T020 Give `methy-gateway` in `infra/docker/docker-compose.yml` and `docker-compose.override.yml` the `frontend` build context, the certificate, listeners on 8080, 8081 and 8443, and ports 5001 and 5000 as in R11
 
 ### Remove the old token code (FR-011)
 
-- [ ] T021 Delete `frontend/methy-app/src/app/core/guards/` and `core/interceptors/`, and remove the interceptor from `app.config.ts`
+- [X] T021 Delete `frontend/methy-app/src/app/core/guards/` and `core/interceptors/`, and remove the interceptor from `app.config.ts`
 
 ### Keep the existing checks working over HTTPS (FR-019)
 
-- [ ] T022 [P] Create `e2e/Tests/LocalStack.cs` (gateway and dev server addresses, certificate errors ignored, sample password from the environment or `infra/docker/.env`), and use it in `e2e/Tests/BrowseRestaurantsTests.cs` and `AccessibilityTests.cs`. State in its summary that the stack must be started with a raised `RateLimit__PermitLimit`, because every test comes from one address
-- [ ] T023 [P] Use the gateway's internal HTTPS address and skip certificate checks in `load/gateway.js` and the `k6` service in `infra/docker/docker-compose.yml`
-- [ ] T024 [P] Start the gateway through Compose, after `scripts/setup-sign-in.ps1`, and scan it over HTTPS in `.github/workflows/zap.yml`
-- [ ] T025 [P] Add the `frontend` build context to `.github/workflows/docker.yml`
-- [ ] T026 Run `scripts/setup-sign-in.ps1` before the dev server starts, and wait for `https://localhost:4200`, in the accessibility job of `.github/workflows/build.yml`
-- [ ] T027 Check Keycloak's standard sign-in and registration pages, including a wrong password and a refused registration, with axe and by keyboard alone (open them with an authorisation request for the client) in `e2e/Tests/AccessibilityTests.cs`, and start SQL Server and Keycloak for it in `.github/workflows/build.yml` (FR-020). **If a rule fails, stop and ask the user** whether to allow a small override or record an exception (plan.md, Risks)
+- [X] T022 [P] Create `e2e/Tests/LocalStack.cs` (gateway and dev server addresses, certificate errors ignored, sample password from the environment or `infra/docker/.env`), and use it in `e2e/Tests/BrowseRestaurantsTests.cs` and `AccessibilityTests.cs`. State in its summary that the stack must be started with a raised `RateLimit__PermitLimit`, because every test comes from one address
+- [X] T023 [P] Use the gateway's internal HTTPS address and skip certificate checks in `load/gateway.js` and the `k6` service in `infra/docker/docker-compose.yml`
+- [X] T024 [P] Start the gateway through Compose, after `scripts/setup-sign-in.ps1`, and scan it over HTTPS in `.github/workflows/zap.yml`
+- [X] T025 [P] Add the `frontend` build context to `.github/workflows/docker.yml`
+- [X] T026 Run `scripts/setup-sign-in.ps1` before the dev server starts, and wait for `https://localhost:4200`, in the accessibility job of `.github/workflows/build.yml`
+- [X] T027 Check Keycloak's standard sign-in and registration pages, including a wrong password and a refused registration, with axe and by keyboard alone (open them with an authorisation request for the client) in `e2e/Tests/AccessibilityTests.cs`, and start SQL Server and Keycloak for it in `.github/workflows/build.yml` (FR-020). **If a rule fails, stop and ask the user** whether to allow a small override or record an exception (plan.md, Risks)
 
 ### Constitution (before any sign-in code)
 
-- [ ] T028 Replace the plain-HTTP exception in Principle V of `.specify/memory/constitution.md` with the wording under "Amendment" in [plan.md](./plan.md), as version 2.3.0 with today's date (FR-018). Do this once T015 to T020 work, and before any Story 1 code is merged
+- [X] T028 Replace the plain-HTTP exception in Principle V of `.specify/memory/constitution.md` with the wording under "Amendment" in [plan.md](./plan.md), as version 2.3.0 with today's date (FR-018). Do this once T015 to T020 work, and before any Story 1 code is merged
 
 **Checkpoint**: `docker compose up` serves the app at `https://localhost:5001`, restaurant browsing works as before, and Keycloak shows its sign-in page over HTTPS
 

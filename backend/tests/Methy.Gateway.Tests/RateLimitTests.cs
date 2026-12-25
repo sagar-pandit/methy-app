@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Methy.Gateway.Tests;
 
-public class RateLimitTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class RateLimitTests(GatewayFactory factory)
+    : IClassFixture<GatewayFactory>
 {
     private const string Restaurants = "/api/v1/restaurants";
 
@@ -82,6 +82,7 @@ public class RateLimitTests(WebApplicationFactory<Program> factory)
             request =>
             {
                 request.Request.Method = HttpMethods.Get;
+                request.Request.Scheme = Uri.UriSchemeHttps;
                 request.Request.Path = Restaurants;
                 request.Connection.RemoteIpAddress = IPAddress.Parse(address);
             },
