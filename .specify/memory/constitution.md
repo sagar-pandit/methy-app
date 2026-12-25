@@ -37,7 +37,7 @@ clear service boundaries.
 
 ### V. Security by Default
 
-Secrets MUST NEVER be committed to version control—use dotnet user-secrets, .env files (gitignored), or GitHub Secrets. All inputs MUST be validated at system boundaries. JWT authentication MUST be implemented for all protected endpoints. Browsers are the one exception at the edge: they hold an HTTP-only session cookie with the gateway, which forwards a JWT to services. HTTPS MUST be enforced, with one temporary exception: the local stack MAY use plain HTTP until `003-sign-in`, which MUST enforce HTTPS. While the exception lasts, services MUST serve only public data, with no sign-in, cookies or personal data. SQL injection, XSS, and CSRF protections are mandatory. Dependencies MUST be kept updated to patch known vulnerabilities.
+Secrets MUST NEVER be committed to version control—use dotnet user-secrets, .env files (gitignored), or GitHub Secrets. All inputs MUST be validated at system boundaries. JWT authentication MUST be implemented for all protected endpoints. Browsers are the one exception at the edge: they hold an HTTP-only session cookie with the gateway, which forwards a JWT to services. HTTPS MUST be enforced for all traffic between users and the system, including sign-in pages. Traffic between the system's own parts inside the local stack MAY be unencrypted, and MUST NOT be reachable from other machines. SQL injection, XSS, and CSRF protections are mandatory. Dependencies MUST be kept updated to patch known vulnerabilities.
 
 **Rationale**: Security is not a feature to add later; it is a discipline from day one. Insecure patterns in learning code become insecure habits in production.
 
@@ -132,4 +132,4 @@ This constitution supersedes all ad-hoc decisions. Any development practice, too
 - Complexity MUST be justified against Principle II (Simplicity)
 - Cloud resource usage MUST be justified against Principle VII (Local-First)
 
-**Version**: 2.2.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-24
+**Version**: 2.3.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-25
