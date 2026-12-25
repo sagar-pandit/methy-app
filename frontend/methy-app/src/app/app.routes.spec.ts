@@ -26,6 +26,7 @@ describe('routes', () => {
     ['/', 'Restaurants'],
     ['/restaurants', 'Restaurants'],
     ['/basket', 'Your basket'],
+    ['/checkout', 'Checkout'],
     ['/orders', 'Orders'],
     ['/delivery', 'Delivery'],
     ['/admin', 'Admin'],

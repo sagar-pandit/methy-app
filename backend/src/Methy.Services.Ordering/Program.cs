@@ -6,6 +6,7 @@ using Methy.Services.Ordering.Baskets;
 using Methy.Services.Ordering.Customers;
 using Methy.Services.Ordering.Data;
 using Methy.Services.Ordering.MenuCopy;
+using Methy.Services.Ordering.Orders;
 using Methy.Shared;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,11 +19,13 @@ builder.Services.AddDbContext<OrderingDbContext>(options => options.UseSqlServer
 builder.AddMethyMessaging<OrderingDbContext>()
     .Consume(Topology.Ordering)
     .Handle<RestaurantChanged, RestaurantChangedHandler>()
-    .Handle<MenuChanged, MenuChangedHandler>();
+    .Handle<MenuChanged, MenuChangedHandler>()
+    .Handle<PaymentAuthorised, PaymentAuthorisedHandler>();
 builder.AddMethyAuthentication();
 builder.Services.AddCustomerPolicy();
 builder.Services.AddValidation();
 builder.Services.AddScoped<BasketChanges>();
+builder.AddOrders();
 
 var app = builder.Build();
 if (args.Contains(DeadLetterReplay.Argument))
@@ -38,5 +41,6 @@ app.UseAuthorization();
 app.MapReadinessCheck();
 app.MapGetMyAccount();
 app.MapBasket();
+app.MapOrders();
 
 await app.RunAsync();

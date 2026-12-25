@@ -9,9 +9,12 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
 {
     private const string Basket = "/api/v1/basket";
     private const string Item = Basket + "/items/20000000-0000-0000-0000-000000000001";
+    private const string Orders = "/api/v1/orders";
 
     [Theory]
     [InlineData(Basket)]
+    [InlineData(Orders + "?page=2")]
+    [InlineData(Orders + "/30000000-0000-0000-0000-000000000001")]
     public async Task A_signed_in_caller_reaches_Ordering_with_their_token(string path)
     {
         await using var ordering = await FakeService.StartAsync();
@@ -28,6 +31,8 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
 
     [Theory]
     [InlineData(Basket)]
+    [InlineData(Orders + "?page=2")]
+    [InlineData(Orders + "/30000000-0000-0000-0000-000000000001")]
     public async Task A_visitor_is_refused(string path)
     {
         await using var ordering = await FakeService.StartAsync();
@@ -42,6 +47,7 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
     [Theory]
     [InlineData("PUT", Item)]
     [InlineData("DELETE", Item)]
+    [InlineData("POST", Orders)]
     public async Task A_change_without_the_token_against_forged_requests_is_refused(string method, string path)
     {
         await using var ordering = await FakeService.StartAsync();

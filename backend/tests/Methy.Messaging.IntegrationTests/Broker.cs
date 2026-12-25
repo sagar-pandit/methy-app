@@ -23,4 +23,17 @@ public static class Broker
             TMessage.Route.Exchange, TMessage.Route.RoutingKey, mandatory: true, properties,
             JsonSerializer.SerializeToUtf8Bytes(message, MessageJson.Options), cancellationToken);
     }
+
+    /// <summary>Takes the next message of a queue, waiting until there is one.</summary>
+    public static async Task<TMessage> ReceiveAsync<TMessage>(RabbitConnection rabbit, string queue)
+        where TMessage : IMessage
+    {
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var channel = await rabbit.CreateChannelAsync(cancellationToken);
+        BasicGetResult? found = null;
+        await ContainerStack.EventuallyAsync(
+            async () => (found = await channel.BasicGetAsync(queue, autoAck: true, cancellationToken)) is not null,
+            $"{queue} has a message");
+        return JsonSerializer.Deserialize<TMessage>(found!.Body.Span, MessageJson.Options)!;
+    }
 }

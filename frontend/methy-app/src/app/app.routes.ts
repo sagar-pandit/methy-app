@@ -18,6 +18,16 @@ export const routes: Routes = [
     loadComponent: () => import('./features/basket/basket.page').then((m) => m.BasketPage),
   },
   {
+    path: 'checkout',
+    canActivate: [roleGuard('customer')],
+    loadComponent: () => import('./features/checkout/checkout.page').then((m) => m.CheckoutPage),
+  },
+  {
+    path: 'orders/:id',
+    canActivate: [roleGuard('customer')],
+    loadComponent: () => import('./features/orders/order.page').then((m) => m.OrderDetailsPage),
+  },
+  {
     path: 'orders',
     canActivate: [roleGuard('customer')],
     loadComponent: () => import('./features/orders/orders.page').then((m) => m.OrdersPage),

@@ -83,11 +83,17 @@ public class Payment
 
     public void RetryAt(DateTimeOffset when) => NextAttemptAt = when;
 
-    /// <summary>A release that has been asked for is due at once.</summary>
+    /// <summary>Whether there is, for certain, no money held.</summary>
+    public bool HoldsNothing => Status is PaymentStatus.Declined or PaymentStatus.Voided or PaymentStatus.NotCharged;
+
+    /// <summary>
+    /// Held money is released at once. A payment that is still waiting keeps its schedule, because the
+    /// provider may be answering at this moment.
+    /// </summary>
     public void RequestVoid(DateTimeOffset now)
     {
         VoidRequested = true;
-        if (Status is PaymentStatus.Pending or PaymentStatus.Authorised)
+        if (Status == PaymentStatus.Authorised && !NeedsAttention)
         {
             NextAttemptAt = now;
         }

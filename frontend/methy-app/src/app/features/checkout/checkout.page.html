@@ -1,0 +1,85 @@
+<h2>Checkout</h2>
+
+<app-request-status
+  [loading]="basket.status() === 'loading'"
+  [error]="basket.error()"
+  [retryIn]="retryIn()"
+  (retry)="basket.reload()"
+/>
+
+<div role="alert">
+  @if (refusal(); as why) {
+    <p class="refusal">{{ why.message }}</p>
+    @if (why.items.length) {
+      <ul>
+        @for (item of why.items; track item.itemId) {
+          <li>
+            {{ item.name }}
+            @if (item.newPrice !== undefined) {
+              : {{ item.oldPrice | currency: 'INR' }} → {{ item.newPrice | currency: 'INR' }}
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>
+
+@if (basket.hasValue()) {
+  @let contents = basket.value();
+
+  @if (contents.items.length === 0) {
+    <p>Your basket is empty.</p>
+    <a mat-stroked-button routerLink="/restaurants">Browse restaurants</a>
+  } @else {
+    <h3>{{ contents.restaurantName }}</h3>
+    <ul class="items">
+      @for (item of contents.items; track item.itemId) {
+        <li>
+          <span>{{ item.quantity }} × {{ item.name }}</span>
+          <span>{{ item.lineTotal | currency: 'INR' }}</span>
+        </li>
+      }
+    </ul>
+    <p class="total">
+      <span>Total</span>
+      <span>{{ contents.total | currency: 'INR' }}</span>
+    </p>
+    <a routerLink="/basket">Change your basket</a>
+
+    <form [formGroup]="form" (ngSubmit)="placeOrder(contents)">
+      <h3>Delivery</h3>
+      <mat-form-field>
+        <mat-label>Address</mat-label>
+        <input matInput formControlName="addressLine" autocomplete="street-address" />
+        <mat-error>Enter the address, up to 200 characters.</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>City</mat-label>
+        <input matInput formControlName="city" autocomplete="address-level2" />
+        <mat-error>Enter the city, up to 100 characters.</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>PIN code</mat-label>
+        <input matInput formControlName="pincode" autocomplete="postal-code" inputmode="numeric" />
+        <mat-error>Enter the 6 digits of the PIN code.</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Mobile number</mat-label>
+        <input matInput formControlName="phone" autocomplete="tel-national" inputmode="numeric" />
+        <mat-error>Enter a 10-digit Indian mobile number.</mat-error>
+      </mat-form-field>
+
+      <h3 id="payment-heading">Test payment method</h3>
+      <mat-radio-group formControlName="paymentToken" aria-labelledby="payment-heading">
+        @for (method of methods; track method.token) {
+          <mat-radio-button [value]="method.token">{{ method.name }}</mat-radio-button>
+        }
+      </mat-radio-group>
+
+      <button mat-flat-button type="submit" [disabled]="busy() || !canOrder(contents)">
+        Place order
+      </button>
+    </form>
+  }
+}

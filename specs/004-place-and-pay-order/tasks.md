@@ -64,15 +64,15 @@
 
 **Independent Test**: Check out with "Approves" and watch the order reach "Waiting for restaurant".
 
-- [ ] T026 [P] [US2] Write `backend/tests/Methy.Services.Ordering.IntegrationTests/CheckoutTests.cs` and `OrderQueryTests.cs`: 202 with order, outbox command, basket emptied, delivery details remembered and validated, prices kept, list paged newest first, own orders only
-- [ ] T027 [P] [US2] Write `backend/tests/Methy.Services.Payment.IntegrationTests/AuthorisationTests.cs`: approved and declined are published, a repeated command holds once, the reference is not logged
-- [ ] T028 [P] [US2] Write `backend/tests/Methy.Saga.IntegrationTests/OrderFlowTests.cs`: checkout through Ordering and Payment to `AwaitingRestaurant`
-- [ ] T029 [US2] Implement `IPaymentProvider`, the mock provider of R6, the command handlers and the payment worker in `backend/src/Methy.Services.Payment/Provider/` and `Payments/`, and wire `Program.cs`, with validation rules for both commands, including `Payments.Token`
-- [ ] T030 [US2] Implement checkout with validation of `data-model.md` `Orders.AddressLine`, `Orders.City`, `Orders.Pincode` and `Orders.Phone`, the order queries and the `PaymentAuthorised` handler in `backend/src/Methy.Services.Ordering/Orders/`, also enforcing `CustomerDetails.AddressLine`, `CustomerDetails.City`, `CustomerDetails.Pincode` and `CustomerDetails.Phone`, with validation rules for the payment messages
-- [ ] T031 [US2] Add the order routes to `backend/src/Methy.Gateway/appsettings.json`, extending `OrderingRouteTests.cs`
-- [ ] T032 [P] [US2] Create `frontend/methy-app/src/app/features/checkout/` with page and specs
-- [ ] T033 [P] [US2] Rebuild `frontend/methy-app/src/app/features/orders/` with the list page, the order page that refreshes itself, and specs
-- [ ] T034 [US2] Add the `/basket`, `/checkout` and `/orders/:id` routes with the customer guard to `frontend/methy-app/src/app/app.routes.ts`, with `app.routes.spec.ts`
+- [X] T026 [P] [US2] Write `backend/tests/Methy.Services.Ordering.IntegrationTests/CheckoutTests.cs` and `OrderQueryTests.cs`: 202 with order, outbox command, basket emptied, delivery details remembered and validated, prices kept, list paged newest first, own orders only
+- [X] T027 [P] [US2] Write `backend/tests/Methy.Services.Payment.IntegrationTests/AuthorisationTests.cs`: approved and declined are published, a repeated command holds once, the reference is not logged
+- [X] T028 [P] [US2] Write `backend/tests/Methy.Saga.IntegrationTests/OrderFlowTests.cs`: checkout through Ordering and Payment to `AwaitingRestaurant`
+- [X] T029 [US2] Implement `IPaymentProvider`, the mock provider of R6, the command handlers and the payment worker in `backend/src/Methy.Services.Payment/Provider/` and `Payments/`, and wire `Program.cs`, with validation rules for both commands, including `Payments.Token`
+- [X] T030 [US2] Implement checkout with validation of `data-model.md` `Orders.AddressLine`, `Orders.City`, `Orders.Pincode` and `Orders.Phone`, the order queries and the `PaymentAuthorised` handler in `backend/src/Methy.Services.Ordering/Orders/`, also enforcing `CustomerDetails.AddressLine`, `CustomerDetails.City`, `CustomerDetails.Pincode` and `CustomerDetails.Phone`, with validation rules for the payment messages
+- [X] T031 [US2] Add the order routes to `backend/src/Methy.Gateway/appsettings.json`, extending `OrderingRouteTests.cs`
+- [X] T032 [P] [US2] Create `frontend/methy-app/src/app/features/checkout/` with page and specs
+- [X] T033 [P] [US2] Rebuild `frontend/methy-app/src/app/features/orders/` with the list page, the order page that refreshes itself, and specs
+- [X] T034 [US2] Add the `/basket`, `/checkout` and `/orders/:id` routes with the customer guard to `frontend/methy-app/src/app/app.routes.ts`, with `app.routes.spec.ts`
 
 **Checkpoint**: an order can be placed and followed in the app
 

@@ -27,6 +27,7 @@
   <ItemGroup>
     <Compile Include="..\Methy.Messaging.IntegrationTests\ContainerStack.cs" Link="ContainerStack.cs" />
     <Compile Include="..\Methy.Messaging.IntegrationTests\Broker.cs" Link="Broker.cs" />
+    <Compile Include="..\Methy.Shared.Tests\RecordedLogs.cs" Link="RecordedLogs.cs" />
   </ItemGroup>
 
   <ItemGroup>
