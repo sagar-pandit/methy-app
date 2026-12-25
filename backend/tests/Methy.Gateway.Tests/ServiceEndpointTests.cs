@@ -1,11 +1,10 @@
 using System.Net;
 using System.Text.Json;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Methy.Gateway.Tests;
 
-public class ServiceEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class ServiceEndpointTests(GatewayFactory factory)
+    : IClassFixture<GatewayFactory>
 {
     [Fact]
     public async Task Health_returns_healthy_json()

@@ -1,8 +1,8 @@
 # Flows
 
-Flowcharts for the [target design](../target-architecture.md), which is not built yet. Message names
-are proposals until the AsyncAPI contracts fix them. Time limits are in
-[Deadlines](../target-architecture.md#deadlines).
+Flowcharts for the [target design](../target-architecture.md). Flows 01 (sign in) and 02 (browse
+restaurants) are built; the rest are not. Message names are proposals until the AsyncAPI contracts fix
+them. Time limits are in [Deadlines](../target-architecture.md#deadlines).
 
 | Flow                                                                       | Priority  | What goes wrong if it is wrong     |
 | -------------------------------------------------------------------------- | --------- | ---------------------------------- |

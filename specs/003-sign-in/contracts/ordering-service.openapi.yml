@@ -1,0 +1,100 @@
+openapi: '3.0.3'
+info:
+  title: Methy Ordering Service
+  description: |
+    Manages the full order lifecycle for the Methy platform: cart management,
+    order placement, order status tracking, and order history.
+    Full API contract will be defined in Phase 4 (Order Placement & Tracking).
+  version: '0.2.0'
+  contact:
+    name: Sagar Pandit
+servers:
+  - url: http://localhost:5003
+    description: Local development
+tags:
+  - name: Account
+    description: The caller's own details
+  - name: Health
+    description: Service health
+paths:
+  /api/v1/me:
+    get:
+      summary: The caller's own account
+      description: Reads the details from the validated access token. Takes no input.
+      operationId: getMyAccount
+      tags:
+        - Account
+      security:
+        - bearer: []
+      responses:
+        '200':
+          description: The caller's account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          description: The token is missing, forged, expired or meant for someone else
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /health:
+    get:
+      summary: Health check
+      description: Returns the health status of the Ordering Service. Used by Docker and Kubernetes health probes.
+      operationId: getOrderingServiceHealth
+      tags:
+        - Health
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Account:
+      type: object
+      required: [name, email, roles]
+      properties:
+        name:
+          type: string
+          example: Asha Rao
+        email:
+          type: string
+          format: email
+          example: customer@methy.local
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [customer, restaurant-staff, driver, admin]
+    Problem:
+      type: object
+      description: Problem Details, as defined in RFC 9457
+      required: [title, status]
+      properties:
+        title:
+          type: string
+          example: Unauthorized
+        status:
+          type: integer
+          format: int32
+          example: 401
+        traceId:
+          type: string
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          example: Healthy

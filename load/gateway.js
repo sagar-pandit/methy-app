@@ -2,12 +2,14 @@ import http from 'k6/http';
 import exec from 'k6/execution';
 import { check, fail } from 'k6';
 
-const baseUrl = __ENV.BASE_URL || 'http://localhost:5000';
+const baseUrl = __ENV.BASE_URL || 'https://localhost:5001';
 const rate = Number(__ENV.RATE || 100);
 const restaurantsUrl = `${baseUrl}/api/v1/restaurants`;
 
 // The limits come from "Load target" in docs/architecture/target-architecture.md.
 export const options = {
+  // The gateway uses this machine's development certificate, which k6 does not know.
+  insecureSkipTLSVerify: true,
   scenarios: {
     gateway: {
       executor: 'ramping-arrival-rate',

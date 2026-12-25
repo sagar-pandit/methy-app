@@ -1,0 +1,21 @@
+<h2>Account</h2>
+
+<app-request-status
+  [loading]="account.isLoading()"
+  [error]="account.error()"
+  [retryIn]="retryIn()"
+  (retry)="account.reload()"
+/>
+
+@if (account.hasValue()) {
+  @let details = account.value();
+
+  <dl>
+    <dt>Name</dt>
+    <dd>{{ details.name }}</dd>
+    <dt>Email address</dt>
+    <dd>{{ details.email }}</dd>
+    <dt>Roles</dt>
+    <dd>{{ details.roles.join(', ') }}</dd>
+  </dl>
+}

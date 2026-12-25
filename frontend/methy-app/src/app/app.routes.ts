@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { roleGuard, signedInGuard } from './core/auth/auth.guard';
 
 export const routes: Routes = [
   {
@@ -13,19 +14,32 @@ export const routes: Routes = [
   },
   {
     path: 'orders',
+    canActivate: [roleGuard('customer')],
     loadComponent: () => import('./features/orders/orders.page').then((m) => m.OrdersPage),
   },
   {
     path: 'delivery',
+    canActivate: [roleGuard('driver')],
     loadComponent: () => import('./features/delivery/delivery.page').then((m) => m.DeliveryPage),
   },
   {
     path: 'admin',
+    canActivate: [roleGuard('admin')],
     loadComponent: () => import('./features/admin/admin.page').then((m) => m.AdminPage),
   },
   {
     path: 'profile',
+    canActivate: [signedInGuard],
     loadComponent: () => import('./features/profile/profile.page').then((m) => m.ProfilePage),
+  },
+  {
+    path: 'no-access',
+    loadComponent: () => import('./shared/no-access/no-access.page').then((m) => m.NoAccessPage),
+  },
+  {
+    path: 'sign-in-problem',
+    loadComponent: () =>
+      import('./shared/sign-in-problem/sign-in-problem.page').then((m) => m.SignInProblemPage),
   },
   {
     path: '',

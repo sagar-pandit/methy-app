@@ -9,6 +9,7 @@
     <Project Path="src/Methy.Shared/Methy.Shared.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Methy.Gateway.IntegrationTests/Methy.Gateway.IntegrationTests.csproj" />
     <Project Path="tests/Methy.Gateway.Tests/Methy.Gateway.Tests.csproj" />
     <Project Path="tests/Methy.Services.Catalog.IntegrationTests/Methy.Services.Catalog.IntegrationTests.csproj" />
     <Project Path="tests/Methy.Services.Catalog.Tests/Methy.Services.Catalog.Tests.csproj" />

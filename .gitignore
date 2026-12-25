@@ -36,3 +36,6 @@ Thumbs.db
 TestResults/
 .sonarqube/
 coverage/
+
+# Development certificate and key, written by scripts/setup-sign-in.ps1
+infra/docker/certs/

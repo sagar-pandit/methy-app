@@ -4,6 +4,8 @@
 runners are too slow and uneven for reliable numbers.
 
 Start the stack (see the main [README](../README.md)), then run from the repository root, in PowerShell.
+The script reads public pages only, so it needs no sign-in. It calls the gateway over HTTPS and accepts
+the development certificate.
 
 The gateway allows each network address only 120 requests a minute, and k6 sends everything from one
 address. Raise the limit first, or most requests fail with 429:

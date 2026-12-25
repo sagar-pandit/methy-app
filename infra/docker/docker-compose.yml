@@ -31,7 +31,7 @@ services:
       MSSQL_PID: Developer
     ports:
       # Set SQL_HOST_PORT in .env if another SQL Server already uses 1433.
-      - '${SQL_HOST_PORT:-1433}:1433'
+      - '127.0.0.1:${SQL_HOST_PORT:-1433}:1433'
     networks:
       - methy-network
     volumes:
@@ -81,6 +81,7 @@ services:
     environment:
       SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
       CATALOG_DB_PASSWORD: '${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd}'
+      KEYCLOAK_DB_PASSWORD: '${KEYCLOAK_DB_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
     restart: 'no'
 
   # Migrations run as their own step, never when a service starts.
@@ -126,8 +127,8 @@ services:
       RABBITMQ_DEFAULT_PASS: '${RABBITMQ_DEFAULT_PASS:-guest}'
       RABBITMQ_DEFAULT_VHOST: methy
     ports:
-      - '5672:5672'
-      - '15672:15672'
+      - '127.0.0.1:5672:5672'
+      - '127.0.0.1:15672:15672'
     networks:
       - methy-network
     healthcheck:
@@ -159,22 +160,110 @@ services:
       - --file=/definitions.json
     restart: 'no'
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    # Development mode. The realm is imported only when it does not exist yet.
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_DB: mssql
+      KC_DB_URL: 'jdbc:sqlserver://sql-server:1433;databaseName=methy_keycloak;trustServerCertificate=true'
+      KC_DB_USERNAME: methy_keycloak
+      KC_DB_PASSWORD: '${KEYCLOAK_DB_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: '${KEYCLOAK_ADMIN_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
+      # Browsers use this address. Containers may use http://keycloak:8080 for their own calls.
+      KC_HOSTNAME: 'https://localhost:8443'
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+      KC_HTTP_ENABLED: 'true'
+      KC_HTTPS_CERTIFICATE_FILE: /certs/localhost.pem
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /certs/localhost.key
+      KC_HEALTH_ENABLED: 'true'
+      KC_HTTP_MANAGEMENT_SCHEME: http
+      # The realm file reads these two.
+      GATEWAY_CLIENT_SECRET: '${GATEWAY_CLIENT_SECRET:?run scripts/setup-sign-in.ps1 first}'
+      SAMPLE_USER_PASSWORD: '${SAMPLE_USER_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
+    ports:
+      - '127.0.0.1:8443:8443'
+    networks:
+      - methy-network
+    volumes:
+      - ./keycloak/methy-realm.json:/opt/keycloak/data/import/methy-realm.json:ro
+      - ./certs:/certs:ro
+    healthcheck:
+      # The image has no curl or wget. The management port is reachable inside the network only.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000
+          && printf 'GET /health/ready HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3
+          && grep -q '200 OK' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+    depends_on:
+      sql-init:
+        condition: service_completed_successfully
+
+  # Signed-in sessions. No published port: only the gateway reaches it.
+  redis-session:
+    image: redis:8.6
+    command: ['sh', '-c', 'exec redis-server --requirepass "$$SESSION_REDIS_PASSWORD"']
+    environment:
+      SESSION_REDIS_PASSWORD: '${SESSION_REDIS_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
+    networks:
+      - methy-network
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'sh',
+          '-c',
+          'REDISCLI_AUTH="$$SESSION_REDIS_PASSWORD" redis-cli ping | grep -q PONG',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # ─── Microservices ─────────────────────────────────────────────────────────
 
   methy-gateway:
     build:
       context: ../../backend
       dockerfile: src/Methy.Gateway/Dockerfile
+      # The image also builds the Angular app.
+      additional_contexts:
+        frontend: ../../frontend/methy-app
     image: methy-gateway:local
     ports:
-      - '5000:8080'
+      - '127.0.0.1:5001:8443'
+      # Plain HTTP, which only redirects to 5001.
+      - '127.0.0.1:5000:8081'
+    volumes:
+      - ./certs:/certs:ro
     networks:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Kestrel__Endpoints__Https__Url: 'https://+:8443'
+      Kestrel__Endpoints__Https__Certificate__Path: /certs/localhost.pem
+      Kestrel__Endpoints__Https__Certificate__KeyPath: /certs/localhost.key
+      # Not published: health checks and metric scrapes use it inside the network.
+      Kestrel__Endpoints__Http__Url: 'http://+:8080'
+      Kestrel__Endpoints__Redirect__Url: 'http://+:8081'
+      SignIn__Authority: 'https://localhost:8443/realms/methy'
+      SignIn__MetadataAddress: 'http://keycloak:8080/realms/methy/.well-known/openid-configuration'
+      SignIn__ClientSecret: '${GATEWAY_CLIENT_SECRET:?run scripts/setup-sign-in.ps1 first}'
+      ConnectionStrings__Sessions: 'redis-session:6379,password=${SESSION_REDIS_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
+      ReverseProxy__Clusters__ordering__Destinations__primary__Address: 'http://methy-ordering:8080'
       ReverseProxy__Clusters__catalog__Destinations__primary__Address: 'http://methy-catalog:8080'
       # Set this in the shell to raise the request limit, for example for a load test.
       RateLimit__PermitLimit:
+      # Set these in the shell to check the session time limits without waiting, for example 00:00:30.
+      SignIn__IdleTimeout:
+      SignIn__Lifetime:
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
@@ -183,6 +272,10 @@ services:
         condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully
+      redis-session:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
 
   methy-catalog:
     build:
@@ -190,7 +283,7 @@ services:
       dockerfile: src/Methy.Services.Catalog/Dockerfile
     image: methy-catalog:local
     ports:
-      - '5002:8080'
+      - '127.0.0.1:5002:8080'
     networks:
       - methy-network
     environment:
@@ -210,11 +303,13 @@ services:
       dockerfile: src/Methy.Services.Ordering/Dockerfile
     image: methy-ordering:local
     ports:
-      - '5003:8080'
+      - '127.0.0.1:5003:8080'
     networks:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Issuer: 'https://localhost:8443/realms/methy'
+      Jwt__MetadataAddress: 'http://keycloak:8080/realms/methy/.well-known/openid-configuration'
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
@@ -230,7 +325,7 @@ services:
       dockerfile: src/Methy.Services.Payment/Dockerfile
     image: methy-payment:local
     ports:
-      - '5004:8080'
+      - '127.0.0.1:5004:8080'
     networks:
       - methy-network
     environment:
@@ -250,7 +345,7 @@ services:
       dockerfile: src/Methy.Services.Notification/Dockerfile
     image: methy-notification:local
     ports:
-      - '5005:8080'
+      - '127.0.0.1:5005:8080'
     networks:
       - methy-network
     environment:
@@ -270,7 +365,7 @@ services:
       dockerfile: src/Methy.Services.Delivery/Dockerfile
     image: methy-delivery:local
     ports:
-      - '5006:8080'
+      - '127.0.0.1:5006:8080'
     networks:
       - methy-network
     environment:
@@ -291,7 +386,7 @@ services:
     profiles:
       - observability
     ports:
-      - '9090:9090'
+      - '127.0.0.1:9090:9090'
     networks:
       - methy-network
     volumes:
@@ -302,7 +397,7 @@ services:
     profiles:
       - observability
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     networks:
       - methy-network
     volumes:
@@ -320,8 +415,8 @@ services:
     profiles:
       - observability
     ports:
-      - '16686:16686'
-      - '4317:4317'
+      - '127.0.0.1:16686:16686'
+      - '127.0.0.1:4317:4317'
     networks:
       - methy-network
 
@@ -334,7 +429,7 @@ services:
     networks:
       - methy-network
     environment:
-      BASE_URL: http://methy-gateway:8080
+      BASE_URL: https://methy-gateway:8443
     volumes:
       - ../../load:/scripts:ro
     command: run /scripts/gateway.js

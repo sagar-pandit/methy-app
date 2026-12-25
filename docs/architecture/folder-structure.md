@@ -1,7 +1,7 @@
 # Methy Platform — Folder Structure
 
-> The repository layout **as it is today** (scaffold, plus browsing restaurants). The approved design it is moving
-> towards is in [target-architecture.md](target-architecture.md).
+> The repository layout **as it is today** (scaffold, plus browsing restaurants and signing in). The approved
+> design it is moving towards is in [target-architecture.md](target-architecture.md).
 
 ```
 methy-app/                               ← repository root
@@ -54,9 +54,10 @@ methy-app/                               ← repository root
 │   ├── dotnet-tools.json                ← EF Core, ReportGenerator and the SonarQube scanner
 │   │
 │   ├── src/
-│   │   ├── Methy.Gateway/               ← API Gateway (port 5000)
+│   │   ├── Methy.Gateway/               ← API Gateway (HTTPS port 5001; 5000 redirects)
 │   │   │   ├── Methy.Gateway.csproj
 │   │   │   ├── Program.cs
+│   │   │   ├── Auth/                    ← sign-in, sessions, tokens and CSRF protection
 │   │   │   ├── Dockerfile
 │   │   │   ├── Properties/launchSettings.json
 │   │   │   ├── appsettings.json
@@ -72,6 +73,7 @@ methy-app/                               ← repository root
 │   │
 │   └── tests/                           ← one test project per project in src/
 │       ├── Methy.<name>.Tests/
+│       ├── Methy.Gateway.IntegrationTests/           ← uses real Keycloak and Redis containers
 │       └── Methy.Services.Catalog.IntegrationTests/  ← uses a real SQL Server container
 │
 ├── e2e/                                 ← Playwright E2E tests in C# (not part of Methy.slnx)
@@ -96,8 +98,11 @@ methy-app/                               ← repository root
 │               ├── app.ts               ← root component (app.html, app.scss)
 │               ├── app.config.ts        ← providers (standalone-first)
 │               ├── app.routes.ts        ← lazy-loaded feature routes
-│               ├── core/                ← guards and interceptors
+│               ├── core/                ← session, guards and interceptors
 │               ├── shared/              ← standalone shared components
+│               │   ├── header/          ← navigation and sign-in actions
+│               │   ├── no-access/       ← page for a role the user does not have
+│               │   ├── sign-in-problem/ ← page when signing in fails
 │               │   └── request-status/  ← loading and error states, single retry
 │               └── features/
 │                   ├── restaurants/     ← list and restaurant pages
@@ -111,6 +116,8 @@ methy-app/                               ← repository root
 │   │   ├── docker-compose.yml           ← all services; observability is a profile
 │   │   ├── docker-compose.override.yml  ← dev overrides
 │   │   ├── rabbitmq/definitions.json
+│   │   ├── keycloak/methy-realm.json    ← realm, client, roles and sample accounts
+│   │   ├── certs/                       ← this machine's certificate (not in Git)
 │   │   └── sql/                         ← creates the databases, and the Catalog sample data
 │   ├── k8s/                             ← namespace, deployments, services, ingress
 │   └── observability/                   ← Prometheus, Grafana and Jaeger config
@@ -121,6 +128,7 @@ methy-app/                               ← repository root
 │
 ├── scripts/                             ← dev automation (PowerShell)
 │   ├── setup.ps1                        ← first-time environment setup
+│   ├── setup-sign-in.ps1                ← HTTPS certificate and local secrets
 │   ├── seed-db.ps1                      ← loads the sample restaurants
 │   └── reset.ps1                        ← remove containers and data, then restart
 │
@@ -132,7 +140,8 @@ methy-app/                               ← repository root
 │
 └── specs/                               ← Spec Kit feature specifications
     ├── 001-folder-structure-scaffolding/
-    └── 002-browse-restaurants/
+    ├── 002-browse-restaurants/
+    └── 003-sign-in/
 ```
 
 ## Port Assignments
@@ -140,7 +149,9 @@ methy-app/                               ← repository root
 | Service               | Port  |
 | --------------------- | ----- |
 | Angular Dev Server    | 4200  |
-| API Gateway           | 5000  |
+| API Gateway (HTTPS)   | 5001  |
+| Redirect to HTTPS     | 5000  |
+| Keycloak (HTTPS)      | 8443  |
 | Catalog Service       | 5002  |
 | Ordering Service      | 5003  |
 | Payment Service       | 5004  |
@@ -165,7 +176,10 @@ cd backend && dotnet test Methy.slnx
 # Build the E2E tests
 dotnet build e2e/Methy.E2E.csproj
 
-# Start core infrastructure (SQL Server, RabbitMQ, services)
+# Once per machine: the HTTPS certificate and local secrets
+./scripts/setup-sign-in.ps1
+
+# Start core infrastructure (SQL Server, RabbitMQ, Keycloak, Redis, services)
 cd infra/docker && docker compose up -d
 
 # Start with the observability stack

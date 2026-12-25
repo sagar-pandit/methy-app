@@ -20,6 +20,11 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- The same signing key and tokens as the shared tests use. -->
+  <ItemGroup>
+    <Compile Include="..\Methy.Shared.Tests\TestTokens.cs" Link="TestTokens.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Methy.Services.Ordering\Methy.Services.Ordering.csproj" />
   </ItemGroup>

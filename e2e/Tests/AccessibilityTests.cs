@@ -9,12 +9,13 @@ namespace Methy.E2E.Tests;
 /// <summary>
 /// Checks every page and state against the WCAG A and AA rules that axe can test automatically,
 /// and that the keyboard reaches what a visitor needs.
-/// Needs only the frontend: npm --prefix frontend/methy-app start
-/// The gateway's answers are faked in the browser.
+/// Needs only the frontend: scripts/setup-sign-in.ps1, then npm --prefix frontend/methy-app start
+/// The gateway's answers are faked in the browser. Keycloak's own pages need Keycloak:
+/// docker compose up --wait keycloak
 /// </summary>
 public class AccessibilityTests : IAsyncLifetime
 {
-    private const string BaseUrl = "http://localhost:4200";
+    private const string BaseUrl = LocalStack.DevServer;
     private const string Api = "**/api/**";
     private const string RestaurantPath = "restaurants/10000000-0000-0000-0000-000000000001";
 
@@ -39,16 +40,65 @@ public class AccessibilityTests : IAsyncLifetime
         GC.SuppressFinalize(this);
     }
 
+    // The last one is the no-access page, shown where a customer may not go.
     [Theory]
-    [InlineData("orders")]
-    [InlineData("delivery")]
-    [InlineData("admin")]
-    [InlineData("profile")]
-    public async Task Page_HasNoAccessibilityViolations(string path)
+    [InlineData("orders", "customer", "Orders")]
+    [InlineData("delivery", "driver", "Delivery")]
+    [InlineData("admin", "admin", "Admin")]
+    [InlineData("profile", "customer", "Account")]
+    [InlineData("no-access", "customer", "No access")]
+    [InlineData("admin", "customer", "No access")]
+    [InlineData("sign-in-problem", "customer", "Sign-in problem")]
+    public async Task Page_HasNoAccessibilityViolations(string path, string role, string heading)
     {
-        var page = await _browser.NewPageAsync();
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await FakeSessionAsync(page, signedIn: true, role);
+        await FakeAccountAsync(page, status: 200);
         await page.GotoAsync($"{BaseUrl}/{path}");
-        await page.GetByRole(AriaRole.Heading).First.WaitForAsync();
+        await Expect(page.GetByRole(AriaRole.Heading, new() { Name = heading, Exact = true })).ToBeVisibleAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Theory]
+    [InlineData(false, "Sign in")]
+    [InlineData(true, "Sign out")]
+    public async Task The_header_has_no_violations_signed_in_and_out(bool signedIn, string button)
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
+        await FakeSessionAsync(page, signedIn);
+        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = button, Exact = true })).ToBeVisibleAsync();
+        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Fact]
+    public async Task The_header_has_no_violations_when_sign_in_is_unavailable()
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await page.RouteAsync(Api, route => AnswerAsync(route, 200, Listing(1)));
+        await page.RouteAsync("**/api/v1/session", route => AnswerAsync(route, 503, new { }));
+        await page.GotoAsync($"{BaseUrl}/restaurants");
+        await Expect(page.GetByText("Sign-in unavailable")).ToBeVisibleAsync();
+        // Browsing keeps working.
+        await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Theory]
+    [InlineData(200, "customer@methy.local")]
+    [InlineData(500, "Something went wrong.")]
+    public async Task The_account_page_and_its_problem_state_have_no_violations(int status, string expected)
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await FakeSessionAsync(page, signedIn: true);
+        await FakeAccountAsync(page, status);
+        await page.GotoAsync($"{BaseUrl}/profile");
+        await Expect(page.GetByText(expected)).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
     }
@@ -65,7 +115,7 @@ public class AccessibilityTests : IAsyncLifetime
     public async Task Restaurant_pages_and_states_have_no_violations(
         string path, int status, string answer, string expected)
     {
-        var page = await _browser.NewPageAsync();
+        var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route => AnswerAsync(route, status, Body(answer)));
         await page.GotoAsync($"{BaseUrl}/{path}");
         await Expect(page.GetByText(expected)).ToBeVisibleAsync();
@@ -76,7 +126,7 @@ public class AccessibilityTests : IAsyncLifetime
     [Fact]
     public async Task The_loading_state_has_no_violations()
     {
-        var page = await _browser.NewPageAsync();
+        var page = await LocalStack.OpenPageAsync(_browser);
         // No answer, so the page keeps loading.
         await page.RouteAsync(Api, _ => Task.CompletedTask);
         await page.GotoAsync($"{BaseUrl}/restaurants");
@@ -88,17 +138,17 @@ public class AccessibilityTests : IAsyncLifetime
     [Fact]
     public async Task The_paging_works_with_the_keyboard()
     {
-        var page = await _browser.NewPageAsync();
+        var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route =>
             AnswerAsync(route, 200, Listing(route.Request.Url.Contains("page=2") ? 2 : 1)));
         await page.GotoAsync($"{BaseUrl}/restaurants");
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
 
-        await PressWithKeyboardAsync(page, "Next");
+        await page.PressWithKeyboardAsync("Next");
         await Expect(page.GetByText("Page 2 of 3")).ToBeVisibleAsync();
         await ExpectFocusThenTabToTheListAsync(page, Heading(page));
 
-        await PressWithKeyboardAsync(page, "Previous");
+        await page.PressWithKeyboardAsync("Previous");
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
         await ExpectFocusThenTabToTheListAsync(page, Heading(page));
     }
@@ -107,7 +157,7 @@ public class AccessibilityTests : IAsyncLifetime
     public async Task Try_again_works_with_the_keyboard_and_keeps_the_app_loaded()
     {
         var status = 500;
-        var page = await _browser.NewPageAsync();
+        var page = await LocalStack.OpenPageAsync(_browser);
         await page.RouteAsync(Api, route => AnswerAsync(route, status, Listing(1)));
         await page.GotoAsync($"{BaseUrl}/restaurants");
         await Expect(page.GetByText("Something went wrong.")).ToBeVisibleAsync();
@@ -115,11 +165,66 @@ public class AccessibilityTests : IAsyncLifetime
         await page.EvaluateAsync("() => window.stillLoaded = true");
 
         status = 200;
-        await PressWithKeyboardAsync(page, "Try again");
+        await page.PressWithKeyboardAsync("Try again");
 
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
         Assert.True(await page.EvaluateAsync<bool>("() => window.stillLoaded === true"));
         await ExpectFocusThenTabToTheListAsync(page, page.Locator("app-request-status"));
+    }
+
+    // Keycloak's standard pages are part of signing in, so they are held to the same rules (FR-020).
+    [Theory]
+    [InlineData("login", "Sign In")]
+    [InlineData("create", "Register")]
+    public async Task Keycloaks_pages_have_no_violations(string prompt, string button)
+    {
+        var page = await OpenKeycloakAsync(prompt);
+        await Expect(page.GetByRole(AriaRole.Button, new() { Name = button })).ToBeVisibleAsync();
+
+        await ExpectNoViolationsAsync(page);
+    }
+
+    // An unknown address gives the same answer as a wrong password, and locks no sample account.
+    [Fact]
+    public async Task A_refused_sign_in_works_with_the_keyboard_and_has_no_violations()
+    {
+        var page = await OpenKeycloakAsync("login");
+
+        await page.TypeWithKeyboardAsync("#username", "nobody@methy.local");
+        await page.TypeWithKeyboardAsync("#password", "Wrong-Password-1");
+        await page.PressWithKeyboardAsync("Sign In");
+
+        await Expect(page.GetByText("Invalid username or password.")).ToBeVisibleAsync();
+        await ExpectNoViolationsAsync(page);
+    }
+
+    [Fact]
+    public async Task A_refused_registration_works_with_the_keyboard_and_has_no_violations()
+    {
+        var page = await OpenKeycloakAsync("create");
+
+        await page.TypeWithKeyboardAsync("#email", "keyboard@methy.local");
+        await page.TypeWithKeyboardAsync("#password", "short");
+        await page.TypeWithKeyboardAsync("#password-confirm", "short");
+        await page.TypeWithKeyboardAsync("#firstName", "Key");
+        await page.TypeWithKeyboardAsync("#lastName", "Board");
+        await page.PressWithKeyboardAsync("Register");
+
+        await Expect(page.GetByText("Invalid password: minimum length 12.")).ToBeVisibleAsync();
+        await ExpectNoViolationsAsync(page);
+    }
+
+    // Opens a page as the gateway would. No code is ever exchanged, so any PKCE challenge will do.
+    private async Task<IPage> OpenKeycloakAsync(string prompt)
+    {
+        var page = await LocalStack.OpenPageAsync(_browser);
+        await page.GotoAsync(
+            $"{LocalStack.Keycloak}/realms/methy/protocol/openid-connect/auth"
+            + "?client_id=methy-gateway&response_type=code&scope=openid"
+            + $"&redirect_uri={Uri.EscapeDataString($"{LocalStack.Gateway}/signin-oidc")}"
+            + "&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
+            + $"&prompt={prompt}");
+        return page;
     }
 
     private static async Task ExpectNoViolationsAsync(IPage page)
@@ -142,23 +247,18 @@ public class AccessibilityTests : IAsyncLifetime
         await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Dosa Corner" })).ToBeFocusedAsync();
     }
 
-    // Tabs to the button, as a visitor without a mouse would, then presses Enter.
-    private static async Task PressWithKeyboardAsync(IPage page, string name)
-    {
-        var button = page.GetByRole(AriaRole.Button, new() { Name = name });
-        await Expect(button).ToBeEnabledAsync();
-        for (var tab = 0; tab < 20; tab++)
+    // A route added later wins, so these answer even where all of "/api" is faked.
+    private static Task FakeSessionAsync(IPage page, bool signedIn, string role = "customer") =>
+        page.RouteAsync("**/api/v1/session", route => route.FulfillAsync(new()
         {
-            await page.Keyboard.PressAsync("Tab");
-            if (await button.EvaluateAsync<bool>("element => element === document.activeElement"))
-            {
-                await page.Keyboard.PressAsync("Enter");
-                return;
-            }
-        }
+            Json = signedIn
+                ? new { isSignedIn = true, name = "Asha Rao", roles = new[] { role } }
+                : (object)new { isSignedIn = false },
+        }));
 
-        Assert.Fail($"The keyboard never reaches \"{name}\".");
-    }
+    private static Task FakeAccountAsync(IPage page, int status) =>
+        page.RouteAsync("**/api/v1/me", route => AnswerAsync(
+            route, status, new { name = "Asha Rao", email = "customer@methy.local", roles = new[] { "customer" } }));
 
     private static Task AnswerAsync(IRoute route, int status, object body) =>
         route.FulfillAsync(new()

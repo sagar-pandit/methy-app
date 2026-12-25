@@ -2,21 +2,130 @@ openapi: '3.0.3'
 info:
   title: Methy API Gateway
   description: |
-    Entry point for all Methy platform client requests. Routes traffic to
-    downstream domain microservices and limits how many requests each
-    visitor can make. Authentication will be added here in a future phase.
-  version: '0.2.0'
+    Entry point for all Methy platform client requests. Serves the app, signs
+    browsers in, keeps their tokens, and routes requests to the services.
+    Browsers hold only session cookies. A state-changing request with a session
+    needs the X-XSRF-TOKEN header, or a __RequestVerificationToken form field.
+    Each visitor can make a limited number of requests.
+  version: '0.3.0'
   contact:
     name: Sagar Pandit
 servers:
-  - url: http://localhost:5000
+  - url: https://localhost:5001
     description: Local development
 tags:
+  - name: SignIn
+    description: Signing in and out, and the current session
+  - name: Account
+    description: The signed-in user's own details
   - name: Health
     description: Service health
   - name: Restaurants
     description: Browse restaurants and menus without signing in
 paths:
+  /auth/login:
+    get:
+      summary: Sign in
+      description: Browser navigation. Redirects to the Keycloak sign-in page, which returns to returnUrl.
+      operationId: signIn
+      tags:
+        - SignIn
+      parameters:
+        - $ref: '#/components/parameters/ReturnUrl'
+      responses:
+        '302':
+          description: To the sign-in page, or to /sign-in-problem when Keycloak cannot be reached
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/register:
+    get:
+      summary: Create an account
+      description: Browser navigation. Redirects to the Keycloak registration page, which returns to returnUrl.
+      operationId: register
+      tags:
+        - SignIn
+      parameters:
+        - $ref: '#/components/parameters/ReturnUrl'
+      responses:
+        '302':
+          description: To the registration page, or to /sign-in-problem when Keycloak cannot be reached
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /auth/logout:
+    post:
+      summary: Sign out
+      description: Form post. Ends this browser's session here and in Keycloak.
+      operationId: signOut
+      tags:
+        - SignIn
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [__RequestVerificationToken]
+              properties:
+                __RequestVerificationToken:
+                  type: string
+                  description: The value of the XSRF-TOKEN cookie
+      responses:
+        '302':
+          description: To Keycloak's sign-out, then back to the app. Without a session, straight to the app
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /api/v1/session:
+    get:
+      summary: Who is signed in
+      description: Answers 200 whether or not anyone is. When signed in, also sets the XSRF-TOKEN cookie.
+      operationId: getSession
+      tags:
+        - SignIn
+      responses:
+        '200':
+          description: The current session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+  /api/v1/me:
+    get:
+      summary: The caller's own account
+      description: Handled by Ordering, which validates the token the gateway attaches.
+      operationId: getMyAccount
+      tags:
+        - Account
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The caller's account details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
   /api/v1/restaurants:
     get:
       summary: List restaurants
@@ -115,7 +224,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
 components:
+  securitySchemes:
+    session:
+      type: apiKey
+      in: cookie
+      name: __Host-methy-session
+  parameters:
+    ReturnUrl:
+      name: returnUrl
+      in: query
+      description: A path inside the app. Anything else is replaced by /
+      schema:
+        type: string
+        maxLength: 2000
+        default: /
+        example: /restaurants
   responses:
+    SignInRequired:
+      description: There is no valid session
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: The request lacks a valid token against forged requests
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    SignInUnavailable:
+      description: Sessions or Keycloak cannot be reached. Public requests still work
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     InvalidRequest:
       description: A parameter is missing, malformed or out of range
       content:
@@ -154,6 +296,38 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    Session:
+      type: object
+      required: [isSignedIn]
+      properties:
+        isSignedIn:
+          type: boolean
+        name:
+          type: string
+          description: Present only when signed in
+          example: Asha Rao
+        roles:
+          type: array
+          description: Present only when signed in
+          items:
+            type: string
+            enum: [customer, restaurant-staff, driver, admin]
+    Account:
+      type: object
+      required: [name, email, roles]
+      properties:
+        name:
+          type: string
+          example: Asha Rao
+        email:
+          type: string
+          format: email
+          example: customer@methy.local
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [customer, restaurant-staff, driver, admin]
     RestaurantPage:
       type: object
       required: [items, page, pageSize, totalCount]

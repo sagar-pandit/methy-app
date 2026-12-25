@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Methy.Gateway.Tests;
 
-public class CatalogRouteTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public class CatalogRouteTests(GatewayFactory factory)
+    : IClassFixture<GatewayFactory>
 {
     private const string Restaurants = "/api/v1/restaurants";
 
@@ -14,7 +14,7 @@ public class CatalogRouteTests(WebApplicationFactory<Program> factory)
     [InlineData(Restaurants + "/10000000-0000-0000-0000-000000000001")]
     public async Task Path_and_query_reach_Catalog_unchanged(string path)
     {
-        await using var catalog = await FakeCatalog.StartAsync();
+        await using var catalog = await FakeService.StartAsync();
         using var client = CreateClient(catalog.Address);
 
         using var response = await client.GetAsync(path, TestContext.Current.CancellationToken);
@@ -27,7 +27,7 @@ public class CatalogRouteTests(WebApplicationFactory<Program> factory)
     public async Task The_trace_continues_in_Catalog()
     {
         const string traceId = "0af7651916cd43dd8448eb211c80319c";
-        await using var catalog = await FakeCatalog.StartAsync();
+        await using var catalog = await FakeService.StartAsync();
         using var client = CreateClient(catalog.Address);
         client.DefaultRequestHeaders.Add("traceparent", $"00-{traceId}-b7ad6b7169203331-01");
 
@@ -41,7 +41,7 @@ public class CatalogRouteTests(WebApplicationFactory<Program> factory)
     [InlineData("Cross-Origin-Resource-Policy", "same-origin")]
     public async Task Each_security_header_appears_once(string header, string value)
     {
-        await using var catalog = await FakeCatalog.StartAsync();
+        await using var catalog = await FakeService.StartAsync();
         using var client = CreateClient(catalog.Address);
 
         using var response = await client.GetAsync(Restaurants, TestContext.Current.CancellationToken);
@@ -52,7 +52,7 @@ public class CatalogRouteTests(WebApplicationFactory<Program> factory)
     [Fact]
     public async Task A_stopped_Catalog_gives_502()
     {
-        var catalog = await FakeCatalog.StartAsync();
+        var catalog = await FakeService.StartAsync();
         var address = catalog.Address;
         await catalog.DisposeAsync();
         using var client = CreateClient(address);
@@ -66,7 +66,7 @@ public class CatalogRouteTests(WebApplicationFactory<Program> factory)
     [Fact]
     public async Task A_slow_Catalog_gives_504()
     {
-        await using var catalog = await FakeCatalog.StartAsync(TimeSpan.FromSeconds(30));
+        await using var catalog = await FakeService.StartAsync(TimeSpan.FromSeconds(30));
         using var client = CreateClient(catalog.Address, timeout: "00:00:01");
 
         using var response = await client.GetAsync(Restaurants, TestContext.Current.CancellationToken);

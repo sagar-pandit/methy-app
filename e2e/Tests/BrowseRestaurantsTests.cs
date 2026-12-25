@@ -7,11 +7,11 @@ namespace Methy.E2E.Tests;
 
 /// <summary>
 /// A visitor browsing without signing in. Needs the local stack with its sample data
-/// (docker compose up) and the app: npm --prefix frontend/methy-app start
+/// (docker compose up), whose gateway also serves the app. See <see cref="LocalStack"/>.
 /// </summary>
 public class BrowseRestaurantsTests : IAsyncLifetime
 {
-    private const string BaseUrl = "http://localhost:4200";
+    private const string BaseUrl = LocalStack.Gateway;
 
     private IPlaywright _playwright = null!;
     private IBrowser _browser = null!;
@@ -32,7 +32,7 @@ public class BrowseRestaurantsTests : IAsyncLifetime
     [Fact]
     public async Task A_visitor_can_page_through_every_restaurant_and_back()
     {
-        var page = await _browser.NewPageAsync();
+        var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{BaseUrl}/restaurants");
 
         var first = await ReadLinksAsync(page, 1);
@@ -54,7 +54,7 @@ public class BrowseRestaurantsTests : IAsyncLifetime
     [Fact]
     public async Task A_visitor_can_open_a_restaurant_and_reload_its_address()
     {
-        var page = await _browser.NewPageAsync();
+        var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{BaseUrl}/restaurants");
         await Expect(page.GetByText("Page 1 of 3")).ToBeVisibleAsync();
         var link = page.GetByRole(AriaRole.Navigation, new() { Name = "Restaurants" })
@@ -75,7 +75,7 @@ public class BrowseRestaurantsTests : IAsyncLifetime
     [Fact]
     public async Task Pages_show_their_content_within_a_second()
     {
-        var page = await _browser.NewPageAsync();
+        var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{BaseUrl}/restaurants");
         var link = page.GetByRole(AriaRole.Navigation, new() { Name = "Restaurants" })
             .GetByRole(AriaRole.Link).First;

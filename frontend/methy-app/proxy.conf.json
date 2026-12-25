@@ -1,6 +1,22 @@
 {
   "/api": {
-    "target": "http://localhost:5000",
-    "secure": false
+    "target": "https://localhost:5001",
+    "secure": false,
+    "changeOrigin": false
+  },
+  "/auth": {
+    "target": "https://localhost:5001",
+    "secure": false,
+    "changeOrigin": false
+  },
+  "/signin-oidc": {
+    "target": "https://localhost:5001",
+    "secure": false,
+    "changeOrigin": false
+  },
+  "/signout-callback-oidc": {
+    "target": "https://localhost:5001",
+    "secure": false,
+    "changeOrigin": false
   }
 }

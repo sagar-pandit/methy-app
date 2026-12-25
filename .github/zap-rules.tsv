@@ -1,0 +1,14 @@
+# ZAP warnings that are accepted, and why. A rule is silent only for the addresses its pattern matches.
+# Format: rule id <tab> OUTOFSCOPE <tab> address pattern.
+
+# Unexpected Content-Type: the gateway serves the app's page at every address outside /api, including
+# the scanner's made-up ones, and the sign-in addresses answer with redirects.
+100001	OUTOFSCOPE	^https://[^/]+(?!/(api|health)(/|\?|$))([/?].*)?$
+
+# CSP style-src unsafe-inline: Angular adds component styles as they are needed. Scripts stay limited
+# to the app's own files, which AppHostingTests checks.
+10055	OUTOFSCOPE	^https://[^/]+(?!/(api|health)(/|\?|$))([/?].*)?$
+
+# Cookie with SameSite=None: the OpenID Connect handler's short-lived correlation and nonce cookies.
+# Keycloak answers with a form post, which may come from another site, so these must be sent with it.
+10054	OUTOFSCOPE	^https://[^/]+/auth/(login|register)([/?].*)?$

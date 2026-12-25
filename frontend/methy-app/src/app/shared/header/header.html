@@ -1,0 +1,31 @@
+<header>
+  <mat-toolbar>
+    <a class="home" routerLink="/">
+      <picture>
+        <source srcset="/methi/logo-dark-bg.svg" media="(prefers-color-scheme: dark)" />
+        <img src="/methi/logo.svg" width="147" height="49" alt="Methi home" />
+      </picture>
+    </a>
+
+    <nav aria-label="Main">
+      <a mat-button routerLink="/restaurants">Restaurants</a>
+
+      @if (sessions.session(); as session) {
+        @if (session.isUnavailable) {
+          <span>Sign-in unavailable</span>
+        } @else if (session.isSignedIn) {
+          <a mat-button routerLink="/profile">{{ session.name }}</a>
+          @for (area of areas; track area.path) {
+            @if (session.roles?.includes(area.role)) {
+              <a mat-button [routerLink]="area.path">{{ area.name }}</a>
+            }
+          }
+          <button mat-button type="button" (click)="sessions.signOut()">Sign out</button>
+        } @else {
+          <button mat-button type="button" (click)="sessions.signIn()">Sign in</button>
+          <button mat-button type="button" (click)="sessions.register()">Create account</button>
+        }
+      }
+    </nav>
+  </mat-toolbar>
+</header>

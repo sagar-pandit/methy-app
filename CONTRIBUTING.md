@@ -52,6 +52,9 @@ Before opening a PR, all of the following must pass:
 ```powershell
 # Run every command from the repository root
 
+# Once per machine: the HTTPS certificate and local secrets that the next commands need
+./scripts/setup-sign-in.ps1
+
 # Formatting
 npm run format:check                                     # Fix with: npm run format
 
@@ -66,8 +69,11 @@ npm --prefix frontend/methy-app run build                # Builds without errors
 npm --prefix frontend/methy-app run lint                 # ESLint passes
 npm --prefix frontend/methy-app test -- --watch=false --coverage   # Tests pass, at least 70% line coverage
 
-# Accessibility (start the frontend first: npm --prefix frontend/methy-app start)
-dotnet test e2e/Methy.E2E.csproj --filter "FullyQualifiedName~AccessibilityTests"
+# End-to-end and accessibility (start the stack with a raised request limit, then the frontend)
+$env:RateLimit__PermitLimit = 1000000
+docker compose --project-directory infra/docker up -d --build --wait
+npm --prefix frontend/methy-app start                     # In a second terminal
+dotnet test e2e/Methy.E2E.csproj
 
 # GitHub Actions workflows
 docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12   # No workflow errors
@@ -82,8 +88,11 @@ docker compose -f infra/docker/docker-compose.yml build  # All service and migra
 docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary infra/k8s
 ```
 
-The Catalog integration tests start their own SQL Server container, so they need Docker but not the local
-stack.
+The integration tests start their own containers (SQL Server for Catalog, Keycloak and Redis for the
+gateway), so they need Docker but not the local stack. CI does not run the end-to-end tests.
+
+After changing `infra/docker/keycloak/methy-realm.json`, run `./scripts/reset.ps1`: Keycloak imports the
+realm only when it does not exist yet. Never commit `infra/docker/.env` or `infra/docker/certs/`.
 
 CI runs these checks on every pull request. It also fails if backend line coverage, across all test
 projects, is below 70%.
