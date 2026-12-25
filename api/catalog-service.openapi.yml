@@ -4,7 +4,7 @@ info:
   description: |
     Owns restaurants, menus, prices and opening hours for the Methy platform.
     Prices are in Indian rupees. All times are India time (IST).
-  version: '0.2.0'
+  version: '0.3.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -15,6 +15,8 @@ tags:
     description: Service health
   - name: Restaurants
     description: Browse restaurants and menus without signing in
+  - name: Administration
+    description: Changing menus while Methy runs
 paths:
   /api/v1/restaurants:
     get:
@@ -121,7 +123,163 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/HealthResponse'
+  /api/v1/admin/menu-items/{itemId}:
+    patch:
+      summary: Change a menu item's price or availability
+      description: Change a menu item's price or availability.
+      operationId: changeMenuItem
+      tags:
+        - Administration
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: At least one of the two
+              properties:
+                price:
+                  type: number
+                  minimum: 0.01
+                  maximum: 100000
+                isAvailable:
+                  type: boolean
+      responses:
+        '200':
+          description: The item after the change
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - id
+                  - price
+                  - isAvailable
+                  - version
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  price:
+                    type: number
+                  isAvailable:
+                    type: boolean
+                  version:
+                    type: integer
+        '400':
+          description: Invalid
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such item
+        '409':
+          description: Changed by someone else at the same moment
+      security:
+        - bearer: []
+  /api/v1/admin/restaurants/{restaurantId}/opening-hours:
+    put:
+      summary: Replace a restaurant's opening hours
+      description: Replace a restaurant's opening hours.
+      operationId: changeOpeningHours
+      tags:
+        - Administration
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - periods
+              properties:
+                periods:
+                  type: array
+                  maxItems: 28
+                  items:
+                    type: object
+                    required:
+                      - day
+                      - opensAt
+                      - closesAt
+                    properties:
+                      day:
+                        type: string
+                        enum:
+                          - Monday
+                          - Tuesday
+                          - Wednesday
+                          - Thursday
+                          - Friday
+                          - Saturday
+                          - Sunday
+                      opensAt:
+                        type: string
+                        example: 11:00:00
+                      closesAt:
+                        type: string
+                        example: 23:00:00
+      responses:
+        '204':
+          description: Changed
+        '400':
+          description: Invalid
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such restaurant
+        '409':
+          description: Changed by someone else at the same moment
+      security:
+        - bearer: []
+  /api/v1/admin/catalog/republish:
+    post:
+      summary: Publish every restaurant and menu again
+      description: Publish every restaurant and menu again.
+      operationId: republishCatalog
+      tags:
+        - Administration
+      responses:
+        '202':
+          description: The messages are queued
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - restaurants
+                properties:
+                  restaurants:
+                    type: integer
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+      security:
+        - bearer: []
 components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   responses:
     InvalidRequest:
       description: A parameter is missing, malformed or out of range

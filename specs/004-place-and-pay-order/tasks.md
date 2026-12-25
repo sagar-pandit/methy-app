@@ -8,10 +8,10 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `RabbitMQ.Client` 7.3.1 and `Testcontainers.RabbitMq` 4.17.0 to `backend/Directory.Packages.props`
-- [ ] T002 Create the library `backend/src/Methy.Messaging/Methy.Messaging.csproj` and add it to `backend/Methy.slnx`, referenced by Catalog, Ordering and Payment, with their Dockerfiles copying it
-- [ ] T003 [P] Create the test projects `backend/tests/Methy.Messaging.IntegrationTests`, `Methy.Services.Ordering.IntegrationTests`, `Methy.Services.Payment.IntegrationTests` and `Methy.Saga.IntegrationTests` (aliased references to both services, R13) and add them to `backend/Methy.slnx`
-- [ ] T004 [P] Copy the contracts into `api/`: `ordering-service.openapi.yml` (keeping `/api/v1/me` and `/health`), the administration paths into `catalog-service.openapi.yml`, `messaging.asyncapi.yml`, and the basket, order and administration paths into `gateway.openapi.yml` with a new minor version
+- [X] T001 Add `RabbitMQ.Client` 7.3.1 and `Testcontainers.RabbitMq` 4.17.0 to `backend/Directory.Packages.props`
+- [X] T002 Create the library `backend/src/Methy.Messaging/Methy.Messaging.csproj` and add it to `backend/Methy.slnx`, referenced by Catalog, Ordering and Payment, with their Dockerfiles copying it
+- [X] T003 [P] Create the test projects `backend/tests/Methy.Messaging.IntegrationTests`, `Methy.Services.Ordering.IntegrationTests`, `Methy.Services.Payment.IntegrationTests` and `Methy.Saga.IntegrationTests` (aliased references to both services, R13) and add them to `backend/Methy.slnx`
+- [X] T004 [P] Copy the contracts into `api/`: `ordering-service.openapi.yml` (keeping `/api/v1/me` and `/health`), the administration paths into `catalog-service.openapi.yml`, `messaging.asyncapi.yml`, and the basket, order and administration paths into `gateway.openapi.yml` with a new minor version
 
 ## Phase 2: Foundational
 
@@ -19,13 +19,13 @@
 
 ### Messaging (R2 to R5, R12)
 
-- [ ] T005 [P] Write the message records named in `contracts/messaging.asyncapi.yml`, with their exchange and routing key, in `backend/src/Methy.Messaging/Contracts/`
-- [ ] T006 Write tests with real SQL Server and RabbitMQ in `backend/tests/Methy.Messaging.IntegrationTests/`: an outbox row is published and marked sent; it stays unsent while the broker is down or no queue takes it; a sensitive body is cleared; a repeated message is handled once; a failing or early message is retried and then dead-lettered; an unreadable one is dead-lettered at once; dead letters can be replayed; a message that breaks the rules under "Input rules" in `data-model.md` is dead-lettered at once
-- [ ] T007 Implement `OutboxMessage`, `InboxMessage`, their EF configuration (`data-model.md` `OutboxMessages.Sequence`, `InboxMessages.MessageId`) and `AddToOutbox` in `backend/src/Methy.Messaging/Store/`
-- [ ] T008 Implement the connection, the topology of R2 and the retry and dead-letter queues in `backend/src/Methy.Messaging/Rabbit/`
-- [ ] T009 Implement the outbox publisher worker of R3 in `backend/src/Methy.Messaging/Publishing/`
-- [ ] T010 Implement the consumer worker, handler registration, inbox check, retry and dead-letter steps of R4 and R5 in `backend/src/Methy.Messaging/Consuming/`, including validation of every message before its handler runs (`data-model.md`, "Input rules")
-- [ ] T011 Add the replay command, broker readiness check, trace propagation and counters of R12 in `backend/src/Methy.Messaging/`, and register the trace source in `backend/src/Methy.Shared/ObservabilityExtensions.cs`
+- [X] T005 [P] Write the message records named in `contracts/messaging.asyncapi.yml`, with their exchange and routing key, in `backend/src/Methy.Messaging/Contracts/`
+- [X] T006 Write tests with real SQL Server and RabbitMQ in `backend/tests/Methy.Messaging.IntegrationTests/`: an outbox row is published and marked sent; it stays unsent while the broker is down or no queue takes it; a sensitive body is cleared; a repeated message is handled once; a failing or early message is retried and then dead-lettered; an unreadable one is dead-lettered at once; dead letters can be replayed; a message that breaks the rules under "Input rules" in `data-model.md` is dead-lettered at once
+- [X] T007 Implement `OutboxMessage`, `InboxMessage`, their EF configuration (`data-model.md` `OutboxMessages.Sequence`, `InboxMessages.MessageId`) and `AddToOutbox` in `backend/src/Methy.Messaging/Store/`
+- [X] T008 Implement the connection, the topology of R2 and the retry and dead-letter queues in `backend/src/Methy.Messaging/Rabbit/`
+- [X] T009 Implement the outbox publisher worker of R3 in `backend/src/Methy.Messaging/Publishing/`
+- [X] T010 Implement the consumer worker, handler registration, inbox check, retry and dead-letter steps of R4 and R5 in `backend/src/Methy.Messaging/Consuming/`, including validation of every message before its handler runs (`data-model.md`, "Input rules")
+- [X] T011 Add the replay command, broker readiness check, trace propagation and counters of R12 in `backend/src/Methy.Messaging/`, and register the trace source in `backend/src/Methy.Shared/ObservabilityExtensions.cs`
 
 ### Databases (R10)
 
