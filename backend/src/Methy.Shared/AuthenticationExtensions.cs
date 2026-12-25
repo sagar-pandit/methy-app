@@ -52,7 +52,8 @@ public static class AuthenticationExtensions
         var logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("Methy.Authentication");
         logger.LogWarning(
             "Refused {Path} with {StatusCode}, trace {TraceId}: {Reason}",
-            context.Request.Path, statusCode, Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier, reason);
+            // The caller chose the path, so no part of it may start a new line in the log.
+            context.Request.Path.ToUriComponent().ReplaceLineEndings(string.Empty), statusCode, Activity.Current?.TraceId.ToString() ?? context.TraceIdentifier, reason);
         return Task.CompletedTask;
     }
 }

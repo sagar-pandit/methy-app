@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Antiforgery;
 
 namespace Methy.Gateway.Auth;
@@ -21,11 +22,14 @@ public static class CsrfProtection
             options.Cookie.SameSite = SameSiteMode.Strict;
         });
 
+    // Readable by scripts on purpose: the app reads this value and sends it back. It identifies
+    // nobody, and the session cookie stays out of reach of scripts.
+    [SuppressMessage("Security", "S3330", Justification = "The app's script has to read this cookie.")]
     public static void SendRequestToken(this IAntiforgery antiforgery, HttpContext context)
     {
         var token = antiforgery.GetAndStoreTokens(context).RequestToken!;
-        context.Response.Cookies.Append(
-            RequestTokenCookie, token, new CookieOptions { Secure = true, SameSite = SameSiteMode.Strict });
+        var readable = new CookieOptions { HttpOnly = false, Secure = true, SameSite = SameSiteMode.Strict };
+        context.Response.Cookies.Append(RequestTokenCookie, token, readable);
     }
 
     /// <summary>Checks every state-changing request that has a session. Reading is always allowed.</summary>

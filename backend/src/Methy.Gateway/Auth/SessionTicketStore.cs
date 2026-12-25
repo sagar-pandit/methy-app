@@ -59,6 +59,7 @@ public sealed class SessionTicketStore(IDistributedCache cache, IOptions<SignInO
     private static void Forget(HttpContext context)
     {
         SignInEvents.SessionEnded(context, userId: null, "no longer stored");
-        context.Response.Cookies.Delete(SignInSetup.SessionCookie, new CookieOptions { Secure = true });
+        context.Response.Cookies.Delete(
+            SignInSetup.SessionCookie, new CookieOptions { Secure = true, HttpOnly = true });
     }
 }

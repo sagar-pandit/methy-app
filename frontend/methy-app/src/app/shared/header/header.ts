@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink } from '@angular/router';
@@ -19,11 +19,11 @@ const areas: { path: string; name: string; role: Role }[] = [
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
-export class Header {
+export class Header implements OnInit {
   protected readonly sessions = inject(SessionService);
   protected readonly areas = areas;
 
-  constructor() {
+  ngOnInit(): void {
     // The page does not wait for this.
     void this.sessions.load();
   }

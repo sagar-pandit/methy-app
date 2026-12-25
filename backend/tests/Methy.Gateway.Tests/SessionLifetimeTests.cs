@@ -26,6 +26,23 @@ public class SessionLifetimeTests(GatewayFactory factory) : IClassFixture<Gatewa
     }
 
     [Fact]
+    public async Task A_cookie_left_without_a_session_is_removed_as_safely_as_it_was_set()
+    {
+        await using var app = factory.With(_time, _keycloak);
+        using var browser = app.CreateBrowser();
+        var cookie = TestSession.Pair(await app.SignInAsync("customer"));
+        _time.Advance(TimeSpan.FromMinutes(31));
+
+        using var response = await browser.SendAsync(HttpMethod.Get, "/api/v1/session", cookie);
+
+        var removal = Assert.Single(
+            response.Headers.GetValues("Set-Cookie").Select(header => header.ToLowerInvariant()),
+            header => header.StartsWith("__host-methy-session=;", StringComparison.Ordinal));
+        Assert.Contains("; secure", removal);
+        Assert.Contains("; httponly", removal);
+    }
+
+    [Fact]
     public async Task A_session_ends_10_hours_after_signing_in_however_active_it_is()
     {
         await using var app = factory.With(_time, _keycloak);
