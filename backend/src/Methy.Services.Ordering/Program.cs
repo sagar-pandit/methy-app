@@ -2,6 +2,8 @@ using Methy.Messaging;
 using Methy.Messaging.Contracts;
 using Methy.Messaging.Rabbit;
 using Methy.Services.Ordering.Accounts;
+using Methy.Services.Ordering.Baskets;
+using Methy.Services.Ordering.Customers;
 using Methy.Services.Ordering.Data;
 using Methy.Services.Ordering.MenuCopy;
 using Methy.Shared;
@@ -18,6 +20,9 @@ builder.AddMethyMessaging<OrderingDbContext>()
     .Handle<RestaurantChanged, RestaurantChangedHandler>()
     .Handle<MenuChanged, MenuChangedHandler>();
 builder.AddMethyAuthentication();
+builder.Services.AddCustomerPolicy();
+builder.Services.AddValidation();
+builder.Services.AddScoped<BasketChanges>();
 
 var app = builder.Build();
 if (args.Contains(DeadLetterReplay.Argument))
@@ -32,5 +37,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapReadinessCheck();
 app.MapGetMyAccount();
+app.MapBasket();
 
 await app.RunAsync();

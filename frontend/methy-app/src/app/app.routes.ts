@@ -13,6 +13,11 @@ export const routes: Routes = [
       import('./features/restaurants/restaurant.page').then((m) => m.RestaurantDetailsPage),
   },
   {
+    path: 'basket',
+    canActivate: [roleGuard('customer')],
+    loadComponent: () => import('./features/basket/basket.page').then((m) => m.BasketPage),
+  },
+  {
     path: 'orders',
     canActivate: [roleGuard('customer')],
     loadComponent: () => import('./features/orders/orders.page').then((m) => m.OrdersPage),

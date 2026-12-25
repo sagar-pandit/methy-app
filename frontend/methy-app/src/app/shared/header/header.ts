@@ -7,6 +7,7 @@ import { SessionService } from '../../core/auth/session.service';
 
 // The areas that only one role may open, in the order the header lists them.
 const areas: { path: string; name: string; role: Role }[] = [
+  { path: '/basket', name: 'Basket', role: 'customer' },
   { path: '/orders', name: 'Orders', role: 'customer' },
   { path: '/delivery', name: 'Delivery', role: 'driver' },
   { path: '/admin', name: 'Admin', role: 'admin' },

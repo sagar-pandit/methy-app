@@ -49,12 +49,12 @@
 
 **Independent Test**: Add, change and remove items, sign in from another browser and find the same basket.
 
-- [ ] T020 [P] [US1] Write `backend/tests/Methy.Services.Ordering.IntegrationTests/BasketTests.cs` against `contracts/ordering-service.openapi.yml`: add, change, remove, limits, other restaurant with and without replace, unavailable and unknown items, closed restaurant allowed, another customer's basket unseen, wrong role refused, an item removed from the menu
-- [ ] T021 [P] [US1] Write `backend/tests/Methy.Services.Ordering.Tests/BasketRulesTests.cs` and `OpeningHoursTests.cs` without containers
-- [ ] T022 [US1] Implement the basket rules, the opening-hours rule and the basket endpoints in `backend/src/Methy.Services.Ordering/Baskets/` and `MenuCopy/`, with the customer policy in `Program.cs`
-- [ ] T023 [US1] Add the basket route to `backend/src/Methy.Gateway/appsettings.json`, with a test in `backend/tests/Methy.Gateway.Tests/OrderingRouteTests.cs`
-- [ ] T024 [P] [US1] Create `frontend/methy-app/src/app/features/basket/` with models, service, page and specs, as in `contracts/app-pages.md`
-- [ ] T025 [US1] Add "Add to basket" with the replace question to `frontend/methy-app/src/app/features/restaurants/restaurant.page.*`, and "Basket" to `shared/header/`, with specs
+- [X] T020 [P] [US1] Write `backend/tests/Methy.Services.Ordering.IntegrationTests/BasketTests.cs` against `contracts/ordering-service.openapi.yml`: add, change, remove, limits, other restaurant with and without replace, unavailable and unknown items, closed restaurant allowed, another customer's basket unseen, wrong role refused, an item removed from the menu
+- [X] T021 [P] [US1] Write `backend/tests/Methy.Services.Ordering.Tests/BasketRulesTests.cs` and `OpeningHoursTests.cs` without containers
+- [X] T022 [US1] Implement the basket rules, the opening-hours rule and the basket endpoints in `backend/src/Methy.Services.Ordering/Baskets/` and `MenuCopy/`, with the customer policy in `Program.cs`
+- [X] T023 [US1] Add the basket route to `backend/src/Methy.Gateway/appsettings.json`, with a test in `backend/tests/Methy.Gateway.Tests/OrderingRouteTests.cs`
+- [X] T024 [P] [US1] Create `frontend/methy-app/src/app/features/basket/` with models, service, page and specs, as in `contracts/app-pages.md`
+- [X] T025 [US1] Add "Add to basket" with the replace question to `frontend/methy-app/src/app/features/restaurants/restaurant.page.*`, and "Basket" to `shared/header/`, with specs
 
 **Checkpoint**: a basket works end to end through the gateway
 

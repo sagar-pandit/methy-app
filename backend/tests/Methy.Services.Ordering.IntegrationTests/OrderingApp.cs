@@ -73,6 +73,14 @@ public sealed class OrderingApp : IAsyncDisposable
         return await query(scope.ServiceProvider.GetRequiredService<OrderingDbContext>());
     }
 
+    public async Task SaveAsync(Action<OrderingDbContext> change)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<OrderingDbContext>();
+        change(database);
+        await database.SaveChangesAsync(TestContext.Current.CancellationToken);
+    }
+
     public ValueTask DisposeAsync() => _factory.DisposeAsync();
 
     // Before the service starts, as the migrate step does in the local stack.

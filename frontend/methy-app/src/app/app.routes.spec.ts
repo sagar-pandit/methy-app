@@ -25,6 +25,7 @@ describe('routes', () => {
   it.each([
     ['/', 'Restaurants'],
     ['/restaurants', 'Restaurants'],
+    ['/basket', 'Your basket'],
     ['/orders', 'Orders'],
     ['/delivery', 'Delivery'],
     ['/admin', 'Admin'],
