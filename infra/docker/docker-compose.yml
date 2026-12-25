@@ -261,6 +261,9 @@ services:
       ReverseProxy__Clusters__catalog__Destinations__primary__Address: 'http://methy-catalog:8080'
       # Set this in the shell to raise the request limit, for example for a load test.
       RateLimit__PermitLimit:
+      # Set these in the shell to check the session time limits without waiting, for example 00:00:30.
+      SignIn__IdleTimeout:
+      SignIn__Lifetime:
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
