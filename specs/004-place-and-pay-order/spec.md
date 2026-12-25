@@ -149,7 +149,8 @@ If a part of the system stops while orders are being processed, orders are compl
 - **FR-006**: Checkout MUST require a delivery address (address line, city, six-digit PIN code) and a contact phone number (10-digit Indian mobile number), and MUST remember the last ones used
 - **FR-007**: Checkout MUST refuse the order, saying why, if the restaurant is closed or inactive, an item is unavailable or removed, or a price differs from the one the customer was shown
 - **FR-008**: Ordering MUST check and charge using its own copy of menus, prices, opening hours and restaurant address
-- **FR-009**: A customer MAY have any number of orders in progress. One checkout MUST create at most one order, however often or concurrently it is sent; reuse of the same checkout with different contents MUST be rejected
+- **FR-009**: One checkout MUST create at most one order, however often or concurrently it is sent; reuse of the same checkout with different contents MUST be rejected
+- **FR-009a**: A customer MAY have any number of orders in progress
 - **FR-010**: An accepted checkout MUST be acknowledged without waiting for the payment result
 - **FR-011**: An order MUST keep the item names, prices, total, address and contact number as they were when it was placed
 
@@ -186,10 +187,10 @@ If a part of the system stops while orders are being processed, orders are compl
 
 ### Key Entities
 
-- **Basket**: One customer's chosen items from one restaurant, with quantities and the prices last shown.
+- **Basket**: One customer's chosen items from one restaurant, with quantities. Prices come from the menu copy.
 - **Delivery details**: A customer's last used address and contact phone number.
 - **Order**: A placed basket. Has a customer, restaurant, copied items and prices, total, delivery details, status, cancellation reason and time limit.
-- **Payment**: The money held for one order, with its state (waiting, held, declined, released) and amount.
+- **Payment**: The money held for one order, with its state (waiting, held, declined, released, not charged) and amount.
 - **Menu copy**: Ordering's versioned copy of each restaurant's address, opening hours, items, prices and availability.
 
 ### Out of Scope
@@ -227,6 +228,6 @@ If a part of the system stops while orders are being processed, orders are compl
 - **Basket limits and phone format**: 20 per item, 50 in total and an Indian mobile number are our own choices.
 - **Other menu data**: a change of address or active status comes from reloading the sample data and rebuilding the copy.
 - **Currency and time**: Indian rupees and India time, as in `002-browse-restaurants`.
-- **Messages with no reader yet**: order events meant for notification and delivery are published and kept or discarded as planning decides; no behaviour depends on them.
+- **Messages with no reader yet**: order events meant for notification and delivery are published and expire after 24 hours unread; no behaviour depends on them.
 - **Load**: the target load is proven in build step 5, not here.
 - **Existing features**: this builds on `002-browse-restaurants` and `003-sign-in`, including accounts, roles and request protection.

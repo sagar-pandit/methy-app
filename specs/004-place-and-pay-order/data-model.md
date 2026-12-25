@@ -9,6 +9,22 @@ No service reads another's database. Money is in Indian rupees.
 | `OutboxMessages` | `Sequence` (key), `MessageId`, `Type`, `Exchange`, `RoutingKey`, `Payload`, `IsSensitive`, `TraceParent`, `CreatedAt`, `SentAt` |
 | `InboxMessages`  | `MessageId` (key), `ProcessedAt`                                                                         |
 
+## Input rules
+
+These apply to requests and are enforced again by column sizes.
+
+| Field | Rule |
+| --- | --- |
+| `Orders.AddressLine`, `CustomerDetails.AddressLine` | 1 to 200 characters |
+| `Orders.City`, `CustomerDetails.City` | 1 to 100 characters |
+| `Orders.Pincode`, `CustomerDetails.Pincode` | six digits, the first not 0 |
+| `Orders.Phone`, `CustomerDetails.Phone` | ten digits, the first 6 to 9 |
+| `Payments.Token` | `tok_` then lower-case letters or `_`, at most 100 characters |
+| `BasketLines.Quantity` | 1 to 20 |
+
+A message is refused, and set aside at once, if a required value is missing, an id is empty, an amount
+or price is not above zero, a version is below 1 or a text is longer than its column.
+
 ## Catalog (`methy_catalog`)
 
 `Restaurants` and `MenuItems` gain `Version` (number, starts at 1, raised on every change, and used to
