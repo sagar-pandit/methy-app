@@ -15,11 +15,13 @@ RabbitMQ. **It is not built yet.** The rest of this file describes the code as i
 
 ## Overview
 
-Methy is a full-stack food delivery application. The current scaffold consists of:
+Methy is a full-stack food delivery application. Today a visitor can browse a paged list of restaurants,
+see which are open, and read their menus, without signing in. The code consists of:
 
 - **6 ASP.NET Core microservices** — Gateway, Catalog, Ordering, Payment, Notification, Delivery
 - **Angular 22 SPA** — standalone components, Material 3 design system, SCSS, ESLint
-- **SQL Server 2022** — one shared `methy` database today (one per service in the target design)
+- **SQL Server 2022** — Catalog has its own `methy_catalog` database and a login that can only read it;
+  the other services still share `methy` (one database per service in the target design)
 - **RabbitMQ** — starts with its exchange and queue set up; no service publishes or consumes yet
 - **Docker Compose V2** — single-command local environment with health checks on every service
 - **Observability** — structured logs, traces and metrics in every service, with optional Prometheus, Grafana, Jaeger and Loki
@@ -56,7 +58,7 @@ cd methy-app
 
 ```powershell
 Copy-Item .env.example infra/docker/.env
-# Edit infra/docker/.env and set SA_PASSWORD and the RabbitMQ credentials
+# Edit infra/docker/.env and set SA_PASSWORD, CATALOG_DB_PASSWORD and the RabbitMQ credentials
 ```
 
 ### 3. Start all services
@@ -65,8 +67,14 @@ Copy-Item .env.example infra/docker/.env
 docker compose --project-directory infra/docker up --build
 ```
 
-This also creates the `methy` database and imports the RabbitMQ definitions. To check a service, open its
-`/health` page, for example `http://localhost:5000/health`.
+This also creates the databases, runs the Catalog migrations, loads 50 sample restaurants and imports the
+RabbitMQ definitions. To check a service, open its `/health` page, for example `http://localhost:5000/health`.
+`http://localhost:5002/health/ready` also checks that Catalog can reach its database.
+
+To load the sample data again later, run `./scripts/seed-db.ps1`. It only adds what is missing.
+
+The gateway allows each network address 120 requests a minute. To change this, set `RateLimit__PermitLimit`
+in the shell before you start the services.
 
 To start Prometheus, Grafana, Jaeger and Loki as well:
 
@@ -98,10 +106,12 @@ docker compose --project-directory infra/docker --profile observability down
 ## Checks
 
 ```powershell
-dotnet test backend/Methy.slnx                                      # Backend tests
+dotnet test backend/Methy.slnx                                      # Backend tests; needs Docker running
 npm --prefix frontend/methy-app test -- --watch=false --coverage    # Frontend tests with coverage
 npm run format:check                                                # Formatting; fix with: npm run format
 ```
+
+The Catalog integration tests start a SQL Server container of their own and remove it afterwards.
 
 CI runs these on every pull request, along with the builds, linting and all six Docker images. It fails
 if line coverage is below 70% for the backend or the frontend. The full list is in
@@ -132,13 +142,16 @@ if line coverage is below 70% for the backend or the frontend. The full list is 
 Loki keeps the logs of all services and has no page of its own. To search them, open Grafana, go to
 **Explore** and choose **Loki**. For example, `{service_name="Methy.Gateway"}` shows the gateway's logs.
 
+To find the logs of a failed request, take the `traceId` from the error response. The part between its first
+and second hyphen is the trace id: search for `{service_name=~"Methy.+"} | trace_id="<trace id>"`.
+
 ---
 
 ## Folder Structure
 
 ```text
 methy/
-├── backend/                  # .NET solution — 6 services + 1 shared lib + 7 test projects
+├── backend/                  # .NET solution — 6 services + 1 shared lib + 8 test projects
 │   ├── src/
 │   │   ├── Methy.Gateway/
 │   │   ├── Methy.Services.Catalog/
@@ -147,7 +160,7 @@ methy/
 │   │   ├── Methy.Services.Notification/
 │   │   ├── Methy.Services.Delivery/
 │   │   └── Methy.Shared/      # Shared service setup: logging, tracing, metrics, health, API docs
-│   └── tests/                 # XUnit test projects (1 per project in src/)
+│   └── tests/                 # XUnit test projects, plus integration tests for Catalog
 ├── frontend/
 │   └── methy-app/             # Angular 22 SPA (standalone, Material 3)
 │       └── src/app/
@@ -182,6 +195,15 @@ SQL Server data is kept in a Docker volume, so a new SA_PASSWORD only applies to
 ### `dotnet build` fails with version errors
 
 Run `dotnet --version` and verify it shows `10.0.x`. Check `global.json` at the repo root.
+
+### Running Catalog outside Docker
+
+Catalog keeps no connection string in its settings files. Give it one once, with the password from
+`infra/docker/.env`:
+
+```powershell
+dotnet user-secrets --project backend/src/Methy.Services.Catalog set ConnectionStrings:Default "Server=localhost,1433;Database=methy_catalog;User Id=methy_catalog;Password=<CATALOG_DB_PASSWORD>;TrustServerCertificate=true"
+```
 
 ### Port conflicts
 

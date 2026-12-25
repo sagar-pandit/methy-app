@@ -1,0 +1,32 @@
+@let current = state();
+
+@if (current === 'loading') {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading" />
+}
+
+<div role="status">
+  @switch (current) {
+    @case ('loading') {
+      <p>Loading…</p>
+    }
+    @case ('not-found') {
+      <p>Not found. There is nothing at this address.</p>
+    }
+    @case ('limited') {
+      @if (retryIn(); as seconds) {
+        <p>Too many requests. The page will try again by itself in {{ seconds }} seconds.</p>
+      } @else {
+        <p>Too many requests. Wait a moment, then try again.</p>
+      }
+    }
+    @case ('failed') {
+      <p>Something went wrong. This could not be loaded.</p>
+    }
+  }
+</div>
+
+@if (current === 'not-found') {
+  <a mat-stroked-button routerLink="/restaurants">Back to restaurants</a>
+} @else if (current === 'failed' || (current === 'limited' && !retryIn())) {
+  <button mat-stroked-button type="button" (click)="retry.emit()">Try again</button>
+}

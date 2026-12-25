@@ -15,7 +15,8 @@ This directory contains OpenAPI 3.0 specifications for all Methy platform micros
 
 ## Current Status
 
-All specs contain only a `/health` endpoint (scaffolding phase). Domain-specific endpoints will be added during Phase 2+.
+The gateway and Catalog contracts describe browsing restaurants and menus, and Catalog's also has
+`/health/ready`. The other contracts contain only `/health`; their endpoints are added with their features.
 
 ## Validation
 

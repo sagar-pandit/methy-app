@@ -1,0 +1,43 @@
+<h2>Restaurants</h2>
+
+<app-request-status
+  [loading]="restaurants.isLoading()"
+  [error]="restaurants.error()"
+  [retryIn]="retryIn()"
+  (retry)="restaurants.reload()"
+/>
+
+@if (restaurants.hasValue()) {
+  @let result = restaurants.value();
+
+  @if (result.items.length) {
+    <mat-nav-list aria-label="Restaurants">
+      @for (restaurant of result.items; track restaurant.id) {
+        @let status = restaurant.isOpen ? 'Open now' : 'Closed';
+        <a mat-list-item [routerLink]="['/restaurants', restaurant.id]">
+          <span matListItemTitle>{{ restaurant.name }}</span>
+          <span matListItemLine>{{ restaurant.cuisine }} · {{ status }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <nav class="pages" aria-label="Pages">
+      <button mat-stroked-button [disabled]="result.page <= 1" (click)="goTo(result.page - 1)">
+        Previous
+      </button>
+      <span>Page {{ result.page }} of {{ pageCount(result) }}</span>
+      <button
+        mat-stroked-button
+        [disabled]="result.page >= pageCount(result)"
+        (click)="goTo(result.page + 1)"
+      >
+        Next
+      </button>
+    </nav>
+  } @else if (result.totalCount === 0) {
+    <p>No restaurants are available.</p>
+  } @else {
+    <p>There are no restaurants on this page.</p>
+    <a mat-stroked-button routerLink="/restaurants">Go to the first page</a>
+  }
+}

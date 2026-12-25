@@ -1,8 +1,10 @@
 import http from 'k6/http';
-import { check } from 'k6';
+import exec from 'k6/execution';
+import { check, fail } from 'k6';
 
 const baseUrl = __ENV.BASE_URL || 'http://localhost:5000';
 const rate = Number(__ENV.RATE || 100);
+const restaurantsUrl = `${baseUrl}/api/v1/restaurants`;
 
 // The limits come from "Load target" in docs/architecture/target-architecture.md.
 export const options = {
@@ -26,7 +28,18 @@ export const options = {
   },
 };
 
-export default function () {
-  const response = http.get(`${baseUrl}/health`);
-  check(response, { 'gateway is healthy': (r) => r.status === 200 });
+// Finds one restaurant to open, and stops the run early if the list cannot be read.
+export function setup() {
+  const response = http.get(restaurantsUrl);
+  if (response.status !== 200) {
+    fail(`The restaurant list answered ${response.status}.`);
+  }
+  return { restaurantUrl: `${restaurantsUrl}/${response.json('items.0.id')}` };
+}
+
+// One request each time, so that RATE is requests per second.
+export default function ({ restaurantUrl }) {
+  const url = exec.scenario.iterationInTest % 2 === 0 ? restaurantsUrl : restaurantUrl;
+  const response = http.get(url);
+  check(response, { 'answered with 200': (r) => r.status === 200 });
 }

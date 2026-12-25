@@ -1,0 +1,49 @@
+<app-request-status
+  [loading]="restaurant.isLoading()"
+  [error]="restaurant.error()"
+  [retryIn]="retryIn()"
+  (retry)="restaurant.reload()"
+/>
+
+@if (restaurant.hasValue()) {
+  @let details = restaurant.value();
+  @let status = details.isOpen ? 'Open now' : 'Closed';
+
+  <h2>{{ details.name }}</h2>
+  <p>{{ details.cuisine }} · {{ status }}</p>
+  <p>{{ details.address.line }}, {{ details.address.city }} {{ details.address.pincode }}</p>
+
+  <h3>Opening hours</h3>
+  <dl class="hours">
+    @for (entry of week(); track entry.day) {
+      <dt>{{ entry.day }}</dt>
+      <dd>{{ entry.hours }}</dd>
+    }
+  </dl>
+
+  <h3>Menu</h3>
+  @for (section of details.menuSections; track section.id) {
+    <h4>{{ section.name }}</h4>
+    <ul class="items">
+      @for (item of section.items; track item.id) {
+        <li>
+          <p class="heading">
+            <span class="name">{{ item.name }}</span>
+            <span>{{ item.price | currency: 'INR' }}</span>
+          </p>
+          <p [class]="item.isVegetarian ? 'vegetarian' : 'non-vegetarian'">
+            {{ item.isVegetarian ? 'Vegetarian' : 'Non-vegetarian' }}
+          </p>
+          @if (item.description) {
+            <p>{{ item.description }}</p>
+          }
+          @if (!item.isAvailable) {
+            <p class="unavailable">Unavailable</p>
+          }
+        </li>
+      }
+    </ul>
+  } @empty {
+    <p>This restaurant has no menu yet.</p>
+  }
+}

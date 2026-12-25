@@ -17,13 +17,45 @@
       }
     },
     {
+      "name": "Readiness Check",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{catalogServiceUrl}}/health/ready",
+          "host": ["{{catalogServiceUrl}}"],
+          "path": ["health", "ready"]
+        }
+      }
+    },
+    {
       "name": "List Restaurants",
       "request": {
         "method": "GET",
         "url": {
-          "raw": "{{catalogServiceUrl}}/api/restaurants",
+          "raw": "{{catalogServiceUrl}}/api/v1/restaurants?page=1&pageSize=20",
           "host": ["{{catalogServiceUrl}}"],
-          "path": ["api", "restaurants"]
+          "path": ["api", "v1", "restaurants"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "20"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Restaurant and Menu",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{catalogServiceUrl}}/api/v1/restaurants/{{restaurantId}}",
+          "host": ["{{catalogServiceUrl}}"],
+          "path": ["api", "v1", "restaurants", "{{restaurantId}}"]
         }
       }
     }

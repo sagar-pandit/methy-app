@@ -57,7 +57,7 @@ jobs:
             /d:sonar.cs.cobertura.reportsPaths="$GITHUB_WORKSPACE/TestResults/**/coverage.cobertura.xml" \
             /d:sonar.tsql.file.suffixes=".sql,.tsql" \
             /d:sonar.plsql.file.suffixes=".pks,.pkb" \
-            /d:sonar.coverage.exclusions="**/*.js,**/*.ps1,**/environments/**,**/main.ts" \
+            /d:sonar.coverage.exclusions="**/*.js,**/*.ps1,**/main.ts,**/Migrations/**" \
             /d:sonar.javascript.lcov.reportPaths="frontend/methy-app/coverage/methy-app/lcov.info"
 
       - name: Build and test the backend with coverage

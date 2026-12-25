@@ -57,7 +57,7 @@ npm run format:check                                     # Fix with: npm run for
 
 # Backend
 dotnet build backend/Methy.slnx                          # Zero errors, zero warnings
-dotnet test backend/Methy.slnx                           # All tests pass
+dotnet test backend/Methy.slnx                           # All tests pass; needs Docker running
 dotnet format backend/Methy.slnx --verify-no-changes     # No formatting issues
 dotnet format e2e/Methy.E2E.csproj --verify-no-changes
 
@@ -76,11 +76,14 @@ docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12   # No workfl
 docker run --rm -v "${PWD}:/repo" -w /repo stoplight/spectral:6.17.1 lint "api/*.{openapi,asyncapi}.yml" --fail-severity=warn
 
 # Docker
-docker compose -f infra/docker/docker-compose.yml build  # All 6 images build
+docker compose -f infra/docker/docker-compose.yml build  # All service and migration images build
 
 # Kubernetes files
 docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary infra/k8s
 ```
+
+The Catalog integration tests start their own SQL Server container, so they need Docker but not the local
+stack.
 
 CI runs these checks on every pull request. It also fails if backend line coverage, across all test
 projects, is below 70%.
