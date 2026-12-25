@@ -17,6 +17,8 @@ public class ReadinessTests(WebApplicationFactory<Program> factory)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
         using var client = CreateClient();
+        // The first request of a new service takes a while, which is not what is measured here.
+        using var warmUp = await client.GetAsync("/health", cancellationToken);
         var watch = Stopwatch.StartNew();
 
         using var response = await client.GetAsync("/health/ready", cancellationToken);

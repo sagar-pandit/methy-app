@@ -1,5 +1,7 @@
 using System.Globalization;
 using Methy.Services.Catalog.Data;
+using Methy.Tests;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -88,7 +90,11 @@ public sealed class CatalogFixture : IAsyncLifetime
             builder.UseSetting("RabbitMQ:VirtualHost", "/");
             builder.UseSetting("RabbitMQ:Username", "methy");
             builder.UseSetting("RabbitMQ:Password", "methy-tests");
-            builder.ConfigureTestServices(services => services.Replace(
-                ServiceDescriptor.Singleton<TimeProvider>(new FakeTimeProvider(Now))));
+            builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
+            builder.ConfigureTestServices(services =>
+            {
+                services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, TestTokens.Trust);
+                services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new FakeTimeProvider(Now)));
+            });
         });
 }

@@ -1,4 +1,5 @@
 using Methy.Messaging;
+using Methy.Services.Catalog.Administration;
 using Methy.Services.Catalog.Data;
 using Methy.Services.Catalog.Publishing;
 using Methy.Services.Catalog.Restaurants;
@@ -13,6 +14,8 @@ builder.Services.AddDbContext<CatalogDbContext>(options => options.UseSqlServer(
     builder.Configuration.GetConnectionString("Default"),
     sqlServer => sqlServer.EnableRetryOnFailure()));
 builder.AddMethyMessaging<CatalogDbContext>();
+builder.AddMethyAuthentication();
+builder.Services.AddAdministration();
 
 var app = builder.Build();
 
@@ -27,8 +30,12 @@ if (args.Contains(MenuSnapshots.Argument))
 }
 
 app.UseServiceDefaults();
+// Added here, after the error handlers, so that a refusal is answered with Problem Details.
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapReadinessCheck();
 app.MapListRestaurants();
 app.MapGetRestaurant();
+app.MapAdministration();
 
 await app.RunAsync();

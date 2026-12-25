@@ -82,11 +82,11 @@
 
 **Independent Test**: Change a price with a full basket and check out; send one checkout many times.
 
-- [ ] T035 [P] [US3] Write `backend/tests/Methy.Services.Ordering.IntegrationTests/CheckoutRefusalTests.cs`: each `code` of `contracts/ordering-service.openapi.yml`, price details, same key returns the same order, also at once, other request with the key gets 422
-- [ ] T036 [P] [US3] Write `backend/tests/Methy.Services.Catalog.IntegrationTests/AdminTests.cs`: each request of `contracts/catalog-admin.openapi.yml`, validation, 401, 403, 404, version raised and message queued
-- [ ] T037 [US3] Implement the refusals and the `Orders.IdempotencyKey` and `Orders.RequestHash` rule of R7 in `backend/src/Methy.Services.Ordering/Orders/`
-- [ ] T038 [US3] Implement the administration endpoints with token checks in `backend/src/Methy.Services.Catalog/Administration/` and `Program.cs`, and add the gateway route and test
-- [ ] T039 [US3] Show each refusal, old and new prices and the confirm step in `frontend/methy-app/src/app/features/checkout/`, keeping one idempotency key per request body, with specs
+- [X] T035 [P] [US3] Write `backend/tests/Methy.Services.Ordering.IntegrationTests/CheckoutRefusalTests.cs`: each `code` of `contracts/ordering-service.openapi.yml`, price details, same key returns the same order, also at once, other request with the key gets 422
+- [X] T036 [P] [US3] Write `backend/tests/Methy.Services.Catalog.IntegrationTests/AdminTests.cs`: each request of `contracts/catalog-admin.openapi.yml`, validation, 401, 403, 404, version raised and message queued
+- [X] T037 [US3] Implement the refusals and the `Orders.IdempotencyKey` and `Orders.RequestHash` rule of R7 in `backend/src/Methy.Services.Ordering/Orders/`
+- [X] T038 [US3] Implement the administration endpoints with token checks in `backend/src/Methy.Services.Catalog/Administration/` and `Program.cs`, and add the gateway route and test
+- [X] T039 [US3] Show each refusal, old and new prices and the confirm step in `frontend/methy-app/src/app/features/checkout/`, keeping one idempotency key per request body, with specs
 
 **Checkpoint**: wrong prices and double orders are impossible
 

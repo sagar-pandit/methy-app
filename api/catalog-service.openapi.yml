@@ -147,6 +147,7 @@ paths:
               properties:
                 price:
                   type: number
+                  description: At most two decimals
                   minimum: 0.01
                   maximum: 100000
                 isAvailable:
