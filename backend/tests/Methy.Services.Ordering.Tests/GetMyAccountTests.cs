@@ -46,6 +46,7 @@ public class GetMyAccountTests(WebApplicationFactory<Program> factory)
     private HttpClient CreateClient() =>
         factory.WithWebHostBuilder(builder =>
         {
+            builder.UseSetting("RabbitMQ:Host", "");
             builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
             builder.ConfigureTestServices(services => services.PostConfigure<JwtBearerOptions>(
                 JwtBearerDefaults.AuthenticationScheme, TestTokens.Trust));

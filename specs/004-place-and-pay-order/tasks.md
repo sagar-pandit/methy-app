@@ -29,17 +29,17 @@
 
 ### Databases (R10)
 
-- [ ] T012 [P] Add `methy_ordering` and `methy_payment` with their logins, and write access for `methy_catalog`, to `infra/docker/sql/init.sql`
-- [ ] T013 Add `Version` (`data-model.md` `Restaurants.Version`, `MenuItems.Version`) as a concurrency token and the outbox to `backend/src/Methy.Services.Catalog/Data/`, with a migration
-- [ ] T014 Create `OrderingDbContext`, entities and configurations for every table in `data-model.md` under Ordering, with the initial migration, in `backend/src/Methy.Services.Ordering/Data/`, enforcing `BasketLines.Quantity`, `Orders.Status`, `Orders.CancellationReason`, `Orders.IdempotencyKey` (unique per customer), `Orders.RowVersion` and `Baskets.RowVersion`, and add a migrate stage to its Dockerfile; add a database readiness check in `Program.cs`
-- [ ] T015 [P] Create `PaymentDbContext`, entities and configurations for `data-model.md` `Payments.Status`, `Payments.RowVersion` and `ProviderAuthorisations.IdempotencyKey`, with the initial migration, in `backend/src/Methy.Services.Payment/Data/`, and add a migrate stage to its Dockerfile; add a database readiness check in `Program.cs`
-- [ ] T016 Add `ordering-migrate`, `payment-migrate` and `catalog-republish` steps, the new passwords, connection strings, broker and token settings to `infra/docker/docker-compose.yml`, `docker-compose.override.yml`, `.env.example` and the services' `appsettings*.json`
+- [X] T012 [P] Add `methy_ordering` and `methy_payment` with their logins, and write access for `methy_catalog`, to `infra/docker/sql/init.sql`
+- [X] T013 Add `Version` (`data-model.md` `Restaurants.Version`, `MenuItems.Version`) as a concurrency token and the outbox to `backend/src/Methy.Services.Catalog/Data/`, with a migration
+- [X] T014 Create `OrderingDbContext`, entities and configurations for every table in `data-model.md` under Ordering, with the initial migration, in `backend/src/Methy.Services.Ordering/Data/`, enforcing `BasketLines.Quantity`, `Orders.Status`, `Orders.CancellationReason`, `Orders.IdempotencyKey` (unique per customer), `Orders.RowVersion` and `Baskets.RowVersion`, and add a migrate stage to its Dockerfile; add a database readiness check in `Program.cs`
+- [X] T015 [P] Create `PaymentDbContext`, entities and configurations for `data-model.md` `Payments.Status`, `Payments.RowVersion` and `ProviderAuthorisations.IdempotencyKey`, with the initial migration, in `backend/src/Methy.Services.Payment/Data/`, and add a migrate stage to its Dockerfile; add a database readiness check in `Program.cs`
+- [X] T016 Add `ordering-migrate`, `payment-migrate` and `catalog-republish` steps, the new passwords, connection strings, broker and token settings to `infra/docker/docker-compose.yml`, `docker-compose.override.yml`, `.env.example` and the services' `appsettings*.json`
 
 ### Menu copy (R8, FR-022, FR-023)
 
-- [ ] T017 Write tests in `backend/tests/Methy.Services.Catalog.IntegrationTests/RepublishTests.cs` (every restaurant and item is queued, inactive ones included) and `backend/tests/Methy.Services.Ordering.IntegrationTests/MenuCopyTests.cs` (applied, older version ignored, same version repairs, items before their restaurant)
-- [ ] T018 Implement the snapshot publisher and `--republish` in `backend/src/Methy.Services.Catalog/Publishing/` and `Program.cs`
-- [ ] T019 Implement the `RestaurantChanged` and `MenuChanged` handlers in `backend/src/Methy.Services.Ordering/MenuCopy/` and wire messaging in Ordering's `Program.cs`, with validation rules for both messages
+- [X] T017 Write tests in `backend/tests/Methy.Services.Catalog.IntegrationTests/RepublishTests.cs` (every restaurant and item is queued, inactive ones included) and `backend/tests/Methy.Services.Ordering.IntegrationTests/MenuCopyTests.cs` (applied, older version ignored, same version repairs, items before their restaurant)
+- [X] T018 Implement the snapshot publisher and `--republish` in `backend/src/Methy.Services.Catalog/Publishing/` and `Program.cs`
+- [X] T019 Implement the `RestaurantChanged` and `MenuChanged` handlers in `backend/src/Methy.Services.Ordering/MenuCopy/` and wire messaging in Ordering's `Program.cs`, with validation rules for both messages
 
 **Checkpoint**: after `docker compose up`, Ordering holds a copy of all 50 restaurants' menus
 

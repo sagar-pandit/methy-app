@@ -1,3 +1,4 @@
+using Methy.Messaging.Store;
 using Methy.Services.Catalog.Restaurants;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,6 +9,9 @@ public class CatalogDbContext(DbContextOptions<CatalogDbContext> options) : DbCo
 {
     public DbSet<Restaurant> Restaurants => Set<Restaurant>();
 
-    protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CatalogDbContext).Assembly);
+        modelBuilder.AddOutbox();
+    }
 }

@@ -11,6 +11,7 @@ public class RestaurantConfiguration : IEntityTypeConfiguration<Restaurant>
         builder.ToTable("Restaurants", table => table.HasCheckConstraint(
             "CK_Restaurants_Pincode", "[Pincode] LIKE '[1-9][0-9][0-9][0-9][0-9][0-9]'"));
         builder.Property(restaurant => restaurant.Name).HasMaxLength(100);
+        builder.Property(restaurant => restaurant.Version).IsConcurrencyToken().HasDefaultValue(1);
         builder.Property(restaurant => restaurant.Cuisine).HasMaxLength(50);
         builder.Property(restaurant => restaurant.AddressLine).HasMaxLength(200);
         builder.Property(restaurant => restaurant.City).HasMaxLength(100);

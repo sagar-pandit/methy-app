@@ -7,35 +7,5 @@
     {
       "name": "methy"
     }
-  ],
-  "exchanges": [
-    {
-      "name": "methy.events",
-      "vhost": "methy",
-      "type": "topic",
-      "durable": true,
-      "auto_delete": false,
-      "internal": false,
-      "arguments": {}
-    }
-  ],
-  "queues": [
-    {
-      "name": "methy.orders",
-      "vhost": "methy",
-      "durable": true,
-      "auto_delete": false,
-      "arguments": {}
-    }
-  ],
-  "bindings": [
-    {
-      "source": "methy.events",
-      "vhost": "methy",
-      "destination": "methy.orders",
-      "destination_type": "queue",
-      "routing_key": "order.*",
-      "arguments": {}
-    }
   ]
 }

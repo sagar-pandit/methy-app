@@ -26,6 +26,7 @@
   <!-- The same containers for every project that needs a database and a broker. -->
   <ItemGroup>
     <Compile Include="..\Methy.Messaging.IntegrationTests\ContainerStack.cs" Link="ContainerStack.cs" />
+    <Compile Include="..\Methy.Messaging.IntegrationTests\Broker.cs" Link="Broker.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,8 +1,9 @@
+using Methy.Messaging;
 using Methy.Services.Catalog.Data;
+using Methy.Services.Catalog.Publishing;
 using Methy.Services.Catalog.Restaurants;
 using Methy.Shared;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
@@ -11,18 +12,20 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<CatalogDbContext>(options => options.UseSqlServer(
     builder.Configuration.GetConnectionString("Default"),
     sqlServer => sqlServer.EnableRetryOnFailure()));
-
-builder.Services.AddHealthChecks().AddDbContextCheck<CatalogDbContext>(tags: [ServiceDefaultsExtensions.ReadyTag]);
-// Without a limit, the retries would keep a probe waiting long after it has given up.
-builder.Services.Configure<HealthCheckServiceOptions>(options =>
-{
-    foreach (var check in options.Registrations)
-    {
-        check.Timeout = TimeSpan.FromSeconds(3);
-    }
-});
+builder.AddMethyMessaging<CatalogDbContext>();
 
 var app = builder.Build();
+
+// Queued in the outbox only. The running service sends it.
+if (args.Contains(MenuSnapshots.Argument))
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var count = await scope.ServiceProvider.GetRequiredService<CatalogDbContext>()
+        .RepublishAsync(app.Lifetime.ApplicationStopping);
+    app.Logger.LogInformation("Queued {Count} restaurants and their menus", count);
+    return;
+}
+
 app.UseServiceDefaults();
 app.MapReadinessCheck();
 app.MapListRestaurants();

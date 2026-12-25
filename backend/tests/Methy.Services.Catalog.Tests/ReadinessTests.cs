@@ -37,6 +37,10 @@ public class ReadinessTests(WebApplicationFactory<Program> factory)
     }
 
     private HttpClient CreateClient() =>
-        factory.WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Default", UnreachableDatabase))
-            .CreateClient();
+        factory.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("ConnectionStrings:Default", UnreachableDatabase);
+            // No broker, so that this test never reaches a local stack that happens to be running.
+            builder.UseSetting("RabbitMQ:Host", "");
+        }).CreateClient();
 }
