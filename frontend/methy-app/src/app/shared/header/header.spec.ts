@@ -7,7 +7,13 @@ import { Header } from './header';
 
 describe('Header', () => {
   const current = signal<Session | undefined>(undefined);
-  const sessions = { session: current, load: vi.fn(), signIn: vi.fn(), signOut: vi.fn() };
+  const sessions = {
+    session: current,
+    load: vi.fn(),
+    signIn: vi.fn(),
+    register: vi.fn(),
+    signOut: vi.fn(),
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -37,12 +43,15 @@ describe('Header', () => {
     expect(sessions.load).toHaveBeenCalled();
   });
 
-  it('offers a visitor to sign in', async () => {
+  it('offers a visitor to sign in or create an account', async () => {
     const element = await show({ isSignedIn: false });
 
-    expect(actions(element)).toEqual(['Restaurants', 'Sign in']);
-    element.querySelector('button')!.click();
+    expect(actions(element)).toEqual(['Restaurants', 'Sign in', 'Create account']);
+    const [signIn, register] = Array.from(element.querySelectorAll('button'));
+    signIn.click();
     expect(sessions.signIn).toHaveBeenCalled();
+    register.click();
+    expect(sessions.register).toHaveBeenCalled();
   });
 
   it('shows the name of a signed-in user, linked to the account, and offers to sign out', async () => {

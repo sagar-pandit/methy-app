@@ -118,11 +118,8 @@ public static class SignInSetup
         keycloak.SaveTokens = true;
         keycloak.SignedOutRedirectUri = "/";
         // An ended Methy session is never restored silently by a Keycloak session that is still alive.
-        keycloak.Events.OnRedirectToIdentityProvider = context =>
-        {
-            context.ProtocolMessage.Prompt = "login";
-            return Task.CompletedTask;
-        };
+        // Registration asks for its own page instead.
+        keycloak.Prompt = "login";
         keycloak.Events.OnTicketReceived = context => SignInEvents.SignedIn(context.HttpContext, context.Principal!);
     }
 

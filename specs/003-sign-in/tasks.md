@@ -129,14 +129,14 @@ description: 'Task list for sign in'
 
 ### Tests for User Story 2
 
-- [ ] T054 [US2] Write `backend/tests/Methy.Gateway.IntegrationTests/RegistrationTests.cs`: registration signs in with `customer` only; a second registration with the same email creates nothing; a short password and one equal to the email are refused with the failed rule (`Account.password`, `Account.email`, `Account.roles`). Add a registration form helper to `KeycloakForms.cs`
-- [ ] T055 [US2] Write `backend/tests/Methy.Gateway.Tests/SignInEndpointTests.cs`: `/auth/register` asks Keycloak for the registration page and keeps a safe return address
+- [X] T054 [US2] Write `backend/tests/Methy.Gateway.IntegrationTests/RegistrationTests.cs`: registration signs in with `customer` only; a second registration with the same email creates nothing; a short password and one equal to the email are refused with the failed rule (`Account.password`, `Account.email`, `Account.roles`). Add a registration form helper to `KeycloakForms.cs`
+- [X] T055 [US2] Write `backend/tests/Methy.Gateway.Tests/SignInEndpointTests.cs`: `/auth/register` asks Keycloak for the registration page and keeps a safe return address
 
 ### Implementation for User Story 2
 
-- [ ] T056 [US2] Add `/auth/register` with `prompt=create` to `backend/src/Methy.Gateway/Auth/SignInEndpoints.cs` and `SignInSetup.cs`
-- [ ] T057 [US2] Add "Create account" to the header and its spec in `frontend/methy-app/src/app/shared/header/`
-- [ ] T058 [US2] Write `e2e/Tests/RegistrationTests.cs` for the acceptance scenarios of Story 2
+- [X] T056 [US2] Add `/auth/register` with `prompt=create` to `backend/src/Methy.Gateway/Auth/SignInEndpoints.cs` and `SignInSetup.cs`
+- [X] T057 [US2] Add "Create account" to the header and its spec in `frontend/methy-app/src/app/shared/header/`
+- [X] T058 [US2] Write `e2e/Tests/RegistrationTests.cs` for the acceptance scenarios of Story 2
 
 **Checkpoint**: Stories 1 and 2 work
 

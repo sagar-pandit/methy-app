@@ -21,13 +21,21 @@ export class SessionService {
   }
 
   signIn(returnUrl = this.location.path()): void {
-    this.location.assign(`/auth/login?returnUrl=${encodeURIComponent(returnUrl)}`);
+    this.leaveFor('/auth/login', returnUrl);
+  }
+
+  register(returnUrl = this.location.path()): void {
+    this.leaveFor('/auth/register', returnUrl);
   }
 
   signOut(): void {
     this.location.submit('/auth/logout', {
       __RequestVerificationToken: this.location.cookie('XSRF-TOKEN') ?? '',
     });
+  }
+
+  private leaveFor(endpoint: string, returnUrl: string): void {
+    this.location.assign(`${endpoint}?returnUrl=${encodeURIComponent(returnUrl)}`);
   }
 
   private async ask(): Promise<Session> {

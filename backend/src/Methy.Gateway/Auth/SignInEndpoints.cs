@@ -19,12 +19,18 @@ public static class SignInEndpoints
     public static void MapSignIn(this IEndpointRouteBuilder routes)
     {
         routes.MapGet("/auth/login", SignIn);
+        routes.MapGet("/auth/register", Register);
         routes.MapPost("/auth/logout", SignOut);
         routes.MapGet("/api/v1/session", GetSession);
     }
 
-    private static IResult SignIn(string? returnUrl) => Results.Challenge(
-        new AuthenticationProperties { RedirectUri = ReturnUrl.InApp(returnUrl) },
+    private static IResult SignIn(string? returnUrl) => AskKeycloak(returnUrl);
+
+    // Keycloak shows its registration page, and signs the new customer in when it succeeds (R1).
+    private static IResult Register(string? returnUrl) => AskKeycloak(returnUrl, prompt: "create");
+
+    private static IResult AskKeycloak(string? returnUrl, string? prompt = null) => Results.Challenge(
+        new OpenIdConnectChallengeProperties { RedirectUri = ReturnUrl.InApp(returnUrl), Prompt = prompt },
         [OpenIdConnectDefaults.AuthenticationScheme]);
 
     // Ends the session here, then sends the browser to Keycloak to end its session there (R5).

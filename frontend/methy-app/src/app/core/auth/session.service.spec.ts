@@ -51,6 +51,16 @@ describe('SessionService', () => {
     expect(location.assign).toHaveBeenCalledWith('/auth/login?returnUrl=%2Frestaurants%3Fpage%3D2');
   });
 
+  it('creates an account and comes back to the page it was on', () => {
+    location.path.mockReturnValue('/restaurants?page=2');
+
+    sessions.register();
+
+    expect(location.assign).toHaveBeenCalledWith(
+      '/auth/register?returnUrl=%2Frestaurants%3Fpage%3D2',
+    );
+  });
+
   it('signs out with a form that carries the token against forged requests', () => {
     location.cookie.mockReturnValue('abc-123');
 

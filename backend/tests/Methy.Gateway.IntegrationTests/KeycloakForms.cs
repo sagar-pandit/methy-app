@@ -56,10 +56,25 @@ public sealed class KeycloakForms : IDisposable
     }
 
     /// <summary>Asks the gateway to sign in, and opens the Keycloak page it sends the browser to.</summary>
-    public async Task<KeycloakPage> StartSignInAsync(string returnUrl = "/")
+    public Task<KeycloakPage> StartSignInAsync(string returnUrl = "/") => StartAsync("/auth/login", returnUrl);
+
+    /// <summary>Asks the gateway for a new account, and opens Keycloak's registration page.</summary>
+    public Task<KeycloakPage> StartRegistrationAsync(string returnUrl = "/") =>
+        StartAsync("/auth/register", returnUrl);
+
+    public Task<HttpResponseMessage> PostRegistrationAsync(KeycloakPage page, string email, string password) =>
+        PostAsync(
+            page,
+            ("email", email),
+            ("password", password),
+            ("password-confirm", password),
+            ("firstName", "New"),
+            ("lastName", "Visitor"));
+
+    private async Task<KeycloakPage> StartAsync(string endpoint, string returnUrl)
     {
         using var challenge = await Gateway.GetAsync(
-            $"/auth/login?returnUrl={Uri.EscapeDataString(returnUrl)}", TestContext.Current.CancellationToken);
+            $"{endpoint}?returnUrl={Uri.EscapeDataString(returnUrl)}", TestContext.Current.CancellationToken);
         return await OpenAsync(challenge.Headers.Location!);
     }
 
