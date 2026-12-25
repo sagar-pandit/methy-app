@@ -18,6 +18,8 @@ Open `https://localhost:5001`. The sample accounts are in [data-model.md](./data
 
 ## Automated checks
 
+The end-to-end tests all come from one address. Before starting the stack for them, raise the request limit with `$env:RateLimit__PermitLimit = 1000000`.
+
 ```powershell
 dotnet test backend/Methy.slnx                        # integration tests need Docker
 npm --prefix frontend/methy-app test -- --watch=false

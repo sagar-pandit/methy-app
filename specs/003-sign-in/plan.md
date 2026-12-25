@@ -44,7 +44,7 @@ _Checked before research and again after the design._
 
 The result was the same after the design.
 
-**Amendment**: the plain-HTTP exception in Principle V is replaced when this feature is complete (FR-018). Proposed wording, as version 2.3.0:
+**Amendment**: the plain-HTTP exception in Principle V is replaced at the end of the foundation, once HTTPS works and before any sign-in code is merged (FR-018). Proposed wording, as version 2.3.0:
 
 > HTTPS MUST be enforced for all traffic between users and the system, including sign-in pages. Traffic between the system's own parts inside the local stack MAY be unencrypted, and MUST NOT be reachable from other machines.
 
@@ -94,7 +94,9 @@ frontend/methy-app/
     └── features/profile/                  # Changed: account page
 
 e2e/Tests/
-├── SignInTests.cs                         # New
+├── SignInTests.cs, RegistrationTests.cs # New
+├── AccessTests.cs, SessionTests.cs      # New
+├── LocalStack.cs                        # New: addresses and test settings
 ├── AccessibilityTests.cs                  # Changed: HTTPS, new pages, Keycloak pages
 └── BrowseRestaurantsTests.cs              # Changed: goes through the gateway over HTTPS
 
@@ -115,12 +117,12 @@ load/gateway.js                            # Changed: HTTPS
 ## Build Order
 
 1. **Contracts**: copy the OpenAPI files into `api/`.
-2. **Foundation**: setup script, Keycloak with its database and realm, Redis, HTTPS, and the gateway serving the app. Check the standard sign-in pages with axe here, before anything depends on them.
+2. **Foundation**: setup script, Keycloak with its database and realm, Redis, HTTPS, and the gateway serving the app. Check the standard sign-in pages with axe here, before anything depends on them. Then amend the constitution.
 3. **Story 1**: sign in, session, sign out, `/api/v1/me` in Ordering, header and account page.
 4. **Story 2**: registration.
 5. **Story 3**: role guards, no-access page, CSRF and token refusals.
 6. **Story 4**: renewal, time limits, ended and unavailable sessions.
-7. **Finish**: end-to-end, accessibility, load and ZAP over HTTPS, the constitution amendment, and documentation (README, CONTRIBUTING, folder structure, `api/README.md`, Postman).
+7. **Finish**: end-to-end, accessibility, load and ZAP over HTTPS, and documentation (README, CONTRIBUTING, folder structure, `api/README.md`, Postman).
 
 ## Risks
 

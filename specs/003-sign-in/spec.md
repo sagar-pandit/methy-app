@@ -143,7 +143,7 @@ A user who is active is not interrupted. A user whose session has ended is told 
 
 - **FR-016**: All traffic between users and Methy, including sign-in pages, MUST use HTTPS, and plain HTTP requests MUST NOT be served content. Traffic between Methy's own parts inside the local stack MAY stay unencrypted, and that traffic MUST NOT be reachable from other machines
 - **FR-017**: The app and all its requests MUST be served from one address, through the gateway
-- **FR-018**: When this feature is complete, the temporary plain-HTTP exception in the project constitution (Principle V) MUST be replaced by the rule in FR-016
+- **FR-018**: Before any sign-in code is merged, and once HTTPS works, the temporary plain-HTTP exception in the project constitution (Principle V) MUST be replaced by the rule in FR-016
 - **FR-019**: The project's existing automated checks (end-to-end, accessibility, security scan and load test) MUST keep passing over secure connections
 
 **Quality**

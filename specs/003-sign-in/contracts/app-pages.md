@@ -32,6 +32,7 @@ Name, email address and roles from `GET /api/v1/me`, with the shared loading and
 
 ## Behaviour
 
+- A sign-in attempt that has expired starts again once. Only a second failure shows `/sign-in-problem`.
 - On a 401 from any `/api` request, the app reloads the session and, if it has ended, sends the user to sign in and back to the same page.
 - The app keeps no token, password or session value in browser storage.
 - Sign out submits a form to `/auth/logout` with the value of the `XSRF-TOKEN` cookie in `__RequestVerificationToken`.
