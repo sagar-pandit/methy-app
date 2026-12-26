@@ -32,6 +32,7 @@ public sealed class Shop : IAsyncDisposable
 
     public static readonly Guid Restaurant = new("10000000-0000-0000-0000-000000000001");
     public static readonly Guid Dosa = new("20000000-0000-0000-0000-000000000001");
+    private const string Staff = "vikram";
 
     private readonly Dictionary<string, string?> _broker;
     private readonly string _orderingDatabase;
@@ -95,6 +96,24 @@ public sealed class Shop : IAsyncDisposable
         _running.Add(factory);
     }
 
+    /// <summary>Catalog's news that a person works at the restaurant.</summary>
+    public async Task AnnounceStaffAsync()
+    {
+        await PublishAsync(new StaffChanged(Staff, Restaurant, 1, IsActive: true));
+        await ContainerStack.EventuallyAsync(
+            () => OrderingAsync(database => database.Staff.AnyAsync()), "the staff link is copied");
+    }
+
+    /// <summary>What the restaurant says about an order: accept, reject or ready.</summary>
+    public async Task<HttpStatusCode> AnswerAsync(Guid order, string answer)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/staff/orders/{order}/{answer}");
+        request.Headers.Authorization = new AuthenticationHeaderValue(
+            "Bearer", TestTokens.Create(subject: Staff, roles: ["restaurant-staff"]));
+        using var response = await Customer.SendAsync(request, TestContext.Current.CancellationToken);
+        return response.StatusCode;
+    }
+
     /// <summary>Stops every copy of Ordering, as a restart does.</summary>
     public async Task StopOrderingAsync()
     {
@@ -105,6 +124,17 @@ public sealed class Shop : IAsyncDisposable
         }
 
         _ordering.Clear();
+    }
+
+    public async Task StopPaymentAsync()
+    {
+        foreach (var factory in _running.OfType<WebApplicationFactory<PaymentApp::Program>>().ToList())
+        {
+            await factory.DisposeAsync();
+            _running.Remove(factory);
+        }
+
+        _payment.Clear();
     }
 
     /// <summary>Catalog's news of one open restaurant that sells dosa.</summary>

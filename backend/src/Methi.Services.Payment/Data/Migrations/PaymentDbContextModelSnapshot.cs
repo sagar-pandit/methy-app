@@ -100,6 +100,15 @@ namespace Methi.Services.Payment.Data.Migrations
                     b.Property<bool>("Attempted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("CaptureAttempted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CaptureRefused")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CaptureRequested")
+                        .HasColumnType("bit");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("datetimeoffset");
 

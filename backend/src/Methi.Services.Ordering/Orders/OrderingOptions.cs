@@ -11,6 +11,9 @@ public class OrderingOptions
     /// <summary>How long the restaurant may take to respond.</summary>
     public TimeSpan RestaurantTimeLimit { get; set; } = TimeSpan.FromMinutes(8);
 
+    /// <summary>How long taking the money may take before an administrator is alerted.</summary>
+    public TimeSpan CaptureTimeLimit { get; set; } = TimeSpan.FromMinutes(5);
+
     /// <summary>How often the worker looks for orders whose time is up.</summary>
     public TimeSpan Poll { get; set; } = TimeSpan.FromSeconds(1);
 }

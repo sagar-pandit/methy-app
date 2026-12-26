@@ -18,5 +18,8 @@ public static class Admin
         admin.MapGet("/cities", ManageCities.ListAsync);
         admin.MapPost("/cities", ManageCities.AddAsync);
         admin.MapPatch("/cities/{cityId:guid}", ManageCities.ChangeAsync);
+        admin.MapGet("/restaurants/{restaurantId:guid}/staff", ManageStaff.ListAsync);
+        admin.MapPost("/restaurants/{restaurantId:guid}/staff", ManageStaff.AddAsync);
+        admin.MapDelete("/restaurants/{restaurantId:guid}/staff/{userId}", ManageStaff.RemoveAsync);
     }
 }

@@ -20,6 +20,9 @@ export const PAYMENT_METHODS = [
   { token: 'tok_decline', name: 'Declines' },
   { token: 'tok_late', name: 'Answers late' },
   { token: 'tok_no_answer', name: 'Never answers' },
+  { token: 'tok_capture_fail', name: 'Cannot be charged' },
+  { token: 'tok_capture_late', name: 'Charged, answers late' },
+  { token: 'tok_capture_silent', name: 'Charging never answers' },
 ];
 
 function required(...validators: ReturnType<typeof Validators.pattern>[]) {

@@ -3,6 +3,9 @@
 Starts with the order in `AwaitingRestaurant`. Decision:
 [ADR-004](../adr-004-order-saga-and-payment.md).
 
+Built by [spec 006](../../../specs/006-restaurant-orders/spec.md), except the reminder, "cannot
+complete" with its refund, and the driver search.
+
 ```mermaid
 flowchart TD
   A["Restaurant sees the new order"] --> B{"Response before deadline?<br/>(one reminder is sent)"}

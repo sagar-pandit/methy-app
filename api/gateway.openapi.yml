@@ -7,7 +7,7 @@ info:
     Browsers hold only session cookies. A state-changing request with a session
     needs the X-XSRF-TOKEN header, or a __RequestVerificationToken form field.
     Each visitor can make a limited number of requests.
-  version: '0.6.0'
+  version: '0.7.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -26,6 +26,8 @@ tags:
     description: The signed-in customer's basket
   - name: Orders
     description: Placing and following orders
+  - name: Staff orders
+    description: The orders of the caller's restaurant, for its staff
   - name: Administration
     description: Changing menus, for administrators
 paths:
@@ -761,6 +763,8 @@ paths:
                 properties:
                   restaurants:
                     type: integer
+                  staff:
+                    type: integer
         '401':
           $ref: '#/components/responses/SignInRequired'
         '403':
@@ -918,6 +922,342 @@ paths:
           $ref: '#/components/responses/SignInUnavailable'
         '504':
           $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/staff/orders:
+    get:
+      summary: Orders of the caller's restaurant
+      description: Orders of the caller's restaurant.
+      operationId: listRestaurantOrders
+      tags: [Staff orders]
+      security:
+        - session: []
+      parameters:
+        - name: status
+          in: query
+          description: Waiting orders come oldest first, the others newest first
+          schema:
+            type: string
+            default: AwaitingRestaurant
+            enum: [AwaitingRestaurant, Capturing, Preparing, Ready, Cancelled]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10000
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: One page of orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrderPage'
+        '400':
+          description: Unknown status or page out of range
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant, or the request lacks a valid token against forged requests
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/staff/orders/{orderId}:
+    get:
+      summary: One order of the caller's restaurant
+      description: One order of the caller's restaurant.
+      operationId: getRestaurantOrder
+      tags: [Staff orders]
+      security:
+        - session: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant, or the request lacks a valid token against forged requests
+        '404':
+          description: No such order at the caller's restaurant
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/staff/orders/{orderId}/accept:
+    post:
+      summary: Accept a waiting order
+      description: Accept a waiting order.
+      operationId: acceptOrder
+      tags: [Staff orders]
+      security:
+        - session: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant, or the request lacks a valid token against forged requests
+        '404':
+          description: No such order at the caller's restaurant
+        '409':
+          description: '`code` is `order-changed`: the order is no longer in a state for this'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/staff/orders/{orderId}/reject:
+    post:
+      summary: Reject a waiting order
+      description: Reject a waiting order.
+      operationId: rejectOrder
+      tags: [Staff orders]
+      security:
+        - session: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant, or the request lacks a valid token against forged requests
+        '404':
+          description: No such order at the caller's restaurant
+        '409':
+          description: '`code` is `order-changed`: the order is no longer in a state for this'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/staff/orders/{orderId}/ready:
+    post:
+      summary: Mark a preparing order ready
+      description: Mark a preparing order ready.
+      operationId: markOrderReady
+      tags: [Staff orders]
+      security:
+        - session: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant, or the request lacks a valid token against forged requests
+        '404':
+          description: No such order at the caller's restaurant
+        '409':
+          description: '`code` is `order-changed`: the order is no longer in a state for this'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/admin/restaurants/{restaurantId}/staff:
+    get:
+      summary: List the active staff of a restaurant
+      description: List the active staff of a restaurant.
+      operationId: listStaff
+      tags: [Administration]
+      security:
+        - session: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Active staff, by name
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffList'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such restaurant
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+    post:
+      summary: Add a person as staff
+      description: Add a person as staff.
+      operationId: addStaff
+      tags: [Administration]
+      security:
+        - session: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffMember'
+      responses:
+        '201':
+          description: The person is now staff
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+        '400':
+          description: Missing or too long user id or name
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such active restaurant
+        '409':
+          description: The person is already staff somewhere
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/admin/restaurants/{restaurantId}/staff/{userId}:
+    delete:
+      summary: Remove a person from a restaurant's staff
+      description: Remove a person from a restaurant's staff.
+      operationId: removeStaff
+      tags: [Administration]
+      security:
+        - session: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        '204':
+          description: Removed, or already removed
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No record of this person at this restaurant, also after they moved to another
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
   /health:
     get:
       summary: Health check
@@ -1024,6 +1364,75 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    StaffOrder:
+      type: object
+      required: [id, status, total, placedAt, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [AwaitingRestaurant, Capturing, Preparing, Ready, Cancelled]
+        total:
+          type: number
+        placedAt:
+          type: string
+          format: date-time
+        respondBy:
+          type: string
+          format: date-time
+          nullable: true
+          description: Only while the order waits for the restaurant
+        cancellationReason:
+          type: string
+          nullable: true
+          enum: [RestaurantRejected, RestaurantDidNotRespond, PaymentCaptureFailed]
+        items:
+          type: array
+          items:
+            type: object
+            required: [name, unitPrice, quantity]
+            properties:
+              name:
+                type: string
+              unitPrice:
+                type: number
+              quantity:
+                type: integer
+    StaffOrderPage:
+      type: object
+      required: [items, page, pageSize, totalCount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffOrder'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+    StaffMember:
+      type: object
+      required: [userId, name]
+      properties:
+        userId:
+          type: string
+          maxLength: 100
+          description: The account identifier from the sign-in system
+        name:
+          type: string
+          maxLength: 100
+    StaffList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffMember'
     City:
       type: object
       required: [id, name]
@@ -1380,10 +1789,7 @@ components:
           pattern: ^tok_[a-z_]+$
     OrderStatus:
       type: string
-      enum:
-        - PendingPayment
-        - AwaitingRestaurant
-        - Cancelled
+      enum: [PendingPayment, AwaitingRestaurant, Capturing, Preparing, Ready, Cancelled]
     OrderSummary:
       type: object
       required:
@@ -1435,8 +1841,12 @@ components:
               type: string
               nullable: true
               enum:
-                - PaymentDeclined
-                - PaymentTimedOut
-                - RestaurantDidNotRespond
+                [
+                  PaymentDeclined,
+                  PaymentTimedOut,
+                  RestaurantDidNotRespond,
+                  RestaurantRejected,
+                  PaymentCaptureFailed,
+                ]
             paymentReleased:
               type: boolean

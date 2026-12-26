@@ -102,4 +102,38 @@ describe('OrderDetailsPage', () => {
     await wait();
     http.verify();
   });
+
+  it('follows an accepted order until it is ready, and stops', async () => {
+    await show(order({ status: 'Capturing' }));
+    expect(state()).toBe('Accepted, taking payment');
+
+    await wait();
+    await answer(order({ status: 'Preparing' }));
+    expect(state()).toBe('Being prepared');
+
+    await wait();
+    await answer(order({ status: 'Ready' }));
+    expect(state()).toBe('Ready');
+
+    await wait();
+    http.verify();
+  });
+
+  it('says that a rejected order is not charged', async () => {
+    const cancellationReason = 'RestaurantRejected';
+    await show(order({ status: 'Cancelled', cancellationReason, paymentReleased: true }));
+
+    expect(element.textContent).toContain('could not take your order');
+    expect(element.textContent).toContain('has been released');
+    expect(element.textContent).not.toContain('back in your basket');
+  });
+
+  it('says that the items are back after a failed capture', async () => {
+    const cancellationReason = 'PaymentCaptureFailed';
+    await show(order({ status: 'Cancelled', cancellationReason }));
+
+    expect(element.textContent).toContain('We could not take your payment.');
+    expect(element.textContent).toContain('back in your basket');
+    expect(element.textContent).toContain('is being released');
+  });
 });

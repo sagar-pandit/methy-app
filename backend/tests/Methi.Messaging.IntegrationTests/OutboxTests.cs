@@ -73,6 +73,26 @@ public class OutboxTests(ContainerStack stack)
         await SentAsync(service);
     }
 
+    [Fact]
+    public async Task Every_new_message_has_a_queue_that_takes_it()
+    {
+        await using var service = await StartAsync();
+        var order = Guid.NewGuid();
+        var restaurant = Guid.NewGuid();
+
+        await service.SaveAsync(database =>
+        {
+            database.AddToOutbox(new StaffChanged("vikram", restaurant, 1, true));
+            database.AddToOutbox(new CapturePayment(order));
+            database.AddToOutbox(new PaymentCaptured(order));
+            database.AddToOutbox(new CaptureFailed(order));
+            database.AddToOutbox(new OrderConfirmed(order, restaurant));
+            database.AddToOutbox(new OrderReady(order, restaurant));
+        });
+
+        await SentAsync(service);
+    }
+
     private async Task<TestService> StartAsync() =>
         await TestService.StartAsync(await stack.NewBrokerAsync(), stack.NewDatabase(), consume: false);
 

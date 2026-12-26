@@ -1,0 +1,100 @@
+# Additions to api/ordering-service.openapi.yml (0.5.0). Role restaurant-staff and an active link.
+openapi: '3.0.3'
+info:
+  title: Ordering staff additions
+  version: '0.5.0'
+paths:
+  /api/v1/staff/orders:
+    get:
+      summary: Orders of the caller's restaurant
+      parameters:
+        - name: status
+          in: query
+          description: Waiting orders come oldest first, the others newest first
+          schema: { type: string, default: AwaitingRestaurant, enum: [AwaitingRestaurant, Capturing, Preparing, Ready, Cancelled] }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 10000, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: One page
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, pageSize, totalCount]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/StaffOrder' } }
+                  page: { type: integer }
+                  pageSize: { type: integer }
+                  totalCount: { type: integer }
+        '400': { description: Unknown status or page out of range }
+        '401': { description: Not signed in }
+        '403': { description: Not staff of any restaurant }
+  /api/v1/staff/orders/{orderId}:
+    get:
+      summary: One order
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200': { $ref: '#/components/responses/Order' }
+        '401': { description: Not signed in }
+        '403': { description: Not staff of any restaurant }
+        '404': { description: No such order at the caller's restaurant }
+  /api/v1/staff/orders/{orderId}/accept:
+    post:
+      summary: Accept a waiting order
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200': { $ref: '#/components/responses/Order' }
+        '401': { description: Not signed in }
+        '403': { description: Not staff of any restaurant }
+        '404': { description: No such order at the caller's restaurant }
+        '409': { description: 'code `order-changed`, the order can no longer be accepted' }
+  /api/v1/staff/orders/{orderId}/reject:
+    post:
+      summary: Reject a waiting order
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200': { $ref: '#/components/responses/Order' }
+        '401': { description: Not signed in }
+        '403': { description: Not staff of any restaurant }
+        '404': { description: No such order at the caller's restaurant }
+        '409': { description: 'code `order-changed`' }
+  /api/v1/staff/orders/{orderId}/ready:
+    post:
+      summary: Mark a preparing order ready
+      parameters: [{ $ref: '#/components/parameters/OrderId' }]
+      responses:
+        '200': { $ref: '#/components/responses/Order' }
+        '401': { description: Not signed in }
+        '403': { description: Not staff of any restaurant }
+        '404': { description: No such order at the caller's restaurant }
+        '409': { description: 'code `order-changed`' }
+components:
+  parameters:
+    OrderId: { name: orderId, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Order:
+      description: The order as it is now
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/StaffOrder' }
+  schemas:
+    StaffOrder:
+      type: object
+      required: [id, status, total, placedAt, items]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [AwaitingRestaurant, Capturing, Preparing, Ready, Cancelled] }
+        total: { type: number }
+        placedAt: { type: string, format: date-time }
+        respondBy: { type: string, format: date-time, nullable: true, description: Only while waiting }
+        cancellationReason: { type: string, nullable: true, enum: [RestaurantRejected, RestaurantDidNotRespond, PaymentCaptureFailed] }
+        items:
+          type: array
+          items:
+            type: object
+            required: [name, unitPrice, quantity]
+            properties:
+              name: { type: string }
+              unitPrice: { type: number }
+              quantity: { type: integer }

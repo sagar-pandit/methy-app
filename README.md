@@ -169,15 +169,26 @@ exist yet. After changing it, run `./scripts/reset.ps1`.
 Sign in as `customer@methi.local`, add dishes from an open restaurant, and check out. Payment is
 pretended: choose what the test payment method does.
 
-| Test method   | What happens                                                 |
-| ------------- | ------------------------------------------------------------ |
-| Approves      | The order waits for the restaurant within seconds            |
-| Declines      | The order is cancelled and the items go back into the basket |
-| Answers late  | The answer comes on the second try, about a minute later     |
-| Never answers | The order is cancelled after 5 minutes                       |
+| Test method            | What happens                                                         |
+| ---------------------- | -------------------------------------------------------------------- |
+| Approves               | The order waits for the restaurant within seconds                    |
+| Declines               | The order is cancelled and the items go back into the basket         |
+| Answers late           | The answer comes on the second try, about a minute later             |
+| Never answers          | The order is cancelled after 5 minutes                               |
+| Cannot be charged      | Accepted, then cancelled and the items go back into the basket       |
+| Charged, answers late  | Accepted; preparation starts after about a minute                    |
+| Charging never answers | Accepted, stays "taking payment"; an error is logged after 5 minutes |
 
 An order that the restaurant does not answer is cancelled after 8 minutes and the held money is
-released. Restaurants cannot answer yet, so every approved order ends this way.
+released.
+
+Restaurant staff answer orders with requests; there is no staff screen yet. The sample user
+`staff@methi.local` is linked to the Spice Garden in Pune. They list the waiting orders
+(`GET /api/v1/staff/orders`), accept or reject one, and mark an accepted one ready. The money is taken
+when the order is accepted, and only then. An administrator adds and removes staff under
+`/api/v1/admin/restaurants/{restaurantId}/staff`, using the person's account id from Keycloak; the
+`restaurant-staff` role is given in Keycloak. See
+[the quickstart](specs/006-restaurant-orders/quickstart.md).
 
 Every restaurant belongs to a city, and delivery is only within it. As `admin@methi.local`, cities,
 prices, availability and opening hours can be changed while the system runs; see
