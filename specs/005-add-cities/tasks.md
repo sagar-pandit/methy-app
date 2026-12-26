@@ -71,8 +71,13 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 
 ## Phase 6: Polish
 
-- [ ] T028 [P] Update the Catalog and Ordering rows and city data in `docs/architecture/target-architecture.md` and `docs/architecture/flows/02-browse-restaurants.md`, and add the new requests to `postman/`
+- [X] T028 [P] Update the Catalog and Ordering rows and city data in `docs/architecture/target-architecture.md` and `docs/architecture/flows/02-browse-restaurants.md`, and add the new requests to `postman/`
 - [ ] T029 Run `quickstart.md`, including the upgrade from `main` and the timing of the city requests (SC-002), then the full backend, frontend and E2E tests, Spectral on `api/`, and check coverage stays at 70% or more
+
+**T029 is open.** Done: the upgrade from `main`, the timing (95th percentile 3 ms for cities, 7 ms
+for a city's restaurants, called on Catalog directly), Spectral, oasdiff, coverage (96.5% of lines)
+and the frontend tests. Not run, because Keycloak comes from `quay.io`, which the cloud environment
+blocks: the 26 gateway integration tests, the E2E tests and the full Compose stack.
 
 ## Dependencies
 
