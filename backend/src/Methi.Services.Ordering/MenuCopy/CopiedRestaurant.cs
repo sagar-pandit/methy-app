@@ -12,6 +12,9 @@ public class CopiedRestaurant
     public required string AddressLine { get; set; }
     public required string City { get; set; }
     public required string Pincode { get; set; }
+
+    /// <summary>Other names of the city, which a delivery address may use.</summary>
+    public List<string> CityAliases { get; set; } = [];
     public bool IsActive { get; set; }
     public List<CopiedOpeningPeriod> OpeningPeriods { get; } = [];
 }

@@ -46,15 +46,15 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 
 **Independent test**: one basket, checked out to its own city, an alternative name and another city.
 
-- [ ] T017 [P] [US2] Add unit tests for the rule (case, spaces, alternative name, other city) in `tests/Methi.Services.Ordering.Tests/CheckoutRulesTests.cs`
-- [ ] T018 [P] [US2] Add refusal tests in `tests/Methi.Services.Ordering.IntegrationTests/CheckoutRefusalTests.cs` (no order, no payment command, basket kept, repeat of an accepted checkout unchanged) and copy tests in `MenuCopyTests.cs` (aliases copied; a message without the field is accepted)
-- [ ] T019 [P] [US2] Add the `delivery-city-mismatch` case to `frontend/methi-app/src/app/features/checkout/checkout.page.spec.ts`, checking the entered values stay
-- [ ] T020 [US2] Add optional `CityAliases` to `RestaurantChanged` in `backend/src/Methi.Messaging/Contracts/MenuMessages.cs`, validating up to 5 entries of 1 to 100 characters
-- [ ] T021 [US2] Send the alternative names from `Catalog/Publishing/MenuSnapshots.cs` and cover them in `tests/Methi.Services.Catalog.IntegrationTests/RepublishTests.cs`
-- [ ] T022 [US2] Add `CityAliases` to `Ordering/MenuCopy/CopiedRestaurant.cs` and `RestaurantChangedHandler.cs`, with an EF migration in `Ordering/Data/Migrations/` (`data-model.md` `CopiedRestaurant.CityAliases`)
-- [ ] T023 [US2] Refuse with `delivery-city-mismatch` in `Ordering/Orders/CheckoutRules.cs` (research R5) returning the restaurant's `city` in the problem through `Ordering/Orders/CheckoutResult.cs` and `PlaceOrder.cs`
-- [ ] T024 [P] [US2] Add the message from `contracts/changes.md` to `frontend/methi-app/src/app/features/checkout/refusal.ts`
-- [ ] T025 [US2] In `e2e/Tests/OrderingTests.cs`, type the chosen restaurant's city and PIN code at checkout instead of "Chennai"
+- [X] T017 [P] [US2] Add unit tests for the rule (case, spaces, alternative name, other city) in `tests/Methi.Services.Ordering.Tests/CheckoutRulesTests.cs`
+- [X] T018 [P] [US2] Add refusal tests in `tests/Methi.Services.Ordering.IntegrationTests/CheckoutRefusalTests.cs` (no order, no payment command, basket kept, repeat of an accepted checkout unchanged) and copy tests in `MenuCopyTests.cs` (aliases copied; a message without the field is accepted)
+- [X] T019 [P] [US2] Add the `delivery-city-mismatch` case to `frontend/methi-app/src/app/features/checkout/checkout.page.spec.ts`, checking the entered values stay
+- [X] T020 [US2] Add optional `CityAliases` to `RestaurantChanged` in `backend/src/Methi.Messaging/Contracts/MenuMessages.cs`, validating up to 5 entries of 1 to 100 characters
+- [X] T021 [US2] Send the alternative names from `Catalog/Publishing/MenuSnapshots.cs` and cover them in `tests/Methi.Services.Catalog.IntegrationTests/RepublishTests.cs`
+- [X] T022 [US2] Add `CityAliases` to `Ordering/MenuCopy/CopiedRestaurant.cs` and `RestaurantChangedHandler.cs`, with an EF migration in `Ordering/Data/Migrations/` (`data-model.md` `CopiedRestaurant.CityAliases`)
+- [X] T023 [US2] Refuse with `delivery-city-mismatch` in `Ordering/Orders/CheckoutRules.cs` (research R5) returning the restaurant's `city` in the problem through `Ordering/Orders/CheckoutResult.cs` and `PlaceOrder.cs`
+- [X] T024 [P] [US2] Add the message from `contracts/changes.md` to `frontend/methi-app/src/app/features/checkout/refusal.ts`
+- [X] T025 [US2] In `e2e/Tests/OrderingTests.cs`, type the chosen restaurant's city and PIN code at checkout instead of "Chennai"
 
 **Checkpoint**: stories 1 and 2 work.
 

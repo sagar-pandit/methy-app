@@ -37,7 +37,8 @@ public static class PlaceOrder
         result.Code,
         Title(result.Code),
         result.Code == "key-reused" ? StatusCodes.Status422UnprocessableEntity : StatusCodes.Status409Conflict,
-        result.Items);
+        result.Items,
+        result.City);
 
     private static string Title(string code) => code switch
     {
@@ -48,6 +49,7 @@ public static class PlaceOrder
         "restaurant-closed" => "This restaurant is closed now.",
         "item-unavailable" => "An item in your basket is not available.",
         "price-changed" => "Prices have changed.",
+        "delivery-city-mismatch" => "This restaurant does not deliver to that city.",
         _ => "This key has already placed a different order.",
     };
 }

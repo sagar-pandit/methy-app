@@ -46,7 +46,8 @@ public static class MenuSnapshots
         restaurant.Pincode,
         restaurant.IsActive,
         [.. restaurant.OpeningPeriods.Select(period =>
-            new OpeningPeriodData(period.Day, period.OpensAt, period.ClosesAt))]);
+            new OpeningPeriodData(period.Day, period.OpensAt, period.ClosesAt))],
+        restaurant.City.AlternativeNames);
 
     public static MenuItemData ToData(this MenuItem item) =>
         new(item.Id, item.Version, item.Name, item.Price, item.IsAvailable, item.IsActive);

@@ -186,6 +186,19 @@ describe('CheckoutPage', () => {
     expect(alert()).toContain(words);
   });
 
+  it('names the city the restaurant delivers in, and keeps what was entered', async () => {
+    await show(basket());
+    const city = element.querySelector<HTMLInputElement>('input[formcontrolname="city"]')!;
+    const entered = city.value;
+
+    await answer(placeOrder(), 409, { code: 'delivery-city-mismatch', city: 'Mumbai' });
+    http.expectOne('/api/v1/basket').flush(basket());
+    await fixture.whenStable();
+
+    expect(alert()).toContain('delivers only in Mumbai');
+    expect(city.value).toBe(entered);
+  });
+
   it('asks for the details to be checked after a refused request', async () => {
     await show(basket());
 
