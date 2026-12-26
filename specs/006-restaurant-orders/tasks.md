@@ -80,8 +80,8 @@ Blocks every story: messages, queues, staff copy and access, new order fields.
 
 - [X] T038 [P] Add accessibility cases for the new states and reasons in `e2e/Tests/AccessibilityTests.Ordering.cs`
 - [X] T039 [P] Update `README.md`, `docs/architecture/flows/06-restaurant-capture-and-kitchen.md`, `docs/architecture/target-architecture.md` (build status) and the Postman collection
-- [ ] T040 Run `quickstart.md` including the upgrade and SC-002 and SC-005 timing, all backend, frontend and E2E tests, both `dotnet format` checks, Spectral, and confirm coverage of 70% or more
-  - Done: backend, frontend and order accessibility tests, format checks, Spectral, coverage (backend 96.7%, frontend 98%). Open: the quickstart on the local stack with the SC-002 and SC-005 timing, the other E2E tests and the 26 gateway tests with Keycloak, which need `quay.io`
+- [X] T040 Run `quickstart.md` including the upgrade and SC-002 and SC-005 timing, all backend, frontend and E2E tests, both `dotnet format` checks, Spectral, and confirm coverage of 70% or more
+  - Done before the merge: backend, frontend and order accessibility tests, format checks, Spectral, coverage (backend 96.7%, frontend 98%). Done on `main` at `f14b1c3`: all 12 quickstart scenarios on the local stack, SC-002 (95th percentile 1.1 s over 20 accepts), SC-005 (under 1 s), 83 E2E tests, all backend tests including the 26 gateway tests with Keycloak, and 190 frontend tests. The certificate and secrets were set up by hand, so `scripts/setup.ps1` was not run
 
 ## Dependencies
 
