@@ -66,7 +66,7 @@ Blocks every story.
 ## Phase 8: Polish
 
 - [X] T025 [P] Update `README.md`, `api/README.md`, `docs/architecture/flows/03-menu-and-staff-changes.md` (staff do not change the address or staff links), `docs/architecture/target-architecture.md` (build status) and `postman/methi-gateway.postman_collection.json`
-- [ ] T026 Run all backend tests, both `dotnet format` checks, `npm run format:check`, Spectral, coverage of 70% or more, and `quickstart.md` on the local stack with the SC-002 timing
+- [X] T026 Run all backend tests, both `dotnet format` checks, `npm run format:check`, Spectral, coverage of 70% or more, and `quickstart.md` on the local stack with the SC-002 timing
 
 ## Dependencies
 
