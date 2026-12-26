@@ -37,6 +37,8 @@ public partial class AccessibilityTests
 
         await page.PressWithKeyboardAsync("Add to basket: Family Thali");
         await Expect(page.GetByRole(AriaRole.Dialog)).ToContainTextAsync("Replace your basket?");
+        // The dialog's text is there before it has faded in.
+        await Expect(page.Locator(".mat-mdc-dialog-inner-container")).ToHaveCSSAsync("opacity", "1");
 
         await ExpectNoViolationsAsync(page);
     }

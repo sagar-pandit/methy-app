@@ -230,6 +230,10 @@ public partial class AccessibilityTests : IAsyncLifetime
 
     private static async Task ExpectNoViolationsAsync(IPage page)
     {
+        // Something half faded in has too little contrast for that moment. A spinner never finishes.
+        await page.WaitForFunctionAsync("() => document.getAnimations().every(animation => "
+            + "animation.playState === 'finished' || animation.effect.getTiming().iterations === Infinity)");
+
         var result = await page.RunAxe(WcagRules);
 
         Assert.Empty(result.Violations.Select(violation => $"{violation.Id}: {violation.Help}"));
