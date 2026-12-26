@@ -16,6 +16,7 @@
 - Q: How is the list of cities managed? → A: Administrators can add cities
 - Q: Is a city required to list restaurants? → A: Yes, in a new version of the list. The current version stays unchanged, so the current app keeps working
 - Q: Should the current checkout page explain a city rejection in this feature? → A: Yes, only that message. The city picker and other screens come later
+- Q: Should checkout accept other spellings of a city, such as "Bangalore" for "Bengaluru"? → A: Yes. A city can have alternative names, which administrators set when adding it
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -54,6 +55,7 @@ A customer cannot place an order to be delivered in a different city from the re
 2. **Given** the same basket, **When** the delivery city is "pune" with extra spaces around it, **Then** the city is accepted
 3. **Given** the current checkout page, **When** checkout is rejected for the city, **Then** it says delivery must be in the restaurant's city, and the customer can correct the city and place the order
 4. **Given** orders placed before this feature, **When** the customer views them, **Then** they are unchanged
+5. **Given** a basket from a restaurant in Bengaluru, **When** the delivery city is "Bangalore", **Then** the city is accepted and the order keeps what the customer typed
 
 ---
 
@@ -71,13 +73,14 @@ An administrator adds a new city and can turn a city off or on.
 2. **Given** a city called "Pune", **When** an administrator adds "pune", **Then** it is rejected as already existing
 3. **Given** a city with active restaurants, **When** an administrator deactivates it, **Then** it is rejected and nothing changes
 4. **Given** a city without active restaurants, **When** an administrator deactivates it, **Then** it leaves the city list, and reactivating it brings it back
-5. **Given** someone who is not an administrator, **When** they try to add or change a city, **Then** they are refused
+5. **Given** an administrator, **When** they add a city with an alternative name already used by another city, **Then** it is rejected and nothing is created
+6. **Given** someone who is not an administrator, **When** they try to add or change a city, **Then** they are refused
 
 ### Edge Cases
 
 - **Two administrators add the same city at once**: only one city is created.
 - **Blank or overlong city name**: rejected, naming the invalid value. The limit is 100 characters.
-- **Other spellings**: "Bangalore" does not match "Bengaluru" and is rejected at checkout.
+- **Unknown spellings**: a spelling that is not the city's name or one of its alternative names, such as a typing mistake, is rejected at checkout.
 - **Deactivating an already inactive city, or activating an active one**: succeeds and changes nothing.
 - **Repeated checkout**: repeating an accepted checkout still returns the same order.
 - **Page beyond the end of a city's list**: an empty result, as in 002.
@@ -96,13 +99,14 @@ An administrator adds a new city and can turn a city off or on.
 
 **Delivery**
 
-- **FR-006**: Checkout MUST be rejected when the delivery city differs from the restaurant's city, ignoring letter case and surrounding spaces, with a reason the customer can act on
+- **FR-006**: Checkout MUST be rejected when the delivery city is neither the restaurant's city name nor one of its alternative names, ignoring letter case and surrounding spaces, with a reason the customer can act on
 - **FR-006a**: The current checkout page MUST show that reason in words, keeping what the customer entered
 - **FR-007**: A rejection for the city MUST leave the basket unchanged and create no order or money hold
 
 **Administration**
 
 - **FR-008**: Administrators MUST be able to add a city with a name of 1 to 100 characters, unique ignoring letter case and surrounding spaces
+- **FR-008a**: Administrators MUST be able to give a new city up to 5 alternative names of 1 to 100 characters. No name or alternative name may belong to two cities
 - **FR-009**: Administrators MUST be able to deactivate and reactivate a city. Deactivation MUST be refused while the city has active restaurants
 - **FR-010**: Only administrators MUST be able to add or change cities
 
@@ -114,14 +118,14 @@ An administrator adds a new city and can turn a city off or on.
 
 ### Key Entities
 
-- **City**: A place Methi serves, in India. Has a unique name and an active flag.
+- **City**: A place Methi serves, in India. Has a name, optional alternative names and an active flag. Names are unique across cities.
 - **Restaurant**: Now belongs to one city instead of holding a city name as free text.
 
 ### Out of Scope
 
 - New screens, including a city picker
 - Countries, states and country selection
-- Renaming, merging or deleting cities, and alternative spellings
+- Renaming, merging or deleting cities, changing alternative names after a city is added, and guessing at typing mistakes
 - Adding restaurants or moving them between cities, so a newly added city stays empty for now
 - Delivery areas, distances and PIN code checks
 - Removing the current version of the restaurant list
@@ -133,7 +137,7 @@ An administrator adds a new city and can turn a city off or on.
 
 - **SC-001**: With the sample data, the city lists together contain every active restaurant exactly once
 - **SC-002**: On the local environment, 95% of city and city restaurant requests are answered within 1 second
-- **SC-003**: No order is created with a delivery city that differs from the restaurant's city
+- **SC-003**: No order is created with a delivery city that is not the restaurant's city or one of its alternative names
 - **SC-004**: An added or reactivated city is visible in the city list on the next request
 - **SC-005**: All existing browsing, sign-in and ordering tests pass with unchanged behaviour, apart from test data whose delivery city does not match
 - **SC-006**: 100% of attempts to change cities without the administrator role are refused
@@ -141,7 +145,8 @@ An administrator adds a new city and can turn a city off or on.
 ## Assumptions
 
 - **India only**: no country is stored or chosen. All cities use India time, as in 002.
-- **Starting cities**: the 11 cities already in the sample data.
+- **Starting cities**: the 11 cities already in the sample data. Alternative names: Bangalore (Bengaluru), Bombay (Mumbai), Calcutta (Kolkata), Madras (Chennai), Cochin (Kochi), Poona (Pune) and New Delhi (Delhi). They work for existing restaurants without manual steps.
+- **Same name in two states**: not supported, because states are not stored.
 - **City names**: in English.
 - **Current app**: its checkout page is not redesigned here. Without the new message it would wrongly say the order could not be confirmed.
 - **Design documents**: `docs/architecture/target-architecture.md` applies. If it conflicts with this spec, the design wins.
