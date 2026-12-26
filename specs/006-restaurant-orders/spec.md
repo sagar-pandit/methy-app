@@ -8,6 +8,12 @@
 
 **Input**: User description: "Restaurant order API, spec 006. Use specs/006-restaurant-orders/brief.md as the input." The brief: restaurant staff accept or reject paid orders, the money is taken on acceptance, and food is marked ready. Backend and contracts first; staff screens come later.
 
+## Clarifications
+
+### Session 2026-12-26
+
+- Q: If staff send the same answer again for an order, should the repeat succeed? → A: Yes. It returns the order's current state and does nothing more; a different answer is still refused.
+
 ## User Scenarios & Testing _(mandatory)_
 
 Restaurant staff and administrators use the system's interface directly in this feature, without
@@ -47,7 +53,8 @@ customer told the restaurant declined it.
 
 1. **Given** a waiting order, **When** staff reject it, **Then** it is cancelled, the money hold is released and no money is taken
 2. **Given** a rejected order, **When** the customer views it, **Then** they see that the restaurant declined it and, once confirmed, that the payment was released
-3. **Given** an order that is no longer waiting, **When** staff accept or reject it, **Then** the answer is refused and the current state is given
+3. **Given** an order that is no longer waiting, **When** staff send an answer it has not already had, **Then** it is refused and the current state is given
+4. **Given** an order already accepted or rejected by staff, **When** the same answer is sent again, **Then** it succeeds, returns the current state and changes nothing
 
 ---
 
@@ -81,7 +88,7 @@ A staff member marks an order ready once the food is prepared.
 **Acceptance Scenarios**:
 
 1. **Given** a preparing order, **When** staff mark it ready, **Then** it shows as ready
-2. **Given** an order in any other state, **When** staff mark it ready, **Then** it is refused and the current state is given
+2. **Given** an order that is neither preparing nor ready, **When** staff mark it ready, **Then** it is refused and the current state is given
 
 ---
 
@@ -108,7 +115,7 @@ taken, and check the order's state and what was charged.
 
 - A staff member accepts at the moment the answer limit passes: either the acceptance or the cancellation happens, never both
 - Two staff answer the same order at once, one accepting and one rejecting: one succeeds and the other is told the order has changed
-- The same answer is sent twice: the second is refused with the current state, and nothing is charged again
+- The same answer is sent twice, or ready is marked twice: the second succeeds with the current state, and nothing is charged or announced again
 - An order was already waiting when the staff member was added: they can see and answer it
 - A person has the staff role but no restaurant link: every staff request is refused
 - A restaurant is made inactive with orders in progress: its staff can still finish them
@@ -135,7 +142,7 @@ taken, and check the order's state and what was charged.
 
 **Answering and preparing**
 
-- **FR-008**: Staff MUST be able to accept or reject an order only while it is waiting for the restaurant
+- **FR-008**: Staff MUST be able to accept or reject an order only while it is waiting for the restaurant; repeating an answer the order has already had from staff, including marking it ready, MUST succeed with the current state and change nothing
 - **FR-009**: The existing 8-minute answer limit MUST stay: an unanswered order is cancelled and its money hold released
 - **FR-010**: Rejecting MUST cancel the order with the reason that the restaurant declined it, release the money hold and leave the basket as it is
 - **FR-011**: Accepting MUST start taking the held money, and preparation MUST NOT start before it is taken
@@ -143,7 +150,7 @@ taken, and check the order's state and what was charged.
 - **FR-013**: A failure to take the money MUST cancel the order, release any hold and restore the customer's basket if they have no other
 - **FR-014**: An unknown result MUST be followed up until it is known; after 5 minutes an alert MUST be raised for an administrator, as an error record and a count that monitoring can watch
 - **FR-015**: Staff MUST be able to mark a preparing order ready
-- **FR-016**: Of answers that arrive together, or together with a time limit, exactly one MUST take effect; the others MUST be told the order has changed
+- **FR-016**: Of answers that arrive together, or together with a time limit, exactly one MUST take effect; those giving a different answer MUST be told the order has changed
 - **FR-017**: Late, repeated or out-of-order internal notices MUST NOT change a cancelled order or move any order backwards
 
 **Telling others**
