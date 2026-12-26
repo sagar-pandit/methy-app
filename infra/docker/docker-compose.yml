@@ -258,7 +258,7 @@ services:
 
   # Signed-in sessions. No published port: only the gateway reaches it.
   redis-session:
-    image: redis:8.6
+    image: redis:8.12
     command: ['sh', '-c', 'exec redis-server --requirepass "$$SESSION_REDIS_PASSWORD"']
     environment:
       SESSION_REDIS_PASSWORD: '${SESSION_REDIS_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
