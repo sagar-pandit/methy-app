@@ -15,10 +15,11 @@
 - Q: What happens when the delivery city differs from the restaurant's city? → A: Checkout is rejected
 - Q: How is the list of cities managed? → A: Administrators can add cities
 - Q: Is a city required to list restaurants? → A: Yes, in a new version of the list. The current version stays unchanged, so the current app keeps working
+- Q: Should the current checkout page explain a city rejection in this feature? → A: Yes, only that message. The city picker and other screens come later
 
 ## User Scenarios & Testing _(mandatory)_
 
-Because this feature has no screens, "visitor", "customer" and "administrator" mean someone using the published interface in that role.
+Because this feature adds no screens (only one message on the current checkout page), "visitor", "customer" and "administrator" mean someone using the published interface in that role.
 
 ### User Story 1 - Browse the restaurants of a city (Priority: P1)
 
@@ -51,7 +52,8 @@ A customer cannot place an order to be delivered in a different city from the re
 
 1. **Given** a basket from a restaurant in Pune, **When** the customer checks out with a delivery address in Mumbai, **Then** checkout is rejected with that reason, no order is created, no money is held and the basket is unchanged
 2. **Given** the same basket, **When** the delivery city is "pune" with extra spaces around it, **Then** the city is accepted
-3. **Given** orders placed before this feature, **When** the customer views them, **Then** they are unchanged
+3. **Given** the current checkout page, **When** checkout is rejected for the city, **Then** it says delivery must be in the restaurant's city, and the customer can correct the city and place the order
+4. **Given** orders placed before this feature, **When** the customer views them, **Then** they are unchanged
 
 ---
 
@@ -95,6 +97,7 @@ An administrator adds a new city and can turn a city off or on.
 **Delivery**
 
 - **FR-006**: Checkout MUST be rejected when the delivery city differs from the restaurant's city, ignoring letter case and surrounding spaces, with a reason the customer can act on
+- **FR-006a**: The current checkout page MUST show that reason in words, keeping what the customer entered
 - **FR-007**: A rejection for the city MUST leave the basket unchanged and create no order or money hold
 
 **Administration**
@@ -116,7 +119,7 @@ An administrator adds a new city and can turn a city off or on.
 
 ### Out of Scope
 
-- Screens, including a city picker
+- New screens, including a city picker
 - Countries, states and country selection
 - Renaming, merging or deleting cities, and alternative spellings
 - Adding restaurants or moving them between cities, so a newly added city stays empty for now
@@ -140,6 +143,6 @@ An administrator adds a new city and can turn a city off or on.
 - **India only**: no country is stored or chosen. All cities use India time, as in 002.
 - **Starting cities**: the 11 cities already in the sample data.
 - **City names**: in English.
-- **Current app**: its checkout page is not redesigned here. Planning must check that a city rejection shows a usable message there.
+- **Current app**: its checkout page is not redesigned here. Without the new message it would wrongly say the order could not be confirmed.
 - **Design documents**: `docs/architecture/target-architecture.md` applies. If it conflicts with this spec, the design wins.
 - **Existing features**: this builds on `002-browse-restaurants`, `003-sign-in` and `004-place-and-pay-order`.
