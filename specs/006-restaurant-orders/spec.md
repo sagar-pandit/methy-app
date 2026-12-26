@@ -15,6 +15,7 @@
 - Q: If staff send the same answer again for an order, should the repeat succeed? → A: Yes. It returns the order's current state and does nothing more; a different answer is still refused.
 - Q: Must staff give a reason when rejecting an order? → A: No. The order shows that the restaurant declined it.
 - Q: Can one staff member work at more than one restaurant? → A: No. One restaurant per person; a restaurant can have several staff.
+- Q: How should an administrator identify the person to add as staff? → A: By their account identifier from the sign-in system, with a name to show.
 
 ## User Scenarios & Testing _(mandatory)_
 
