@@ -65,10 +65,12 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
         Assert.Null(ordering.LastHeaders);
     }
 
-    [Fact]
-    public async Task Administration_goes_to_Catalog_with_the_callers_token()
+    [Theory]
+    [InlineData("/api/v1/admin/catalog/republish")]
+    [InlineData("/api/v1/staff/restaurant")]
+    [InlineData("/api/v1/staff/restaurant/menu-items/30000000-0000-0000-0000-000000000001")]
+    public async Task Management_goes_to_Catalog_with_the_callers_token(string path)
     {
-        const string path = "/api/v1/admin/catalog/republish";
         await using var catalog = await FakeService.StartAsync();
         var app = factory.WithWebHostBuilder(builder =>
             builder.UseSetting("ReverseProxy:Clusters:catalog:Destinations:primary:Address", catalog.Address));
@@ -81,6 +83,7 @@ public class OrderingRouteTests(GatewayFactory factory) : IClassFixture<GatewayF
         Assert.Equal(HttpStatusCode.Unauthorized, visitor.StatusCode);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal($"Bearer {TestSession.AccessToken}", catalog.LastHeaders!.Authorization.ToString());
+        Assert.Equal(path, catalog.LastPath);
     }
 
     private WebApplicationFactory<Program> CreateApp(string address) =>

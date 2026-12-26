@@ -1,7 +1,6 @@
 using Methi.Services.Catalog.Cities;
 using Methi.Services.Catalog.Data;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace Methi.Services.Catalog.Administration;
@@ -41,7 +40,8 @@ public static class ManageCities
         city.Names.AddRange(names.Select((name, index) =>
             new CityName { Name = name, CityId = city.Id, IsPrimary = index == 0 }));
         database.Add(city);
-        return await TryAddAsync(database, cancellationToken)
+        // The key on the names refuses one that is taken, also when two requests arrive at once.
+        return await database.SaveAsync(cancellationToken) == SaveResult.Saved
             ? TypedResults.Created((string?)null, ToManaged(city))
             : TypedResults.Problem(
                 statusCode: StatusCodes.Status409Conflict, title: "A city already has one of these names.");
@@ -70,8 +70,10 @@ public static class ManageCities
         }
 
         city.IsActive = isActive;
-        await database.SaveChangesAsync(cancellationToken);
-        return TypedResults.Ok(ToManaged(city));
+        // A restaurant that became active in the city since the check above has changed the city's row.
+        return await database.SaveAsync(cancellationToken) == SaveResult.Saved
+            ? TypedResults.Ok(ToManaged(city))
+            : Conflicts.ChangedMeanwhile();
     }
 
     private static string? Problem(List<string> names)
@@ -89,20 +91,6 @@ public static class ManageCities
         return names.Distinct(StringComparer.OrdinalIgnoreCase).Count() < names.Count
             ? "A name is given twice."
             : null;
-    }
-
-    // The key on the names refuses one that is taken, also when two requests arrive at once.
-    private static async Task<bool> TryAddAsync(CatalogDbContext database, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await database.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2627 or 2601 })
-        {
-            return false;
-        }
     }
 
     private static ManagedCity ToManaged(City city) =>

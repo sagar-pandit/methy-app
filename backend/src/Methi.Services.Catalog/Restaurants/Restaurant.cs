@@ -6,15 +6,15 @@ namespace Methi.Services.Catalog.Restaurants;
 public class Restaurant
 {
     public Guid Id { get; init; }
-    public required string Name { get; init; }
-    public required string Cuisine { get; init; }
-    public required string AddressLine { get; init; }
-    public Guid CityId { get; init; }
-    public City City { get; init; } = null!;
-    public required string Pincode { get; init; }
+    public required string Name { get; set; }
+    public required string Cuisine { get; set; }
+    public required string AddressLine { get; set; }
+    public Guid CityId { get; set; }
+    public City City { get; set; } = null!;
+    public required string Pincode { get; set; }
 
     /// <summary>Inactive restaurants are treated as absent.</summary>
-    public bool IsActive { get; init; }
+    public bool IsActive { get; set; }
 
     /// <summary>Raised on every change to the details or opening hours.</summary>
     public int Version { get; set; } = 1;

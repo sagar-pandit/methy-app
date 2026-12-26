@@ -14,5 +14,8 @@ public class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
         builder.Property(item => item.Version).IsConcurrencyToken().HasDefaultValue(1);
         builder.Property(item => item.Description).HasMaxLength(500);
         builder.Property(item => item.Price).HasPrecision(10, 2);
+        // A removed dish does not block its name.
+        builder.HasIndex(item => new { item.SectionId, item.Name }).IsUnique().HasFilter("[IsActive] = 1");
+        builder.HasIndex(item => item.SectionId);
     }
 }

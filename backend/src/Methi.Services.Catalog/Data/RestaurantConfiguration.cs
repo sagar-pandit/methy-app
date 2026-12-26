@@ -17,6 +17,7 @@ public class RestaurantConfiguration : IEntityTypeConfiguration<Restaurant>
         builder.Property(restaurant => restaurant.Pincode).HasMaxLength(6).IsFixedLength().IsUnicode(false);
         builder.HasIndex(restaurant => new { restaurant.IsActive, restaurant.Name });
         builder.HasIndex(restaurant => new { restaurant.CityId, restaurant.IsActive, restaurant.Name });
+        builder.HasIndex(restaurant => new { restaurant.CityId, restaurant.Name, restaurant.AddressLine }).IsUnique();
         builder.HasOne(restaurant => restaurant.City).WithMany().HasForeignKey(restaurant => restaurant.CityId)
             .OnDelete(DeleteBehavior.Restrict);
         builder.Navigation(restaurant => restaurant.City).AutoInclude();

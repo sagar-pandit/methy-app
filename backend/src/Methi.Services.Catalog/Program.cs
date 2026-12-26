@@ -2,8 +2,10 @@ using Methi.Messaging;
 using Methi.Services.Catalog.Administration;
 using Methi.Services.Catalog.Cities;
 using Methi.Services.Catalog.Data;
+using Methi.Services.Catalog.Editing;
 using Methi.Services.Catalog.Publishing;
 using Methi.Services.Catalog.Restaurants;
+using Methi.Services.Catalog.Staffing;
 using Methi.Shared;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +19,8 @@ builder.Services.AddDbContext<CatalogDbContext>(options => options.UseSqlServer(
 builder.AddMethiMessaging<CatalogDbContext>();
 builder.AddMethiAuthentication();
 builder.Services.AddAdministration();
+builder.Services.AddStaffRestaurant();
+builder.Services.AddScoped<Editor>();
 
 var app = builder.Build();
 
@@ -40,5 +44,6 @@ app.MapListRestaurants();
 app.MapGetRestaurant();
 app.MapListCities();
 app.MapAdministration();
+app.MapStaffRestaurant();
 
 await app.RunAsync();

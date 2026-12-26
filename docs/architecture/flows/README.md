@@ -1,8 +1,8 @@
 # Flows
 
 Flowcharts for the [target design](../target-architecture.md). Flows 01 (sign in), 02 (browse
-restaurants), 04 (reliable messaging) and 05 (checkout and authorisation) are built, and so is the menu
-part of 03; the rest are not. The message names that exist are fixed in the
+restaurants), 04 (reliable messaging) and 05 (checkout and authorisation) are built, and so is
+03 without Notification's staff copy; the rest are not, except where a flow says so. The message names that exist are fixed in the
 [AsyncAPI contract](../../../api/messaging.asyncapi.yml); the others are proposals. Time limits are in [Deadlines](../target-architecture.md#deadlines).
 
 | Flow                                                                       | Priority  | What goes wrong if it is wrong     |

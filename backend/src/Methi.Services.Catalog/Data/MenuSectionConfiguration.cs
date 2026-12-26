@@ -10,6 +10,8 @@ public class MenuSectionConfiguration : IEntityTypeConfiguration<MenuSection>
     {
         builder.ToTable("MenuSections");
         builder.Property(section => section.Name).HasMaxLength(100);
+        builder.Property(section => section.RowVersion).IsRowVersion();
+        builder.HasIndex(section => new { section.RestaurantId, section.Name }).IsUnique();
         builder.HasMany(section => section.Items).WithOne().HasForeignKey(item => item.SectionId);
     }
 }

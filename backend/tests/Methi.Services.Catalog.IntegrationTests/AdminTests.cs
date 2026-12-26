@@ -134,6 +134,9 @@ public class AdminTests(CatalogFixture catalog)
         Assert.Equal(expected, response.StatusCode);
     }
 
+    /// <summary>The answer as it was before dishes had more to change.</summary>
+    private sealed record ChangedMenuItem(Guid Id, decimal Price, bool IsAvailable, int Version);
+
     private HttpClient CreateClient(string? role)
     {
         var client = catalog.CreateClient();

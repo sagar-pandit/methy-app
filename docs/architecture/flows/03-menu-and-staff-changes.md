@@ -4,9 +4,13 @@ Keeps the menu, restaurant and staff copies held by Ordering and Notification up
 [ADR-005](../adr-005-data-ownership.md). Publishing and consuming follow
 [reliable messaging](04-reliable-messaging.md).
 
+Built by [spec 007](../../../specs/007-restaurant-menu-management/spec.md), with staff links from spec 006,
+except Notification's copy. Only an administrator changes a restaurant's details, address and staff:
+the address's city decides whose orders are accepted.
+
 ```mermaid
 flowchart TD
-  A["Staff changes a menu item, price, opening hours,<br/>address or staff member"] --> B{"Caller works at<br/>this restaurant, or is admin?"}
+  A["Staff change a menu item, price or opening hours,<br/>or an admin also the address or staff"] --> B{"Caller works at<br/>this restaurant, or is admin?"}
   B -- No --> C["403"]
   B -- Yes --> D["Catalog saves the change (removals are marked inactive),<br/>raises the version and writes the outbox,<br/>in one transaction"]
   D --> E["Publish MenuChanged, RestaurantChanged<br/>or StaffChanged"]

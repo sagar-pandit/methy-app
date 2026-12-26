@@ -4,7 +4,7 @@ info:
   description: |
     Owns restaurants, menus, prices and opening hours for the Methi platform.
     Prices are in Indian rupees. All times are India time (IST).
-  version: '0.5.0'
+  version: '0.6.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -15,8 +15,10 @@ tags:
     description: Service health
   - name: Restaurants
     description: Browse restaurants and menus without signing in
+  - name: Staff restaurant
+    description: The caller's own restaurant and menu, for its staff
   - name: Administration
-    description: Changing menus while Methi runs
+    description: Managing restaurants, menus, cities and staff, for administrators
 paths:
   /api/v1/restaurants:
     get:
@@ -163,6 +165,506 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '500':
           $ref: '#/components/responses/UnexpectedError'
+  /api/v1/admin/restaurants:
+    get:
+      summary: List all restaurants, inactive ones included
+      description: List all restaurants, inactive ones included.
+      operationId: listAllRestaurants
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: cityId
+          in: query
+          description: Only restaurants of this city
+          schema:
+            type: string
+            format: uuid
+        - name: isActive
+          in: query
+          description: Only active, or only inactive, restaurants
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          description: Page number, starting at 1
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 10000
+            default: 1
+        - name: pageSize
+          in: query
+          description: Restaurants per page
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: One page, by name
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedRestaurantPage'
+        '400':
+          description: A parameter is malformed or out of range
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+    post:
+      summary: Add a restaurant
+      description: Add a restaurant. It starts inactive, without opening hours or menu.
+      operationId: addRestaurant
+      tags: [Administration]
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewRestaurant'
+      responses:
+        '201':
+          description: The new restaurant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedRestaurant'
+        '400':
+          description: Invalid, or no such city
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '409':
+          description: The city has a restaurant with this name and address
+  /api/v1/admin/restaurants/{restaurantId}:
+    get:
+      summary: Get a restaurant with its hours and whole menu
+      description: Get a restaurant with its hours and whole menu.
+      operationId: getManagedRestaurant
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The restaurant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedRestaurant'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such restaurant
+    patch:
+      summary: Change a restaurant's details, or activate or deactivate it
+      description: Only the given fields change. An active restaurant needs an opening period, a dish and an active city.
+      operationId: changeRestaurant
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestaurantChange'
+      responses:
+        '200':
+          description: The restaurant after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedRestaurant'
+        '400':
+          description: Invalid, no field given, or no such city
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such restaurant
+        '409':
+          description: Not ready to be active, the name and address are taken, or changed by someone else at the same moment
+  /api/v1/admin/restaurants/{restaurantId}/menu-sections:
+    post:
+      summary: Add a menu section
+      description: Add a menu section. Without a position it comes last.
+      operationId: addMenuSection
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewMenuSection'
+      responses:
+        '201':
+          description: The new section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedMenuSection'
+        '400':
+          description: Invalid name or position
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such restaurant
+        '409':
+          description: The restaurant has a section with this name
+  /api/v1/admin/menu-sections/{sectionId}:
+    patch:
+      summary: Rename or move a menu section
+      description: Rename or move a menu section.
+      operationId: changeMenuSection
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuSectionChange'
+      responses:
+        '200':
+          description: The section after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedMenuSection'
+        '400':
+          description: Invalid, or no field given
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such section
+        '409':
+          description: The name is taken, or changed by someone else at the same moment
+  /api/v1/admin/menu-sections/{sectionId}/items:
+    post:
+      summary: Add a dish to a menu section
+      description: Add a dish to a menu section. Without a position it comes last.
+      operationId: addMenuItem
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewMenuItem'
+      responses:
+        '201':
+          description: The new dish
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedMenuItem'
+        '400':
+          description: Invalid
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such section
+        '409':
+          description: The section has a dish with this name
+  /api/v1/staff/restaurant:
+    get:
+      summary: Get the caller's restaurant with its hours and whole menu
+      description: Get the caller's restaurant with its hours and whole menu.
+      operationId: getOwnRestaurant
+      tags: [Staff restaurant]
+      security:
+        - bearer: []
+      responses:
+        '200':
+          description: The restaurant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedRestaurant'
+        '401':
+          description: Not signed in
+        '403':
+          description: No restaurant-staff role, or not linked to a restaurant
+  /api/v1/staff/restaurant/opening-hours:
+    put:
+      summary: Replace the opening hours of the caller's restaurant
+      description: Replace the opening hours of the caller's restaurant.
+      operationId: changeOwnOpeningHours
+      tags:
+        - Staff restaurant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - periods
+              properties:
+                periods:
+                  type: array
+                  maxItems: 28
+                  items:
+                    type: object
+                    required:
+                      - day
+                      - opensAt
+                      - closesAt
+                    properties:
+                      day:
+                        type: string
+                        enum:
+                          - Monday
+                          - Tuesday
+                          - Wednesday
+                          - Thursday
+                          - Friday
+                          - Saturday
+                          - Sunday
+                      opensAt:
+                        type: string
+                        example: 11:00:00
+                      closesAt:
+                        type: string
+                        example: 23:00:00
+      responses:
+        '204':
+          description: Changed
+        '400':
+          description: Invalid
+        '401':
+          description: Not signed in
+        '403':
+          description: No restaurant-staff role, or not linked to a restaurant
+        '409':
+          description: Changed by someone else at the same moment
+      security:
+        - bearer: []
+  /api/v1/staff/restaurant/menu-sections:
+    post:
+      summary: Add a menu section
+      description: Add a menu section. Without a position it comes last.
+      operationId: addOwnMenuSection
+      tags: [Staff restaurant]
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewMenuSection'
+      responses:
+        '201':
+          description: The new section
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedMenuSection'
+        '400':
+          description: Invalid name or position
+        '401':
+          description: Not signed in
+        '403':
+          description: No restaurant-staff role, or not linked to a restaurant
+        '409':
+          description: The restaurant has a section with this name
+  /api/v1/staff/restaurant/menu-sections/{sectionId}:
+    patch:
+      summary: Rename or move a menu section
+      description: Rename or move a menu section.
+      operationId: changeOwnMenuSection
+      tags: [Staff restaurant]
+      security:
+        - bearer: []
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuSectionChange'
+      responses:
+        '200':
+          description: The section after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedMenuSection'
+        '400':
+          description: Invalid, or no field given
+        '401':
+          description: Not signed in
+        '403':
+          description: No restaurant-staff role, or not linked to a restaurant
+        '404':
+          description: No such section of the caller's restaurant
+        '409':
+          description: The name is taken, or changed by someone else at the same moment
+  /api/v1/staff/restaurant/menu-sections/{sectionId}/items:
+    post:
+      summary: Add a dish to a menu section
+      description: Add a dish to a menu section. Without a position it comes last.
+      operationId: addOwnMenuItem
+      tags: [Staff restaurant]
+      security:
+        - bearer: []
+      parameters:
+        - name: sectionId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewMenuItem'
+      responses:
+        '201':
+          description: The new dish
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedMenuItem'
+        '400':
+          description: Invalid
+        '401':
+          description: Not signed in
+        '403':
+          description: No restaurant-staff role, or not linked to a restaurant
+        '404':
+          description: No such section of the caller's restaurant
+        '409':
+          description: The section has a dish with this name
+  /api/v1/staff/restaurant/menu-items/{itemId}:
+    patch:
+      summary: Change a dish
+      description: Change a dish.
+      operationId: changeOwnMenuItem
+      tags: [Staff restaurant]
+      security:
+        - bearer: []
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuItemChange'
+      responses:
+        '200':
+          description: The dish after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ManagedMenuItem'
+        '400':
+          description: Invalid, or no field given
+        '401':
+          description: Not signed in
+        '403':
+          description: No restaurant-staff role, or not linked to a restaurant
+        '404':
+          description: No such dish of the caller's restaurant
+        '409':
+          description: The name is taken, or changed by someone else at the same moment
+    delete:
+      summary: Remove a dish from the menu
+      description: Remove a dish from the menu.
+      operationId: removeOwnMenuItem
+      tags: [Staff restaurant]
+      security:
+        - bearer: []
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Removed, or already removed
+        '401':
+          description: Not signed in
+        '403':
+          description: No restaurant-staff role, or not linked to a restaurant
+        '404':
+          description: No such dish of the caller's restaurant
+        '409':
+          description: Changed by someone else at the same moment
   /health:
     get:
       summary: Health check
@@ -199,11 +701,12 @@ paths:
                 $ref: '#/components/schemas/HealthResponse'
   /api/v1/admin/menu-items/{itemId}:
     patch:
-      summary: Change a menu item's price or availability
-      description: Change a menu item's price or availability.
+      summary: Change a dish
+      description: Change a dish.
       operationId: changeMenuItem
-      tags:
-        - Administration
+      tags: [Administration]
+      security:
+        - bearer: []
       parameters:
         - name: itemId
           in: path
@@ -216,50 +719,49 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              description: At least one of the two
-              properties:
-                price:
-                  type: number
-                  description: At most two decimals
-                  minimum: 0.01
-                  maximum: 100000
-                isAvailable:
-                  type: boolean
+              $ref: '#/components/schemas/MenuItemChange'
       responses:
         '200':
-          description: The item after the change
+          description: The dish after the change
           content:
             application/json:
               schema:
-                type: object
-                required:
-                  - id
-                  - price
-                  - isAvailable
-                  - version
-                properties:
-                  id:
-                    type: string
-                    format: uuid
-                  price:
-                    type: number
-                  isAvailable:
-                    type: boolean
-                  version:
-                    type: integer
+                $ref: '#/components/schemas/ManagedMenuItem'
         '400':
-          description: Invalid
+          description: Invalid, or no field given
         '401':
           description: Not signed in
         '403':
           description: Not an administrator
         '404':
-          description: No such item
+          description: No such dish
         '409':
-          description: Changed by someone else at the same moment
+          description: The name is taken, or changed by someone else at the same moment
+    delete:
+      summary: Remove a dish from the menu
+      description: Remove a dish from the menu.
+      operationId: removeMenuItem
+      tags: [Administration]
       security:
         - bearer: []
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Removed, or already removed
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such dish
+        '409':
+          description: Changed by someone else at the same moment
   /api/v1/admin/restaurants/{restaurantId}/opening-hours:
     put:
       summary: Replace a restaurant's opening hours
@@ -461,7 +963,7 @@ paths:
         '404':
           description: No such city
         '409':
-          description: The city still has active restaurants
+          description: The city still has active restaurants, or one changed at the same moment
   /api/v1/admin/restaurants/{restaurantId}/staff:
     get:
       summary: List the active staff of a restaurant
@@ -577,6 +1079,251 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    NewRestaurant:
+      type: object
+      required: [name, cuisine, addressLine, pincode, cityId]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        cuisine:
+          type: string
+          minLength: 1
+          maxLength: 50
+        addressLine:
+          type: string
+          minLength: 1
+          maxLength: 200
+        pincode:
+          type: string
+          pattern: '^[1-9][0-9]{5}$'
+          example: '560001'
+        cityId:
+          type: string
+          format: uuid
+    RestaurantChange:
+      type: object
+      description: At least one field. The others stay as they are.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        cuisine:
+          type: string
+          minLength: 1
+          maxLength: 50
+        addressLine:
+          type: string
+          minLength: 1
+          maxLength: 200
+        pincode:
+          type: string
+          pattern: '^[1-9][0-9]{5}$'
+          example: '560001'
+        cityId:
+          type: string
+          format: uuid
+        isActive:
+          type: boolean
+    ManagedRestaurantSummary:
+      type: object
+      required: [id, name, cuisine, cityId, city, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        cuisine:
+          type: string
+        cityId:
+          type: string
+          format: uuid
+        city:
+          type: string
+        isActive:
+          type: boolean
+    ManagedRestaurantPage:
+      type: object
+      required: [items, page, pageSize, totalCount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedRestaurantSummary'
+        page:
+          type: integer
+          format: int32
+        pageSize:
+          type: integer
+          format: int32
+        totalCount:
+          type: integer
+          format: int32
+    ManagedRestaurant:
+      type: object
+      required:
+        [
+          id,
+          name,
+          cuisine,
+          addressLine,
+          pincode,
+          cityId,
+          city,
+          isActive,
+          openingPeriods,
+          menuSections,
+        ]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        cuisine:
+          type: string
+        addressLine:
+          type: string
+        pincode:
+          type: string
+        cityId:
+          type: string
+          format: uuid
+        city:
+          type: string
+        isActive:
+          type: boolean
+        openingPeriods:
+          type: array
+          items:
+            $ref: '#/components/schemas/OpeningPeriod'
+        menuSections:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedMenuSection'
+    NewMenuSection:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        position:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 10000
+          description: Entries are sorted by position, then by name
+    MenuSectionChange:
+      type: object
+      description: At least one field. The others stay as they are.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        position:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 10000
+          description: Entries are sorted by position, then by name
+    ManagedMenuSection:
+      type: object
+      description: Also returned when it has no dishes
+      required: [id, name, position, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        position:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ManagedMenuItem'
+    NewMenuItem:
+      type: object
+      description: A dish is available unless isAvailable says otherwise.
+      required: [name, price, isVegetarian]
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        price:
+          type: number
+          minimum: 0.01
+          maximum: 100000
+          description: In Indian rupees, at most two decimals
+        isVegetarian:
+          type: boolean
+        isAvailable:
+          type: boolean
+        position:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 10000
+          description: Entries are sorted by position, then by name
+    MenuItemChange:
+      type: object
+      description: At least one field. The others stay as they are.
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        price:
+          type: number
+          minimum: 0.01
+          maximum: 100000
+          description: In Indian rupees, at most two decimals
+        isVegetarian:
+          type: boolean
+        isAvailable:
+          type: boolean
+        position:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 10000
+          description: Entries are sorted by position, then by name
+    ManagedMenuItem:
+      type: object
+      required: [id, name, description, price, isVegetarian, isAvailable, position, version]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        isVegetarian:
+          type: boolean
+        isAvailable:
+          type: boolean
+        position:
+          type: integer
+          format: int32
+        version:
+          type: integer
     StaffMember:
       type: object
       required: [userId, name]

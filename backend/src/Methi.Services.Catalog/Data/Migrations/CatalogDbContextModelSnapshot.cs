@@ -84,6 +84,12 @@ namespace Methi.Services.Catalog.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.HasKey("Id");
 
                     b.ToTable("Cities", (string)null);
@@ -158,6 +164,10 @@ namespace Methi.Services.Catalog.Data.Migrations
 
                     b.HasIndex("SectionId");
 
+                    b.HasIndex("SectionId", "Name")
+                        .IsUnique()
+                        .HasFilter("[IsActive] = 1");
+
                     b.ToTable("MenuItems", null, t =>
                         {
                             t.HasCheckConstraint("CK_MenuItems_Price", "[Price] > 0");
@@ -178,12 +188,19 @@ namespace Methi.Services.Catalog.Data.Migrations
                     b.Property<Guid>("RestaurantId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("RestaurantId");
+                    b.HasIndex("RestaurantId", "Name")
+                        .IsUnique();
 
                     b.ToTable("MenuSections", (string)null);
                 });
@@ -262,6 +279,9 @@ namespace Methi.Services.Catalog.Data.Migrations
                     b.HasIndex("IsActive", "Name");
 
                     b.HasIndex("CityId", "IsActive", "Name");
+
+                    b.HasIndex("CityId", "Name", "AddressLine")
+                        .IsUnique();
 
                     b.ToTable("Restaurants", null, t =>
                         {

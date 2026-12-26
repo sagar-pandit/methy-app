@@ -6,7 +6,7 @@ using Methi.Services.Catalog.Restaurants;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 
-namespace Methi.Services.Catalog.Administration;
+namespace Methi.Services.Catalog.Editing;
 
 public record OpeningHoursChange(
     [property: Required, MaxLength(28)] IReadOnlyList<NewOpeningPeriod> Periods);
@@ -18,22 +18,22 @@ public record NewOpeningPeriod(
     [property: Required] TimeOnly? OpensAt,
     [property: Required] TimeOnly? ClosesAt);
 
-/// <summary><c>PUT /api/v1/admin/restaurants/{restaurantId}/opening-hours</c>: the whole week.</summary>
-public static class ChangeOpeningHours
+/// <summary>Replacing the whole week of opening hours, for administrators and staff.</summary>
+public static class EditOpeningHours
 {
-    public static async Task<Results<NoContent, ProblemHttpResult>> HandleAsync(
+    public static async Task<Results<NoContent, ProblemHttpResult>> ReplaceAsync(
         Guid restaurantId,
         OpeningHoursChange change,
         CatalogDbContext database,
+        Editor editor,
         CancellationToken cancellationToken)
     {
-        var restaurant = await database.Restaurants
-            .Include(candidate => candidate.OpeningPeriods)
-            .SingleOrDefaultAsync(
-                candidate => candidate.Id == restaurantId && candidate.IsActive, cancellationToken);
+        var restaurant = await editor.Restaurants(database)
+            .Include(row => row.OpeningPeriods)
+            .SingleOrDefaultAsync(row => row.Id == restaurantId, cancellationToken);
         if (restaurant is null)
         {
-            return TypedResults.Problem(statusCode: StatusCodes.Status404NotFound);
+            return Refusals.NotFound();
         }
 
         restaurant.OpeningPeriods.Clear();
@@ -46,8 +46,12 @@ public static class ChangeOpeningHours
         }));
         restaurant.Version++;
         database.AddToOutbox(restaurant.ToChanged());
-        return await database.TrySaveAsync(cancellationToken)
-            ? TypedResults.NoContent()
-            : Conflicts.ChangedMeanwhile();
+        if (await database.SaveAsync(cancellationToken) != SaveResult.Saved)
+        {
+            return Conflicts.ChangedMeanwhile();
+        }
+
+        editor.Record("hours-changed", restaurantId);
+        return TypedResults.NoContent();
     }
 }

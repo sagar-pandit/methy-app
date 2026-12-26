@@ -11,6 +11,7 @@ public class CityConfiguration : IEntityTypeConfiguration<City>, IEntityTypeConf
         builder.ToTable("Cities");
         builder.Ignore(city => city.Name);
         builder.Ignore(city => city.AlternativeNames);
+        builder.Property(city => city.RowVersion).IsRowVersion();
         builder.HasMany(city => city.Names).WithOne().HasForeignKey(name => name.CityId);
         // A city is never read without its names.
         builder.Navigation(city => city.Names).AutoInclude();

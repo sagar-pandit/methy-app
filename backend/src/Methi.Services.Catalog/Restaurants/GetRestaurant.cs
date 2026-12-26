@@ -57,10 +57,10 @@ public static class GetRestaurant
             .Include(restaurant => restaurant.OpeningPeriods)
             .Include(restaurant => restaurant.MenuSections
                 .Where(section => section.Items.Any(item => item.IsActive))
-                .OrderBy(section => section.SortOrder))
+                .OrderBy(section => section.SortOrder).ThenBy(section => section.Name))
             .ThenInclude(section => section.Items
                 .Where(item => item.IsActive)
-                .OrderBy(item => item.SortOrder))
+                .OrderBy(item => item.SortOrder).ThenBy(item => item.Name))
             .AsSplitQuery()
             .SingleOrDefaultAsync(restaurant => restaurant.Id == id && restaurant.IsActive, cancellationToken);
 
@@ -70,10 +70,7 @@ public static class GetRestaurant
         restaurant.Cuisine,
         restaurant.OpeningPeriods.AsQueryable().Any(OpeningHours.AppliesAt(now)),
         new RestaurantAddress(restaurant.AddressLine, restaurant.City.Name, restaurant.Pincode),
-        [.. restaurant.OpeningPeriods
-            .OrderBy(period => DaysAfterMonday(period.Day))
-            .ThenBy(period => period.OpensAt)
-            .Select(period => new OpeningHoursPeriod(period.Day.ToString(), period.OpensAt, period.ClosesAt))],
+        restaurant.OpeningPeriods.ToWeek(),
         [.. restaurant.MenuSections.Select(ToDetails)]);
 
     private static MenuSectionDetails ToDetails(MenuSection section) => new(
@@ -81,6 +78,13 @@ public static class GetRestaurant
         section.Name,
         [.. section.Items.Select(item => new MenuItemDetails(
             item.Id, item.Name, item.Description, item.Price, item.IsVegetarian, item.IsAvailable))]);
+
+    /// <summary>The periods in order, Monday first.</summary>
+    public static IReadOnlyList<OpeningHoursPeriod> ToWeek(this IEnumerable<OpeningPeriod> periods) =>
+        [.. periods
+            .OrderBy(period => DaysAfterMonday(period.Day))
+            .ThenBy(period => period.OpensAt)
+            .Select(period => new OpeningHoursPeriod(period.Day.ToString(), period.OpensAt, period.ClosesAt))];
 
     private static int DaysAfterMonday(DayOfWeek day) => ((int)day + 6) % 7;
 }

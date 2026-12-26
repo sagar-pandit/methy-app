@@ -2,7 +2,8 @@
 
 **Status**: Approved 2026-12-22. **Target design, partly built.** Build steps 1 and 2 are built:
 browsing restaurants, and signing in. Of step 3, placing and paying for an order, and the restaurant's
-answer, capture and kitchen (without the reminder, "cannot complete" and refunds) are built. Delivery
+answer, capture and kitchen (without the reminder, "cannot complete" and refunds) are built, and so is
+managing restaurants and menus. Delivery
 and Notification have no business endpoints yet.
 
 Decisions are recorded in the ADRs listed at the end.

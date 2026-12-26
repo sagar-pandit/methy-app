@@ -33,8 +33,9 @@
     <Compile Include="..\Methi.Shared.Tests\TestTokens.cs" Link="TestTokens.cs" />
   </ItemGroup>
 
-  <!-- Two programs, each with a class called Program, so each gets a name of its own. -->
+  <!-- Three programs, each with a class called Program, so each gets a name of its own. -->
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Methi.Services.Catalog\Methi.Services.Catalog.csproj" Aliases="CatalogApp" />
     <ProjectReference Include="..\..\src\Methi.Services.Ordering\Methi.Services.Ordering.csproj" Aliases="OrderingApp" />
     <ProjectReference Include="..\..\src\Methi.Services.Payment\Methi.Services.Payment.csproj" Aliases="PaymentApp" />
   </ItemGroup>

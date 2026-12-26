@@ -20,9 +20,9 @@ today.
 Methi is a full-stack food delivery application. Today a visitor can browse a paged list of restaurants,
 see which are open, and read their menus, without signing in. People can create a customer account, sign
 in and out, and see their account. A customer can fill a basket, check out, pay with a test payment
-method and follow their orders (see [Ordering](#ordering)). Administrators can change prices,
-availability and opening hours with requests; the areas for deliveries and administration have no screens
-yet. The code consists of:
+method and follow their orders (see [Ordering](#ordering)). Administrators can manage
+restaurants, menus, opening hours, cities and staff with requests, and restaurant staff their own menu and
+hours; the areas for deliveries and administration have no screens yet. The code consists of:
 
 - **6 ASP.NET Core microservices** — Gateway, Catalog, Ordering, Payment, Notification, Delivery
 - **Angular 22 SPA** — standalone components, Material 3 design system, SCSS, ESLint
@@ -190,10 +190,12 @@ when the order is accepted, and only then. An administrator adds and removes sta
 `restaurant-staff` role is given in Keycloak. See
 [the quickstart](specs/006-restaurant-orders/quickstart.md).
 
-Every restaurant belongs to a city, and delivery is only within it. As `admin@methi.local`, cities,
-prices, availability and opening hours can be changed while the system runs; see
+Every restaurant belongs to a city, and delivery is only within it. As `admin@methi.local`, add a
+restaurant with `POST /api/v1/admin/restaurants`. It starts inactive: set its opening hours, add a menu
+section and a dish, then activate it, and customers can order from it. Staff change the menu and hours of
+their own restaurant under `/api/v1/staff/restaurant`. Every change applies while the system runs; see
 [the gateway contract](api/gateway.openapi.yml) and
-[the quickstart](specs/004-place-and-pay-order/quickstart.md). A message that keeps failing is set aside.
+[the quickstart](specs/007-restaurant-menu-management/quickstart.md). A message that keeps failing is set aside.
 After fixing the cause, send a service's set-aside messages again with:
 
 ```powershell

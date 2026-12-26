@@ -263,6 +263,318 @@
           "path": ["api", "v1", "staff", "orders", "{{orderId}}", "ready"]
         }
       }
+    },
+    {
+      "name": "Admin: List All Restaurants",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "restaurants"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Add Restaurant",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"New Kitchen\", \"cuisine\": \"Maharashtrian\", \"addressLine\": \"4 FC Road\", \"pincode\": \"411004\", \"cityId\": \"{{cityId}}\"}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "restaurants"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Get Restaurant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants/{{restaurantId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "restaurants", "{{restaurantId}}"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Change, Activate or Deactivate Restaurant",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isActive\": true}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants/{{restaurantId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "restaurants", "{{restaurantId}}"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Replace Opening Hours",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"periods\": [{\"day\": \"Monday\", \"opensAt\": \"09:00:00\", \"closesAt\": \"22:00:00\"}]}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants/{{restaurantId}}/opening-hours",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "restaurants", "{{restaurantId}}", "opening-hours"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Add Menu Section",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Mains\"}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants/{{restaurantId}}/menu-sections",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "restaurants", "{{restaurantId}}", "menu-sections"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Change Menu Section",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"position\": 2}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/menu-sections/{{sectionId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "menu-sections", "{{sectionId}}"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Add Dish",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Thali\", \"description\": \"Complete meal\", \"price\": 200, \"isVegetarian\": true}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/menu-sections/{{sectionId}}/items",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "menu-sections", "{{sectionId}}", "items"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Change Dish",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"price\": 220}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/menu-items/{{menuItemId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "menu-items", "{{menuItemId}}"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Remove Dish",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/menu-items/{{menuItemId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "menu-items", "{{menuItemId}}"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Get my restaurant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/restaurant",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "restaurant"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Replace my opening hours",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"periods\": [{\"day\": \"Monday\", \"opensAt\": \"09:00:00\", \"closesAt\": \"22:00:00\"}]}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/restaurant/opening-hours",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "restaurant", "opening-hours"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Add menu section",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Mains\"}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/restaurant/menu-sections",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "restaurant", "menu-sections"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Change menu section",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"position\": 2}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/restaurant/menu-sections/{{sectionId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "restaurant", "menu-sections", "{{sectionId}}"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Add dish",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Thali\", \"description\": \"Complete meal\", \"price\": 200, \"isVegetarian\": true}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/restaurant/menu-sections/{{sectionId}}/items",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "restaurant", "menu-sections", "{{sectionId}}", "items"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Change dish",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isAvailable\": false}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/restaurant/menu-items/{{menuItemId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "restaurant", "menu-items", "{{menuItemId}}"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Remove dish",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/restaurant/menu-items/{{menuItemId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "restaurant", "menu-items", "{{menuItemId}}"]
+        }
+      }
     }
   ]
 }

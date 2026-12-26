@@ -4,7 +4,6 @@ using Methi.Services.Catalog.Data;
 using Methi.Services.Catalog.Publishing;
 using Methi.Services.Catalog.Staffing;
 using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Prometheus;
 
@@ -78,7 +77,8 @@ public static class ManageStaff
         }
 
         database.AddToOutbox(staff.ToChanged());
-        if (!await TryAddAsync(database, cancellationToken))
+        // The key refuses a second record of a person, and the row version a second change of the first.
+        if (await database.SaveAsync(cancellationToken) != SaveResult.Saved)
         {
             return AlreadyStaff();
         }
@@ -109,7 +109,7 @@ public static class ManageStaff
         staff.IsActive = false;
         staff.Version++;
         database.AddToOutbox(staff.ToChanged());
-        if (!await database.TrySaveAsync(cancellationToken))
+        if (await database.SaveAsync(cancellationToken) != SaveResult.Saved)
         {
             return Conflicts.ChangedMeanwhile();
         }
@@ -132,19 +132,6 @@ public static class ManageStaff
         }
 
         return problems;
-    }
-
-    // The key refuses a second record of a person, and the row version a second change of the first.
-    private static async Task<bool> TryAddAsync(CatalogDbContext database, CancellationToken cancellationToken)
-    {
-        try
-        {
-            return await database.TrySaveAsync(cancellationToken);
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2627 or 2601 })
-        {
-            return false;
-        }
     }
 
     // The name is personal data, so it is not logged.
