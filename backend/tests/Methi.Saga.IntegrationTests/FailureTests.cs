@@ -1,6 +1,7 @@
 extern alias PaymentApp;
 
 using System.Globalization;
+using System.Net;
 using Methi.Messaging.Contracts;
 using Methi.Messaging.Store;
 using Methi.Tests;
@@ -139,6 +140,38 @@ public class FailureTests(ContainerStack stack)
         await shop.WaitForOrderAsync(order, "Cancelled");
         await ContainerStack.EventuallyAsync(
             async () => (await shop.GetOrderAsync(order)).PaymentReleased, "the money is released");
+    }
+
+    [Fact]
+    public async Task A_refused_capture_cancels_the_order_and_releases_the_money()
+    {
+        await using var shop = await Shop.OpenAsync(stack);
+        await shop.AnnounceStaffAsync();
+        var order = await shop.PlaceOrderAsync("tok_capture_fail");
+        await shop.WaitForOrderAsync(order, "AwaitingRestaurant");
+
+        Assert.Equal(HttpStatusCode.OK, await shop.AnswerAsync(order, "accept"));
+
+        await shop.WaitForOrderAsync(order, "Cancelled");
+        Assert.Equal("PaymentCaptureFailed", (await shop.GetOrderAsync(order)).CancellationReason);
+        await ContainerStack.EventuallyAsync(
+            async () => (await shop.GetOrderAsync(order)).PaymentReleased, "the money is released");
+    }
+
+    [Fact]
+    public async Task An_accept_made_while_Payment_is_stopped_is_captured_when_it_is_back()
+    {
+        await using var shop = await Shop.OpenAsync(stack);
+        await shop.AnnounceStaffAsync();
+        var order = await shop.PlaceOrderAsync();
+        await shop.WaitForOrderAsync(order, "AwaitingRestaurant");
+        await shop.StopPaymentAsync();
+
+        Assert.Equal(HttpStatusCode.OK, await shop.AnswerAsync(order, "accept"));
+        Assert.Equal("Capturing", (await shop.GetOrderAsync(order)).Status);
+        shop.StartPayment();
+
+        await shop.WaitForOrderAsync(order, "Preparing");
     }
 
     private static Task<bool> OrderingHasSentAsync(Shop shop) => shop.OrderingAsync(async database =>

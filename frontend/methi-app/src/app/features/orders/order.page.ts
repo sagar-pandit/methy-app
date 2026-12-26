@@ -39,7 +39,10 @@ export class OrderDetailsPage {
   }
 }
 
-// A cancelled order changes once more if its money is released after it was cancelled.
+// Nothing follows a ready order yet. A cancelled order changes once more if its money is released after it was cancelled.
 function isFinal({ status, cancellationReason, paymentReleased }: Order): boolean {
-  return status === 'Cancelled' && (paymentReleased || cancellationReason === 'PaymentDeclined');
+  return (
+    status === 'Ready' ||
+    (status === 'Cancelled' && (paymentReleased || cancellationReason === 'PaymentDeclined'))
+  );
 }
