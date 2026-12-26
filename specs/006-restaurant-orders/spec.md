@@ -13,6 +13,7 @@
 ### Session 2026-12-26
 
 - Q: If staff send the same answer again for an order, should the repeat succeed? → A: Yes. It returns the order's current state and does nothing more; a different answer is still refused.
+- Q: Must staff give a reason when rejecting an order? → A: No. The order shows that the restaurant declined it.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -144,7 +145,7 @@ taken, and check the order's state and what was charged.
 
 - **FR-008**: Staff MUST be able to accept or reject an order only while it is waiting for the restaurant; repeating an answer the order has already had from staff, including marking it ready, MUST succeed with the current state and change nothing
 - **FR-009**: The existing 8-minute answer limit MUST stay: an unanswered order is cancelled and its money hold released
-- **FR-010**: Rejecting MUST cancel the order with the reason that the restaurant declined it, release the money hold and leave the basket as it is
+- **FR-010**: Rejecting MUST need no reason from staff, MUST cancel the order as declined by the restaurant, release the money hold and leave the basket as it is
 - **FR-011**: Accepting MUST start taking the held money, and preparation MUST NOT start before it is taken
 - **FR-012**: The money for an order MUST be taken at most once, however often it is asked for or answered
 - **FR-013**: A failure to take the money MUST cancel the order, release any hold and restore the customer's basket if they have no other
