@@ -37,7 +37,9 @@
           @if (item.description) {
             <p>{{ item.description }}</p>
           }
-          @if (!item.isAvailable) {
+          @if (item.isAvailable) {
+            <app-add-to-basket [itemId]="item.id" [name]="item.name" />
+          } @else {
             <p class="unavailable">Unavailable</p>
           }
         </li>

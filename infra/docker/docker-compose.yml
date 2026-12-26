@@ -81,6 +81,8 @@ services:
     environment:
       SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
       CATALOG_DB_PASSWORD: '${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd}'
+      ORDERING_DB_PASSWORD: '${ORDERING_DB_PASSWORD:-OrderingStrong!Passw0rd}'
+      PAYMENT_DB_PASSWORD: '${PAYMENT_DB_PASSWORD:-PaymentStrong!Passw0rd}'
       KEYCLOAK_DB_PASSWORD: '${KEYCLOAK_DB_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
     restart: 'no'
 
@@ -118,6 +120,53 @@ services:
         echo "Sample data loaded."
     environment:
       SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
+    restart: 'no'
+
+  # Sample data is inserted by script, so Catalog is told to announce it. Ordering builds its copy of
+  # the menus from that. Run again, it only repeats what is already known.
+  catalog-republish:
+    build:
+      context: ../../backend
+      dockerfile: src/Methy.Services.Catalog/Dockerfile
+    image: methy-catalog:local
+    command: ['--republish']
+    depends_on:
+      catalog-seed:
+        condition: service_completed_successfully
+    networks:
+      - methy-network
+    environment:
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_catalog;User Id=methy_catalog;Password=${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd};TrustServerCertificate=true'
+    restart: 'no'
+
+  ordering-migrate:
+    build:
+      context: ../../backend
+      dockerfile: src/Methy.Services.Ordering/Dockerfile
+      target: migrate
+    image: methy-ordering-migrate:local
+    depends_on:
+      sql-init:
+        condition: service_completed_successfully
+    networks:
+      - methy-network
+    environment:
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_ordering;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+    restart: 'no'
+
+  payment-migrate:
+    build:
+      context: ../../backend
+      dockerfile: src/Methy.Services.Payment/Dockerfile
+      target: migrate
+    image: methy-payment-migrate:local
+    depends_on:
+      sql-init:
+        condition: service_completed_successfully
+    networks:
+      - methy-network
+    environment:
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_payment;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
     restart: 'no'
 
   rabbitmq:
@@ -288,11 +337,17 @@ services:
       - methy-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      Jwt__Issuer: 'https://localhost:8443/realms/methy'
+      Jwt__MetadataAddress: 'http://keycloak:8080/realms/methy/.well-known/openid-configuration'
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
       catalog-seed:
+        condition: service_completed_successfully
+      # Catalog sends what this queues. Without a service that waits for it, "up --wait" reports the
+      # finished job as a failure.
+      catalog-republish:
         condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully
@@ -314,7 +369,7 @@ services:
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
-      sql-init:
+      ordering-migrate:
         condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully
@@ -334,7 +389,7 @@ services:
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
     depends_on:
-      sql-init:
+      payment-migrate:
         condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully

@@ -10,6 +10,8 @@ public class MenuItemConfiguration : IEntityTypeConfiguration<MenuItem>
     {
         builder.ToTable("MenuItems", table => table.HasCheckConstraint("CK_MenuItems_Price", "[Price] > 0"));
         builder.Property(item => item.Name).HasMaxLength(100);
+        // A change that started from an older version is refused.
+        builder.Property(item => item.Version).IsConcurrencyToken().HasDefaultValue(1);
         builder.Property(item => item.Description).HasMaxLength(500);
         builder.Property(item => item.Price).HasPrecision(10, 2);
     }

@@ -13,6 +13,9 @@ public class Restaurant
     /// <summary>Inactive restaurants are treated as absent.</summary>
     public bool IsActive { get; init; }
 
+    /// <summary>Raised on every change to the details or opening hours.</summary>
+    public int Version { get; set; } = 1;
+
     public List<OpeningPeriod> OpeningPeriods { get; } = [];
     public List<MenuSection> MenuSections { get; } = [];
 }

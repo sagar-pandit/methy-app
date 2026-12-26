@@ -1,24 +1,4 @@
-# Orders Feature
+# Orders
 
-Shopping cart, checkout flow, and order history.
-
-## Responsibilities
-
-- Cart management (add, remove, update quantities)
-- Checkout with address and payment selection
-- Real-time order status tracking
-- Order history with re-order capability
-
-## Key Components
-
-- `CartComponent` — sidebar/page cart view
-- `CheckoutComponent` — multi-step checkout
-- `OrderStatusComponent` — live tracking with timeline
-- `OrderHistoryComponent` — past orders list
-
-## Routes
-
-- `/cart` — cart page
-- `/checkout` — checkout flow
-- `/orders` — order history
-- `/orders/:id` — order detail with status
+The customer's orders, newest first (`/orders`), and one order (`/orders/:id`).
+An order page reads the order again every 3 seconds until nothing more can change.

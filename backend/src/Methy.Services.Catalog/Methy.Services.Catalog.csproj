@@ -17,6 +17,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Methy.Messaging\Methy.Messaging.csproj" />
     <ProjectReference Include="..\Methy.Shared\Methy.Shared.csproj" />
   </ItemGroup>
 

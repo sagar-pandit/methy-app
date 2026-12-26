@@ -13,7 +13,7 @@ namespace Methy.E2E.Tests;
 /// The gateway's answers are faked in the browser. Keycloak's own pages need Keycloak:
 /// docker compose up --wait keycloak
 /// </summary>
-public class AccessibilityTests : IAsyncLifetime
+public partial class AccessibilityTests : IAsyncLifetime
 {
     private const string BaseUrl = LocalStack.DevServer;
     private const string Api = "**/api/**";
@@ -54,6 +54,7 @@ public class AccessibilityTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await FakeSessionAsync(page, signedIn: true, role);
         await FakeAccountAsync(page, status: 200);
+        await FakeOrdersAsync(page, OrderList(1));
         await page.GotoAsync($"{BaseUrl}/{path}");
         await Expect(page.GetByRole(AriaRole.Heading, new() { Name = heading, Exact = true })).ToBeVisibleAsync();
 

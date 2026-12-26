@@ -1,0 +1,274 @@
+asyncapi: '3.0.0'
+info:
+  title: Methy messages
+  version: '0.1.0'
+  description: |
+    Messages between services over RabbitMQ. Each has a unique `messageId` property, its name in the
+    `type` property and a `traceparent` header. Delivery is at least once, so consumers keep an inbox.
+  contact:
+    name: Methy
+    url: https://github.com/sagar-pandit/methy-app
+    email: noreply@methy.local
+  tags:
+    - name: orders
+      description: Ordering, payment and menu copies
+  license:
+    name: MIT
+defaultContentType: application/json
+servers:
+  local:
+    host: localhost:5672
+    pathname: /methy
+    protocol: amqp
+    description: Local RabbitMQ
+channels:
+  restaurantChanged:
+    address: catalog.restaurant-changed
+    description: Topic exchange methy.events, to the ordering queue
+    messages:
+      RestaurantChanged:
+        $ref: '#/components/messages/RestaurantChanged'
+  menuChanged:
+    address: catalog.menu-changed
+    description: Topic exchange methy.events, to the ordering queue
+    messages:
+      MenuChanged:
+        $ref: '#/components/messages/MenuChanged'
+  authorisePayment:
+    address: payment.authorise
+    description: Command. Direct exchange methy.commands, to the payment queue
+    messages:
+      AuthorisePayment:
+        $ref: '#/components/messages/AuthorisePayment'
+  voidPayment:
+    address: payment.void
+    description: Command. Direct exchange methy.commands, to the payment queue
+    messages:
+      VoidPayment:
+        $ref: '#/components/messages/VoidPayment'
+  paymentAuthorised:
+    address: payment.authorised
+    description: Topic exchange methy.events, to the ordering queue
+    messages:
+      PaymentAuthorised:
+        $ref: '#/components/messages/PaymentAuthorised'
+  paymentDeclined:
+    address: payment.declined
+    description: Topic exchange methy.events, to the ordering queue
+    messages:
+      PaymentDeclined:
+        $ref: '#/components/messages/PaymentDeclined'
+  paymentVoided:
+    address: payment.voided
+    description: Topic exchange methy.events, to the ordering queue
+    messages:
+      PaymentVoided:
+        $ref: '#/components/messages/PaymentVoided'
+  orderAwaitingRestaurant:
+    address: order.awaiting-restaurant
+    description: Topic exchange methy.events, to the notification queue
+    messages:
+      OrderAwaitingRestaurant:
+        $ref: '#/components/messages/OrderAwaitingRestaurant'
+  orderCancelled:
+    address: order.cancelled
+    description: Topic exchange methy.events, to the notification and delivery queues
+    messages:
+      OrderCancelled:
+        $ref: '#/components/messages/OrderCancelled'
+operations:
+  catalogPublishesRestaurant:
+    action: send
+    summary: Catalog publishes a restaurant's details and hours
+    description: "Catalog publishes a restaurant's details and hours."
+    channel:
+      $ref: '#/channels/restaurantChanged'
+  catalogPublishesMenu:
+    action: send
+    summary: Catalog publishes changed menu items
+    description: 'Catalog publishes changed menu items.'
+    channel:
+      $ref: '#/channels/menuChanged'
+  orderingAsksToAuthorise:
+    action: send
+    summary: Ordering asks Payment to hold the money
+    description: 'Ordering asks Payment to hold the money.'
+    channel:
+      $ref: '#/channels/authorisePayment'
+  orderingAsksToVoid:
+    action: send
+    summary: Ordering asks Payment to release the money
+    description: 'Ordering asks Payment to release the money.'
+    channel:
+      $ref: '#/channels/voidPayment'
+  paymentReportsAuthorised:
+    action: send
+    summary: Payment reports that the money is held
+    description: 'Payment reports that the money is held.'
+    channel:
+      $ref: '#/channels/paymentAuthorised'
+  paymentReportsDeclined:
+    action: send
+    summary: Payment reports a decline
+    description: 'Payment reports a decline.'
+    channel:
+      $ref: '#/channels/paymentDeclined'
+  paymentReportsVoided:
+    action: send
+    summary: Payment reports that the money is released
+    description: 'Payment reports that the money is released.'
+    channel:
+      $ref: '#/channels/paymentVoided'
+  orderingPublishesAwaitingRestaurant:
+    action: send
+    summary: Ordering announces a paid order
+    description: 'Ordering announces a paid order.'
+    channel:
+      $ref: '#/channels/orderAwaitingRestaurant'
+  orderingPublishesCancelled:
+    action: send
+    summary: Ordering announces a cancelled order
+    description: 'Ordering announces a cancelled order.'
+    channel:
+      $ref: '#/channels/orderCancelled'
+components:
+  messages:
+    RestaurantChanged:
+      name: RestaurantChanged
+      summary: A restaurant's details and opening hours
+      payload:
+        type: object
+        required:
+          [restaurantId, version, name, addressLine, city, pincode, isActive, openingPeriods]
+        properties:
+          restaurantId:
+            type: string
+            format: uuid
+          version:
+            type: integer
+          name:
+            type: string
+          addressLine:
+            type: string
+          city:
+            type: string
+          pincode:
+            type: string
+          isActive:
+            type: boolean
+          openingPeriods:
+            type: array
+            items:
+              type: object
+              required: [day, opensAt, closesAt]
+              properties:
+                day:
+                  type: string
+                opensAt:
+                  type: string
+                closesAt:
+                  type: string
+    MenuChanged:
+      name: MenuChanged
+      summary: Changed menu items of one restaurant
+      payload:
+        type: object
+        required: [restaurantId, items]
+        properties:
+          restaurantId:
+            type: string
+            format: uuid
+          items:
+            type: array
+            items:
+              type: object
+              required: [itemId, version, name, price, isAvailable, isActive]
+              properties:
+                itemId:
+                  type: string
+                  format: uuid
+                version:
+                  type: integer
+                name:
+                  type: string
+                price:
+                  type: number
+                isAvailable:
+                  type: boolean
+                isActive:
+                  type: boolean
+    AuthorisePayment:
+      name: AuthorisePayment
+      summary: Hold money for an order. The only message with the payment reference
+      payload:
+        type: object
+        required: [orderId, amount, paymentToken, expiresAt]
+        properties:
+          orderId:
+            type: string
+            format: uuid
+          amount:
+            type: number
+            description: Indian rupees
+          paymentToken:
+            type: string
+          expiresAt:
+            type: string
+            format: date-time
+    VoidPayment:
+      name: VoidPayment
+      summary: Release any money held for an order
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    PaymentAuthorised:
+      name: PaymentAuthorised
+      summary: The money is held
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    PaymentDeclined:
+      name: PaymentDeclined
+      summary: The provider declined
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    PaymentVoided:
+      name: PaymentVoided
+      summary: The held money is released
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    OrderAwaitingRestaurant:
+      name: OrderAwaitingRestaurant
+      summary: A paid order waits for the restaurant
+      payload:
+        type: object
+        required: [orderId, restaurantId]
+        properties:
+          orderId:
+            type: string
+            format: uuid
+          restaurantId:
+            type: string
+            format: uuid
+    OrderCancelled:
+      name: OrderCancelled
+      summary: An order was cancelled
+      payload:
+        type: object
+        required: [orderId, restaurantId, reason]
+        properties:
+          orderId:
+            type: string
+            format: uuid
+          restaurantId:
+            type: string
+            format: uuid
+          reason:
+            type: string
+            enum: [PaymentDeclined, PaymentTimedOut, RestaurantDidNotRespond]
+  schemas:
+    OrderReference:
+      type: object
+      required: [orderId]
+      properties:
+        orderId:
+          type: string
+          format: uuid

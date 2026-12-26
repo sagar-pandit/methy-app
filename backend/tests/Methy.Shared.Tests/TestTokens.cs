@@ -16,11 +16,15 @@ public static class TestTokens
 
     public static readonly SecurityKey SigningKey = new RsaSecurityKey(RSA.Create(2048)) { KeyId = "test" };
 
+    /// <summary>The <c>sub</c> of the signed-in user, unless a test asks for someone else.</summary>
+    public const string Subject = "0b6f7a1e-0000-4000-8000-000000000001";
+
     public static string Create(
         string issuer = Issuer,
         string audience = Audience,
         TimeSpan? expiresIn = null,
         SecurityKey? key = null,
+        string subject = Subject,
         params string[] roles)
     {
         var expires = DateTime.UtcNow + (expiresIn ?? TimeSpan.FromMinutes(5));
@@ -34,7 +38,7 @@ public static class TestTokens
             SigningCredentials = new SigningCredentials(key ?? SigningKey, SecurityAlgorithms.RsaSha256),
             Subject = new ClaimsIdentity(
             [
-                new Claim("sub", "0b6f7a1e-0000-4000-8000-000000000001"),
+                new Claim("sub", subject),
                 new Claim("name", "Asha Rao"),
                 new Claim("email", "customer@methy.local"),
             ]),

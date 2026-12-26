@@ -1,4 +1,7 @@
+using System.Globalization;
 using Methy.Services.Catalog.Data;
+using Methy.Tests;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -8,12 +11,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Time.Testing;
 using Testcontainers.MsSql;
+using Testcontainers.RabbitMq;
 
 [assembly: AssemblyFixture(typeof(Methy.Services.Catalog.IntegrationTests.CatalogFixture))]
+// All classes share one database, and some tests change it for a moment before putting it back.
+[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
 
 namespace Methy.Services.Catalog.IntegrationTests;
 
-/// <summary>Catalog running against its own SQL Server container, with the sample data and a fixed clock.</summary>
+/// <summary>Catalog running against containers of its own, with the sample data and a fixed clock.</summary>
 public sealed class CatalogFixture : IAsyncLifetime
 {
     /// <summary>Wednesday 13:00 in India: lunch is being served and the late kitchens are shut.</summary>
@@ -22,14 +28,21 @@ public sealed class CatalogFixture : IAsyncLifetime
     private readonly MsSqlContainer _database =
         new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest").Build();
 
+    private readonly RabbitMqContainer _broker = new RabbitMqBuilder("rabbitmq:4-management")
+        .WithUsername("methy")
+        .WithPassword("methy-tests")
+        .Build();
+
     private WebApplicationFactory<Program> _catalog = null!;
     private string _connectionString = "";
 
     public HttpClient CreateClient() => _catalog.CreateClient();
 
+    public IServiceProvider Services => _catalog.Services;
+
     public async ValueTask InitializeAsync()
     {
-        await _database.StartAsync();
+        await Task.WhenAll(_database.StartAsync(), _broker.StartAsync());
         _connectionString = new SqlConnectionStringBuilder(_database.GetConnectionString())
         {
             InitialCatalog = "methy_catalog",
@@ -66,13 +79,24 @@ public sealed class CatalogFixture : IAsyncLifetime
     {
         await _catalog.DisposeAsync();
         await _database.DisposeAsync();
+        await _broker.DisposeAsync();
     }
 
     private WebApplicationFactory<Program> StartCatalog() =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseSetting("ConnectionStrings:Default", _connectionString);
-            builder.ConfigureTestServices(services => services.Replace(
-                ServiceDescriptor.Singleton<TimeProvider>(new FakeTimeProvider(Now))));
+            builder.UseSetting("RabbitMQ:Host", _broker.Hostname);
+            builder.UseSetting(
+                "RabbitMQ:Port", _broker.GetMappedPublicPort(5672).ToString(CultureInfo.InvariantCulture));
+            builder.UseSetting("RabbitMQ:VirtualHost", "/");
+            builder.UseSetting("RabbitMQ:Username", "methy");
+            builder.UseSetting("RabbitMQ:Password", "methy-tests");
+            builder.UseSetting("Jwt:Issuer", TestTokens.Issuer);
+            builder.ConfigureTestServices(services =>
+            {
+                services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, TestTokens.Trust);
+                services.Replace(ServiceDescriptor.Singleton<TimeProvider>(new FakeTimeProvider(Now)));
+            });
         });
 }

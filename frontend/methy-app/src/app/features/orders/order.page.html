@@ -1,0 +1,48 @@
+<a mat-button routerLink="/orders">All orders</a>
+
+<app-request-status
+  [loading]="order.status() === 'loading'"
+  [error]="order.error()"
+  [retryIn]="retryIn()"
+  (retry)="order.reload()"
+/>
+
+@if (order.hasValue()) {
+  @let details = order.value();
+
+  <h2>Order from {{ details.restaurantName }}</h2>
+  <p>Placed {{ details.placedAt | date: 'medium' }}</p>
+
+  <p class="state" role="status">{{ statusWords[details.status] }}</p>
+  @if (details.cancellationReason; as reason) {
+    <p>{{ reasonWords[reason] }}</p>
+    <p>
+      @if (reason === 'PaymentDeclined') {
+        No money was taken. Your items are back in your basket, unless you had started a new one.
+      } @else if (details.paymentReleased) {
+        Any money held for this order has been released.
+      } @else {
+        Any money held for this order is being released.
+      }
+    </p>
+  }
+
+  <ul class="items">
+    @for (item of details.items; track item.name) {
+      <li>
+        <span>{{ item.quantity }} × {{ item.name }}</span>
+        <span>{{ item.unitPrice * item.quantity | currency: 'INR' }}</span>
+      </li>
+    }
+  </ul>
+  <p class="total">
+    <span>Total</span>
+    <span>{{ details.total | currency: 'INR' }}</span>
+  </p>
+
+  <h3>Deliver to</h3>
+  <p>
+    {{ details.delivery.addressLine }}, {{ details.delivery.city }} {{ details.delivery.pincode }}
+  </p>
+  <p>Mobile {{ details.delivery.phone }}</p>
+}

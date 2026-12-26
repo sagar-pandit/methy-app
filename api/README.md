@@ -1,6 +1,7 @@
 # API Contracts
 
-This directory contains OpenAPI 3.0 specifications for all Methy platform microservices.
+This directory contains OpenAPI 3.0 specifications for all Methy platform microservices, and the AsyncAPI
+specification of the messages between them.
 
 ## Files
 
@@ -12,12 +13,15 @@ This directory contains OpenAPI 3.0 specifications for all Methy platform micros
 | `payment-service.openapi.yml`      | Payment Service      | 5004 |
 | `notification-service.openapi.yml` | Notification Service | 5005 |
 | `delivery-service.openapi.yml`     | Delivery Service     | 5006 |
+| `messaging.asyncapi.yml`           | Messages on RabbitMQ | 5672 |
 
 ## Current Status
 
-The gateway contract describes signing in and out, `/api/v1/session`, `/api/v1/me`, and browsing
-restaurants and menus. Catalog's describes browsing and `/health/ready`, and Ordering's describes
-`/api/v1/me`. The other contracts contain only `/health`; their endpoints are added with their features.
+The gateway contract describes signing in and out, `/api/v1/session`, `/api/v1/me`, browsing
+restaurants and menus, the basket, orders and the administrator's changes. Catalog's describes browsing,
+the administrator's changes and `/health/ready`, and Ordering's describes the basket, orders and
+`/api/v1/me`. The other contracts contain only `/health`; Payment has no endpoints and is reached only
+through messages.
 
 The gateway and Ordering are reached differently. Browsers hold a session cookie with the gateway,
 which adds the access token. A service takes a `Bearer` access token from Keycloak.

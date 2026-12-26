@@ -78,6 +78,8 @@ public static class ObservabilityExtensions
             {
                 tracing.AddAspNetCoreInstrumentation(options => options.Filter = ShouldTrace);
                 tracing.AddHttpClientInstrumentation();
+                // Messages continue the trace of the request that caused them (Methy.Messaging).
+                tracing.AddSource("Methy.Messaging");
                 if (exportTraces)
                 {
                     tracing.AddOtlpExporter();

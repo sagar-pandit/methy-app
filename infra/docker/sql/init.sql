@@ -6,7 +6,8 @@ IF DB_ID(N'methy') IS NULL
     CREATE DATABASE methy;
 GO
 
--- Catalog has its own database and a login that can only read it (ADR-005).
+-- Each service has its own database and a login that can read and write its rows, not change its
+-- tables (ADR-005).
 IF DB_ID(N'methy_catalog') IS NULL
     CREATE DATABASE methy_catalog;
 GO
@@ -24,6 +25,47 @@ GO
 IF USER_ID(N'methy_catalog') IS NULL
     CREATE USER methy_catalog FOR LOGIN methy_catalog;
 ALTER ROLE db_datareader ADD MEMBER methy_catalog;
+ALTER ROLE db_datawriter ADD MEMBER methy_catalog;
+GO
+
+-- Ordering: baskets, orders and its copy of the menus.
+IF DB_ID(N'methy_ordering') IS NULL
+    CREATE DATABASE methy_ordering;
+GO
+
+IF SUSER_ID(N'methy_ordering') IS NULL
+    CREATE LOGIN methy_ordering WITH PASSWORD = N'$(ORDERING_DB_PASSWORD)';
+ELSE
+    ALTER LOGIN methy_ordering WITH PASSWORD = N'$(ORDERING_DB_PASSWORD)';
+GO
+
+USE methy_ordering;
+GO
+
+IF USER_ID(N'methy_ordering') IS NULL
+    CREATE USER methy_ordering FOR LOGIN methy_ordering;
+ALTER ROLE db_datareader ADD MEMBER methy_ordering;
+ALTER ROLE db_datawriter ADD MEMBER methy_ordering;
+GO
+
+-- Payment: payments and the mock provider's records.
+IF DB_ID(N'methy_payment') IS NULL
+    CREATE DATABASE methy_payment;
+GO
+
+IF SUSER_ID(N'methy_payment') IS NULL
+    CREATE LOGIN methy_payment WITH PASSWORD = N'$(PAYMENT_DB_PASSWORD)';
+ELSE
+    ALTER LOGIN methy_payment WITH PASSWORD = N'$(PAYMENT_DB_PASSWORD)';
+GO
+
+USE methy_payment;
+GO
+
+IF USER_ID(N'methy_payment') IS NULL
+    CREATE USER methy_payment FOR LOGIN methy_payment;
+ALTER ROLE db_datareader ADD MEMBER methy_payment;
+ALTER ROLE db_datawriter ADD MEMBER methy_payment;
 GO
 
 -- Keycloak keeps the accounts in its own database, and creates its own tables.
@@ -50,8 +92,6 @@ IF USER_ID(N'methy_keycloak') IS NULL
 ALTER ROLE db_owner ADD MEMBER methy_keycloak;
 GO
 
--- Future tables (Phase 2+):
--- Orders, OrderItems, Carts (Ordering Service)
--- Payments, Transactions (Payment Service)
--- Notifications, NotificationTemplates (Notification Service)
--- Deliveries, DriverLocations (Delivery Service)
+-- Future databases:
+-- Notification Service: notifications and templates
+-- Delivery Service: drivers, assignments and locations

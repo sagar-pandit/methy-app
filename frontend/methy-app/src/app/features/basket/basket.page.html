@@ -1,0 +1,86 @@
+<h2>Your basket</h2>
+
+<app-request-status
+  [loading]="basket.isLoading()"
+  [error]="basket.error()"
+  [retryIn]="retryIn()"
+  (retry)="basket.reload()"
+/>
+
+<p role="alert">{{ message() }}</p>
+
+@if (basket.hasValue()) {
+  @let contents = basket.value();
+
+  @if (contents.items.length === 0) {
+    <p>Your basket is empty.</p>
+    <a mat-stroked-button routerLink="/restaurants">Browse restaurants</a>
+  } @else {
+    <h3>
+      <a [routerLink]="['/restaurants', contents.restaurantId]">{{ contents.restaurantName }}</a>
+    </h3>
+    @if (!contents.isOpen) {
+      <p class="notice">
+        This restaurant is closed now. You can place the order when it opens again.
+      </p>
+    }
+
+    <ul class="items">
+      @for (item of contents.items; track item.itemId) {
+        <li>
+          <p class="heading">
+            <span class="name">{{ item.name }}</span>
+            <span>{{ item.lineTotal | currency: 'INR' }}</span>
+          </p>
+          <p>{{ item.price | currency: 'INR' }} each</p>
+          @if (item.status === 'unavailable') {
+            <p class="notice">Unavailable. Remove it to check out.</p>
+          } @else if (item.status === 'removed') {
+            <p class="notice">No longer on the menu. Remove it to check out.</p>
+          }
+          <div class="controls">
+            <button
+              mat-stroked-button
+              type="button"
+              [attr.aria-label]="'One less ' + item.name"
+              [disabled]="busy() || item.quantity <= 1 || item.status !== 'available'"
+              (click)="change(item, item.quantity - 1)"
+            >
+              −
+            </button>
+            <span>Quantity {{ item.quantity }}</span>
+            <button
+              mat-stroked-button
+              type="button"
+              [attr.aria-label]="'One more ' + item.name"
+              [disabled]="
+                busy() || full() || item.quantity >= maxOfOne || item.status !== 'available'
+              "
+              (click)="change(item, item.quantity + 1)"
+            >
+              +
+            </button>
+            <button
+              mat-button
+              type="button"
+              [attr.aria-label]="'Remove ' + item.name"
+              [disabled]="busy()"
+              (click)="remove(item)"
+            >
+              Remove
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+
+    <p class="heading total">
+      <span>Total</span>
+      <span>{{ contents.total | currency: 'INR' }}</span>
+    </p>
+
+    @if (canCheckOut()) {
+      <a mat-flat-button routerLink="/checkout">Check out</a>
+    }
+  }
+}

@@ -71,20 +71,20 @@ describe('Header', () => {
   it('shows the name of a signed-in user, linked to the account, and offers to sign out', async () => {
     const element = await show({ isSignedIn: true, name: 'Asha Rao', roles: ['customer'] });
 
-    expect(actions(element)).toEqual(['Restaurants', 'Asha Rao', 'Orders', 'Sign out']);
+    expect(actions(element)).toEqual(['Restaurants', 'Asha Rao', 'Basket', 'Orders', 'Sign out']);
     expect(element.querySelector('a[href="/profile"]')?.textContent?.trim()).toBe('Asha Rao');
     element.querySelector('button')!.click();
     expect(sessions.signOut).toHaveBeenCalled();
   });
 
   it.each<[Role[], string[]]>([
-    [['customer'], ['Orders']],
+    [['customer'], ['Basket', 'Orders']],
     [['restaurant-staff'], []],
     [['driver'], ['Delivery']],
     [['admin'], ['Admin']],
     [
       ['customer', 'driver'],
-      ['Orders', 'Delivery'],
+      ['Basket', 'Orders', 'Delivery'],
     ],
   ])('links only to what %s may open', async (roles, links) => {
     const element = await show({ isSignedIn: true, name: 'Asha Rao', roles });

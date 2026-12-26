@@ -17,21 +17,130 @@
       }
     },
     {
-      "name": "Create Order",
+      "name": "Get basket",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/basket",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "basket"]
+        }
+      }
+    },
+    {
+      "name": "Set an item in the basket",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/basket/items/{{menuItemId}}",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "basket", "items", "{{menuItemId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 1,\n  \"replaceBasket\": false\n}"
+        }
+      }
+    },
+    {
+      "name": "Remove an item from the basket",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/basket/items/{{menuItemId}}",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "basket", "items", "{{menuItemId}}"]
+        }
+      }
+    },
+    {
+      "name": "Place order",
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{$guid}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
         ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/orders",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "orders"]
+        },
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"items\": [\n    { \"menuItemId\": \"{{menuItemId}}\", \"quantity\": 1 }\n  ]\n}"
-        },
+          "raw": "{\n  \"restaurantId\": \"{{restaurantId}}\",\n  \"items\": [\n    {\n      \"itemId\": \"{{menuItemId}}\",\n      \"quantity\": 1,\n      \"price\": {{price}}\n    }\n  ],\n  \"delivery\": {\n    \"addressLine\": \"12 Lake Road\",\n    \"city\": \"Chennai\",\n    \"pincode\": \"600002\",\n    \"phone\": \"9876543210\"\n  },\n  \"paymentToken\": \"tok_approve\"\n}"
+        }
+      }
+    },
+    {
+      "name": "List orders",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
         "url": {
-          "raw": "{{orderingServiceUrl}}/api/orders",
+          "raw": "{{orderingServiceUrl}}/api/v1/orders?page=1",
           "host": ["{{orderingServiceUrl}}"],
-          "path": ["api", "orders"]
+          "path": ["api", "v1", "orders"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get order",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/orders/{{orderId}}",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "orders", "{{orderId}}"]
         }
       }
     }
