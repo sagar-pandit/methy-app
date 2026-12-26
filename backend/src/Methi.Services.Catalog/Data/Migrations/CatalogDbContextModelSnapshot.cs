@@ -269,6 +269,39 @@ namespace Methi.Services.Catalog.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Methi.Services.Catalog.Staffing.Staff", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId");
+
+                    b.HasIndex("RestaurantId");
+
+                    b.ToTable("Staff", (string)null);
+                });
+
             modelBuilder.Entity("Methi.Services.Catalog.Cities.CityName", b =>
                 {
                     b.HasOne("Methi.Services.Catalog.Cities.City", null)
@@ -314,6 +347,15 @@ namespace Methi.Services.Catalog.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("City");
+                });
+
+            modelBuilder.Entity("Methi.Services.Catalog.Staffing.Staff", b =>
+                {
+                    b.HasOne("Methi.Services.Catalog.Restaurants.Restaurant", null)
+                        .WithMany()
+                        .HasForeignKey("RestaurantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Methi.Services.Catalog.Cities.City", b =>

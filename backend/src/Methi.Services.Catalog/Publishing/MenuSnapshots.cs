@@ -2,6 +2,7 @@ using Methi.Messaging.Contracts;
 using Methi.Messaging.Store;
 using Methi.Services.Catalog.Data;
 using Methi.Services.Catalog.Restaurants;
+using Methi.Services.Catalog.Staffing;
 using Microsoft.EntityFrameworkCore;
 
 namespace Methi.Services.Catalog.Publishing;
@@ -13,10 +14,10 @@ public static class MenuSnapshots
     public const string Argument = "--republish";
 
     /// <summary>
-    /// Queues every restaurant and item, inactive ones included, so that a copy also learns what was
-    /// removed. Returns the number of restaurants.
+    /// Queues every restaurant, item and staff link, inactive ones included, so that a copy also learns
+    /// what was removed. Returns the numbers of restaurants and links.
     /// </summary>
-    public static async Task<int> RepublishAsync(this CatalogDbContext database, CancellationToken cancellationToken)
+    public static async Task<(int Restaurants, int Staff)> RepublishAsync(this CatalogDbContext database, CancellationToken cancellationToken)
     {
         var restaurants = await database.Restaurants
             .AsNoTracking()
@@ -33,9 +34,18 @@ public static class MenuSnapshots
                 [.. restaurant.MenuSections.SelectMany(section => section.Items).Select(item => item.ToData())]));
         }
 
+        var staff = await database.Staff.AsNoTracking().ToListAsync(cancellationToken);
+        foreach (var person in staff)
+        {
+            database.AddToOutbox(person.ToChanged());
+        }
+
         await database.SaveChangesAsync(cancellationToken);
-        return restaurants.Count;
+        return (restaurants.Count, staff.Count);
     }
+
+    public static StaffChanged ToChanged(this Staff staff) =>
+        new(staff.UserId, staff.RestaurantId, staff.Version, staff.IsActive);
 
     public static RestaurantChanged ToChanged(this Restaurant restaurant) => new(
         restaurant.Id,

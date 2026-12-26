@@ -190,4 +190,9 @@ FROM (
 ) AS sample
 WHERE NOT EXISTS (SELECT 1 FROM MenuItems AS saved WHERE saved.Id = sample.Id);
 
+-- The sample staff user of the Keycloak realm works at the Spice Garden in Pune.
+INSERT INTO Staff (UserId, RestaurantId, Name, IsActive, Version)
+SELECT '40000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000002', N'Vikram Nair', 1, 1
+WHERE NOT EXISTS (SELECT 1 FROM Staff WHERE UserId = '40000000-0000-0000-0000-000000000001');
+
 COMMIT TRANSACTION;

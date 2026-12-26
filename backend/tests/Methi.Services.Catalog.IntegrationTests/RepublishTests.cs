@@ -41,6 +41,9 @@ public class RepublishTests(CatalogFixture catalog)
             changed.Where(restaurant => restaurant.City == "Mumbai"),
             restaurant => Assert.Equal(["Bombay"], restaurant.CityAliases!));
         Assert.All(menus, menu => Assert.Empty(menu.Problems()));
+        var staff = Read<StaffChanged>(rows);
+        Assert.Equal(await database.Staff.CountAsync(cancellationToken), staff.Count);
+        Assert.All(staff, person => Assert.Empty(person.Problems()));
     }
 
     private static List<TMessage> Read<TMessage>(IEnumerable<OutboxMessage> rows)
