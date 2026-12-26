@@ -67,6 +67,35 @@ public class MenuCopyTests(ContainerStack stack)
         await WaitForAsync(app, "Late", 80m);
     }
 
+    [Fact]
+    public async Task The_citys_alternative_names_are_copied()
+    {
+        await using var app = await OrderingApp.StartAsync(stack);
+
+        await app.PublishAsync(Details(version: 1, name: "Spice Route") with { CityAliases = ["Poona"] });
+
+        await ContainerStack.EventuallyAsync(
+            async () => await app.QueryAsync(async database =>
+                (await database.Restaurants.SingleOrDefaultAsync())?.CityAliases is ["Poona"]),
+            "the alternative name was copied");
+    }
+
+    [Fact]
+    public void A_message_from_before_cities_had_alternative_names_is_still_read()
+    {
+        var message = System.Text.Json.JsonSerializer.Deserialize<RestaurantChanged>(
+            """
+            {"restaurantId":"10000000-0000-0000-0000-000000000001","version":1,"name":"A","addressLine":"1",
+             "city":"Pune","pincode":"411001","isActive":true,"openingPeriods":[]}
+            """,
+            MessageJson.Options)!;
+
+        Assert.Null(message.CityAliases);
+        Assert.Empty(message.Problems());
+        Assert.NotEmpty((message with { CityAliases = [""] }).Problems());
+        Assert.NotEmpty((message with { CityAliases = ["a", "b", "c", "d", "e", "f"] }).Problems());
+    }
+
     private static RestaurantChanged Details(int version, string name) => new(
         Restaurant, version, name, "1 MG Road", "Pune", "411001", IsActive: true,
         [new OpeningPeriodData(DayOfWeek.Wednesday, new TimeOnly(9, 0), new TimeOnly(22, 0))]);

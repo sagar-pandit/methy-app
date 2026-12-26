@@ -9,7 +9,8 @@ public sealed record RestaurantChanged(
     string City,
     string Pincode,
     bool IsActive,
-    IReadOnlyList<OpeningPeriodData> OpeningPeriods) : IMessage
+    IReadOnlyList<OpeningPeriodData> OpeningPeriods,
+    IReadOnlyList<string>? CityAliases = null) : IMessage
 {
     public static MessageRoute Route => new(MessageRoute.Events, "catalog.restaurant-changed");
 
@@ -21,6 +22,8 @@ public sealed record RestaurantChanged(
         .. Rules.Text(AddressLine, 200, nameof(AddressLine)),
         .. Rules.Text(City, 100, nameof(City)),
         .. Rules.Text(Pincode, 6, nameof(Pincode)),
+        .. CityAliases?.Count > 5 ? [$"{nameof(CityAliases)} has more than 5"] : Array.Empty<string>(),
+        .. CityAliases?.SelectMany(alias => Rules.Text(alias, 100, nameof(CityAliases))) ?? [],
         .. OpeningPeriods is null ? [$"{nameof(OpeningPeriods)} is missing"] : Array.Empty<string>(),
     ];
 }

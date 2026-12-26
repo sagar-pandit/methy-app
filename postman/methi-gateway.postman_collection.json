@@ -50,6 +50,71 @@
       }
     },
     {
+      "name": "List Cities",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/cities",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "cities"]
+        }
+      }
+    },
+    {
+      "name": "List a City's Restaurants",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v2/restaurants?cityId={{cityId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v2", "restaurants"],
+          "query": [
+            {
+              "key": "cityId",
+              "value": "{{cityId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin: List All Cities",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/cities",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "cities"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Add City",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\": \"Surat\", \"alternativeNames\": []}" },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/cities",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "cities"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Activate or Deactivate City",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"isActive\": false}" },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/cities/{{cityId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "cities", "{{cityId}}"]
+        }
+      }
+    },
+    {
       "name": "Get Session",
       "request": {
         "method": "GET",

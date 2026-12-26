@@ -69,7 +69,7 @@ public static class GetRestaurant
         restaurant.Name,
         restaurant.Cuisine,
         restaurant.OpeningPeriods.AsQueryable().Any(OpeningHours.AppliesAt(now)),
-        new RestaurantAddress(restaurant.AddressLine, restaurant.City, restaurant.Pincode),
+        new RestaurantAddress(restaurant.AddressLine, restaurant.City.Name, restaurant.Pincode),
         [.. restaurant.OpeningPeriods
             .OrderBy(period => DaysAfterMonday(period.Day))
             .ThenBy(period => period.OpensAt)

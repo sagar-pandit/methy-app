@@ -42,6 +42,7 @@ public class RestaurantChangedHandler(OrderingDbContext database) : IMessageHand
         copy.Name = message.Name;
         copy.AddressLine = message.AddressLine;
         copy.City = message.City;
+        copy.CityAliases = [.. message.CityAliases ?? []];
         copy.Pincode = message.Pincode;
         copy.IsActive = message.IsActive;
         copy.OpeningPeriods.Clear();

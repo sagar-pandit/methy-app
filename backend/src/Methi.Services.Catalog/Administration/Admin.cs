@@ -15,5 +15,8 @@ public static class Admin
         admin.MapPatch("/menu-items/{itemId:guid}", ChangeMenuItem.HandleAsync);
         admin.MapPut("/restaurants/{restaurantId:guid}/opening-hours", ChangeOpeningHours.HandleAsync);
         admin.MapPost("/catalog/republish", Republish.HandleAsync);
+        admin.MapGet("/cities", ManageCities.ListAsync);
+        admin.MapPost("/cities", ManageCities.AddAsync);
+        admin.MapPatch("/cities/{cityId:guid}", ManageCities.ChangeAsync);
     }
 }

@@ -37,6 +37,9 @@ public class RepublishTests(CatalogFixture catalog)
         Assert.Equal(items, menus.Sum(menu => menu.Items.Count));
         Assert.Contains(menus.SelectMany(menu => menu.Items), item => !item.IsActive);
         Assert.All(changed, restaurant => Assert.Empty(restaurant.Problems()));
+        Assert.All(
+            changed.Where(restaurant => restaurant.City == "Mumbai"),
+            restaurant => Assert.Equal(["Bombay"], restaurant.CityAliases!));
         Assert.All(menus, menu => Assert.Empty(menu.Problems()));
     }
 

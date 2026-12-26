@@ -4,7 +4,7 @@ info:
   description: |
     Baskets and orders, and the caller's account. Basket and order requests need an access token with
     the customer role, and each customer sees only their own data. The gateway adds the token and checks request forgery.
-  version: '0.3.0'
+  version: '0.4.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -133,7 +133,8 @@ paths:
         '409':
           description: |
             Nothing was ordered. `code` is `basket-empty`, `basket-changed`, `restaurant-closed`,
-            `restaurant-unavailable`, `item-unavailable`, `price-changed` or `menu-not-ready`.
+            `restaurant-unavailable`, `item-unavailable`, `price-changed`, `menu-not-ready` or `delivery-city-mismatch`. The last one also gives `city`,
+            the city the restaurant delivers in.
           content:
             application/problem+json:
               schema:
@@ -429,6 +430,9 @@ components:
           type: string
         code:
           type: string
+        city:
+          type: string
+          description: The city a `delivery-city-mismatch` refusal names
         items:
           type: array
           description: The items a `price-changed` or `item-unavailable` refusal is about

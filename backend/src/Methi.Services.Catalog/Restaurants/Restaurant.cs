@@ -1,3 +1,5 @@
+using Methi.Services.Catalog.Cities;
+
 namespace Methi.Services.Catalog.Restaurants;
 
 /// <summary>A place that sells food.</summary>
@@ -7,7 +9,8 @@ public class Restaurant
     public required string Name { get; init; }
     public required string Cuisine { get; init; }
     public required string AddressLine { get; init; }
-    public required string City { get; init; }
+    public Guid CityId { get; init; }
+    public City City { get; init; } = null!;
     public required string Pincode { get; init; }
 
     /// <summary>Inactive restaurants are treated as absent.</summary>

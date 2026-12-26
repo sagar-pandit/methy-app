@@ -75,6 +75,44 @@ namespace Methi.Services.Catalog.Data.Migrations
                     b.ToTable("OutboxMessages", (string)null);
                 });
 
+            modelBuilder.Entity("Methi.Services.Catalog.Cities.City", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Cities", (string)null);
+                });
+
+            modelBuilder.Entity("Methi.Services.Catalog.Cities.CityName", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("CityId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Name");
+
+                    b.HasIndex("CityId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CityNames_CityId_Primary")
+                        .HasFilter("[IsPrimary] = 1");
+
+                    b.HasIndex(new[] { "CityId" }, "IX_CityNames_CityId");
+
+                    b.ToTable("CityNames", (string)null);
+                });
+
             modelBuilder.Entity("Methi.Services.Catalog.Restaurants.MenuItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -190,10 +228,8 @@ namespace Methi.Services.Catalog.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("City")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<Guid>("CityId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Cuisine")
                         .IsRequired()
@@ -225,10 +261,21 @@ namespace Methi.Services.Catalog.Data.Migrations
 
                     b.HasIndex("IsActive", "Name");
 
+                    b.HasIndex("CityId", "IsActive", "Name");
+
                     b.ToTable("Restaurants", null, t =>
                         {
                             t.HasCheckConstraint("CK_Restaurants_Pincode", "[Pincode] LIKE '[1-9][0-9][0-9][0-9][0-9][0-9]'");
                         });
+                });
+
+            modelBuilder.Entity("Methi.Services.Catalog.Cities.CityName", b =>
+                {
+                    b.HasOne("Methi.Services.Catalog.Cities.City", null)
+                        .WithMany("Names")
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Methi.Services.Catalog.Restaurants.MenuItem", b =>
@@ -256,6 +303,22 @@ namespace Methi.Services.Catalog.Data.Migrations
                         .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Methi.Services.Catalog.Restaurants.Restaurant", b =>
+                {
+                    b.HasOne("Methi.Services.Catalog.Cities.City", "City")
+                        .WithMany()
+                        .HasForeignKey("CityId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("City");
+                });
+
+            modelBuilder.Entity("Methi.Services.Catalog.Cities.City", b =>
+                {
+                    b.Navigation("Names");
                 });
 
             modelBuilder.Entity("Methi.Services.Catalog.Restaurants.MenuSection", b =>

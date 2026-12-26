@@ -179,7 +179,8 @@ pretended: choose what the test payment method does.
 An order that the restaurant does not answer is cancelled after 8 minutes and the held money is
 released. Restaurants cannot answer yet, so every approved order ends this way.
 
-As `admin@methi.local`, prices, availability and opening hours can be changed while the system runs; see
+Every restaurant belongs to a city, and delivery is only within it. As `admin@methi.local`, cities,
+prices, availability and opening hours can be changed while the system runs; see
 [the gateway contract](api/gateway.openapi.yml) and
 [the quickstart](specs/004-place-and-pay-order/quickstart.md). A message that keeps failing is set aside.
 After fixing the cause, send a service's set-aside messages again with:

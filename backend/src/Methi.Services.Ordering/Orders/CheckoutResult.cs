@@ -11,6 +11,9 @@ public record CheckoutResult
     public string Code { get; init; } = "";
     public object? Items { get; init; }
 
+    /// <summary>The city the restaurant delivers in, when that is why.</summary>
+    public string? City { get; init; }
+
     public static CheckoutResult Accepted(Order order) => new() { Order = order };
 
     public static CheckoutResult Refused(string code, object? items = null) => new() { Code = code, Items = items };
