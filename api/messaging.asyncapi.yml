@@ -1,7 +1,7 @@
 asyncapi: '3.0.0'
 info:
   title: Methi messages
-  version: '0.2.0'
+  version: '0.3.0'
   description: |
     Messages between services over RabbitMQ. Each has a unique `messageId` property, its name in the
     `type` property and a `traceparent` header. Delivery is at least once, so consumers keep an inbox.
@@ -76,6 +76,42 @@ channels:
     messages:
       OrderCancelled:
         $ref: '#/components/messages/OrderCancelled'
+  staffChanged:
+    address: staff.changed
+    description: Topic exchange methi.events, to the ordering queue
+    messages:
+      StaffChanged:
+        $ref: '#/components/messages/StaffChanged'
+  capturePayment:
+    address: payment.capture
+    description: Command. Direct exchange methi.commands, to the payment queue
+    messages:
+      CapturePayment:
+        $ref: '#/components/messages/CapturePayment'
+  paymentCaptured:
+    address: payment.captured
+    description: Topic exchange methi.events, to the ordering queue
+    messages:
+      PaymentCaptured:
+        $ref: '#/components/messages/PaymentCaptured'
+  captureFailed:
+    address: payment.capture-failed
+    description: Topic exchange methi.events, to the ordering queue
+    messages:
+      CaptureFailed:
+        $ref: '#/components/messages/CaptureFailed'
+  orderConfirmed:
+    address: order.confirmed
+    description: Topic exchange methi.events, to the notification and delivery queues
+    messages:
+      OrderConfirmed:
+        $ref: '#/components/messages/OrderConfirmed'
+  orderReady:
+    address: order.ready
+    description: Topic exchange methi.events, to the notification and delivery queues
+    messages:
+      OrderReady:
+        $ref: '#/components/messages/OrderReady'
 operations:
   catalogPublishesRestaurant:
     action: send
@@ -131,6 +167,42 @@ operations:
     description: 'Ordering announces a cancelled order.'
     channel:
       $ref: '#/channels/orderCancelled'
+  catalogPublishesStaff:
+    action: send
+    summary: Catalog publishes who works at a restaurant
+    description: 'Catalog publishes who works at a restaurant.'
+    channel:
+      $ref: '#/channels/staffChanged'
+  orderingAsksToCapture:
+    action: send
+    summary: Ordering asks Payment to take the money
+    description: 'Ordering asks Payment to take the money.'
+    channel:
+      $ref: '#/channels/capturePayment'
+  paymentReportsCaptured:
+    action: send
+    summary: Payment reports that the money is taken
+    description: 'Payment reports that the money is taken.'
+    channel:
+      $ref: '#/channels/paymentCaptured'
+  paymentReportsCaptureFailed:
+    action: send
+    summary: Payment reports that the money cannot be taken
+    description: 'Payment reports that the money cannot be taken.'
+    channel:
+      $ref: '#/channels/captureFailed'
+  orderingPublishesConfirmed:
+    action: send
+    summary: Ordering announces a confirmed order
+    description: 'Ordering announces a confirmed order.'
+    channel:
+      $ref: '#/channels/orderConfirmed'
+  orderingPublishesReady:
+    action: send
+    summary: Ordering announces that food is ready
+    description: 'Ordering announces that food is ready.'
+    channel:
+      $ref: '#/channels/orderReady'
 components:
   messages:
     RestaurantChanged:
@@ -271,7 +343,74 @@ components:
             format: uuid
           reason:
             type: string
-            enum: [PaymentDeclined, PaymentTimedOut, RestaurantDidNotRespond]
+            enum:
+              [
+                PaymentDeclined,
+                PaymentTimedOut,
+                RestaurantDidNotRespond,
+                RestaurantRejected,
+                PaymentCaptureFailed,
+              ]
+    StaffChanged:
+      name: StaffChanged
+      summary: Whether a person works at a restaurant
+      payload:
+        type: object
+        required: [userId, restaurantId, version, isActive]
+        properties:
+          userId:
+            type: string
+            minLength: 1
+            maxLength: 100
+          restaurantId:
+            type: string
+            format: uuid
+          version:
+            type: integer
+            minimum: 1
+          isActive:
+            type: boolean
+    CapturePayment:
+      name: CapturePayment
+      summary: Take the held money of an order
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    PaymentCaptured:
+      name: PaymentCaptured
+      summary: The money is taken
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    CaptureFailed:
+      name: CaptureFailed
+      summary: The money cannot be taken
+      payload:
+        $ref: '#/components/schemas/OrderReference'
+    OrderConfirmed:
+      name: OrderConfirmed
+      summary: The restaurant accepted and the money is taken
+      payload:
+        type: object
+        required: [orderId, restaurantId]
+        properties:
+          orderId:
+            type: string
+            format: uuid
+          restaurantId:
+            type: string
+            format: uuid
+    OrderReady:
+      name: OrderReady
+      summary: The food is ready
+      payload:
+        type: object
+        required: [orderId, restaurantId]
+        properties:
+          orderId:
+            type: string
+            format: uuid
+          restaurantId:
+            type: string
+            format: uuid
   schemas:
     OrderReference:
       type: object

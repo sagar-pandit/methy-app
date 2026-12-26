@@ -25,6 +25,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(order => new { order.CustomerId, order.IdempotencyKey }).IsUnique();
         builder.HasIndex(order => new { order.CustomerId, order.PlacedAt });
         builder.HasIndex(order => new { order.Status, order.DeadlineAt });
+        builder.HasIndex(order => new { order.RestaurantId, order.Status, order.ReachedRestaurantAt });
     }
 }
 

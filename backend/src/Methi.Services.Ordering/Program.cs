@@ -7,6 +7,7 @@ using Methi.Services.Ordering.Customers;
 using Methi.Services.Ordering.Data;
 using Methi.Services.Ordering.MenuCopy;
 using Methi.Services.Ordering.Orders;
+using Methi.Services.Ordering.StaffOrders;
 using Methi.Shared;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,12 +23,16 @@ builder.AddMethiMessaging<OrderingDbContext>()
     .Handle<MenuChanged, MenuChangedHandler>()
     .Handle<PaymentAuthorised, PaymentAuthorisedHandler>()
     .Handle<PaymentDeclined, PaymentDeclinedHandler>()
-    .Handle<PaymentVoided, PaymentVoidedHandler>();
+    .Handle<PaymentVoided, PaymentVoidedHandler>()
+    .Handle<PaymentCaptured, PaymentCapturedHandler>()
+    .Handle<CaptureFailed, CaptureFailedHandler>()
+    .Handle<StaffChanged, StaffChangedHandler>();
 builder.AddMethiAuthentication();
 builder.Services.AddCustomerPolicy();
 builder.Services.AddValidation();
 builder.Services.AddScoped<BasketChanges>();
 builder.AddOrders();
+builder.AddStaffOrders();
 
 var app = builder.Build();
 if (args.Contains(DeadLetterReplay.Argument))
@@ -44,5 +49,6 @@ app.MapReadinessCheck();
 app.MapGetMyAccount();
 app.MapBasket();
 app.MapOrders();
+app.MapStaffOrders();
 
 await app.RunAsync();

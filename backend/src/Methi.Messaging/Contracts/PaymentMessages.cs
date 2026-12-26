@@ -57,3 +57,27 @@ public sealed record PaymentVoided(Guid OrderId) : IMessage
 
     public IEnumerable<string> Problems() => Rules.Id(OrderId, nameof(OrderId));
 }
+
+/// <summary>Command: take the money held for an order.</summary>
+public sealed record CapturePayment(Guid OrderId) : IMessage
+{
+    public static MessageRoute Route => new(MessageRoute.Commands, "payment.capture");
+
+    public IEnumerable<string> Problems() => Rules.Id(OrderId, nameof(OrderId));
+}
+
+/// <summary>The money is taken.</summary>
+public sealed record PaymentCaptured(Guid OrderId) : IMessage
+{
+    public static MessageRoute Route => new(MessageRoute.Events, "payment.captured");
+
+    public IEnumerable<string> Problems() => Rules.Id(OrderId, nameof(OrderId));
+}
+
+/// <summary>The money cannot be taken.</summary>
+public sealed record CaptureFailed(Guid OrderId) : IMessage
+{
+    public static MessageRoute Route => new(MessageRoute.Events, "payment.capture-failed");
+
+    public IEnumerable<string> Problems() => Rules.Id(OrderId, nameof(OrderId));
+}

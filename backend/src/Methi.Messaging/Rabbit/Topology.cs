@@ -35,13 +35,17 @@ public static class Topology
             MessageRoute.Commands, ExchangeType.Direct, durable: true, cancellationToken: cancellationToken);
         await DeclareConsumedAsync(
             channel, Ordering, delays, cancellationToken,
-            RestaurantChanged.Route, MenuChanged.Route,
-            PaymentAuthorised.Route, PaymentDeclined.Route, PaymentVoided.Route);
+            RestaurantChanged.Route, MenuChanged.Route, StaffChanged.Route,
+            PaymentAuthorised.Route, PaymentDeclined.Route, PaymentVoided.Route,
+            PaymentCaptured.Route, CaptureFailed.Route);
         await DeclareConsumedAsync(
-            channel, Payment, delays, cancellationToken, AuthorisePayment.Route, VoidPayment.Route);
+            channel, Payment, delays, cancellationToken,
+            AuthorisePayment.Route, VoidPayment.Route, CapturePayment.Route);
         await DeclareUnreadAsync(
-            channel, Notification, cancellationToken, OrderAwaitingRestaurant.Route, OrderCancelled.Route);
-        await DeclareUnreadAsync(channel, Delivery, cancellationToken, OrderCancelled.Route);
+            channel, Notification, cancellationToken,
+            OrderAwaitingRestaurant.Route, OrderCancelled.Route, OrderConfirmed.Route, OrderReady.Route);
+        await DeclareUnreadAsync(
+            channel, Delivery, cancellationToken, OrderCancelled.Route, OrderConfirmed.Route, OrderReady.Route);
     }
 
     private static async Task DeclareConsumedAsync(

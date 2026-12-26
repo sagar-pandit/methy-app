@@ -20,6 +20,22 @@ public class Deadlines(IServiceScopeFactory scopes, TimeProvider clock, ILogger<
         }
     }
 
+    // For a person to look at: Payment goes on asking the provider meanwhile.
+    private async Task RaiseCaptureAlertAsync(
+        OrderingDbContext database, Order order, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await database.SaveChangesAsync(cancellationToken);
+            OrderMetrics.CaptureOverdue();
+            logger.LogError("Taking the money for order {OrderId} is overdue", order.Id);
+        }
+        catch (DbUpdateException exception)
+        {
+            logger.LogDebug(exception, "Order {OrderId} changed while being looked at", order.Id);
+        }
+    }
+
     private async Task<List<Guid>> FindOverdueAsync(CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -41,6 +57,12 @@ public class Deadlines(IServiceScopeFactory scopes, TimeProvider clock, ILogger<
             .Include(candidate => candidate.Lines)
             .SingleAsync(candidate => candidate.Id == orderId, cancellationToken);
         var now = clock.GetUtcNow();
+        if (order.CaptureOverdue(now))
+        {
+            await RaiseCaptureAlertAsync(database, order, cancellationToken);
+            return;
+        }
+
         if (!order.Expire(now))
         {
             return;

@@ -16,7 +16,7 @@ public class OrderStateTests
     {
         var order = OrderIn(from);
 
-        Assert.Equal(applies, order.PaymentHeld(Later));
+        Assert.Equal(applies, order.PaymentHeld(Now, Later));
         Assert.Equal(to, order.Status);
         if (applies)
         {
@@ -80,6 +80,94 @@ public class OrderStateTests
         Assert.Equal(from, order.Status);
     }
 
+    [Theory]
+    [InlineData(OrderStatus.PendingPayment, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.AwaitingRestaurant, AnswerOutcome.Applied)]
+    [InlineData(OrderStatus.Capturing, AnswerOutcome.Repeated)]
+    [InlineData(OrderStatus.Preparing, AnswerOutcome.Repeated)]
+    [InlineData(OrderStatus.Ready, AnswerOutcome.Repeated)]
+    [InlineData(OrderStatus.Cancelled, AnswerOutcome.Refused)]
+    public void Accept(OrderStatus from, AnswerOutcome outcome)
+    {
+        var order = OrderIn(from);
+
+        Assert.Equal(outcome, order.Accept(Now, Later));
+        Assert.Equal(outcome == AnswerOutcome.Applied ? OrderStatus.Capturing : from, order.Status);
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.PendingPayment, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.AwaitingRestaurant, AnswerOutcome.Applied)]
+    [InlineData(OrderStatus.Capturing, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Preparing, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Cancelled, AnswerOutcome.Refused)]
+    public void Reject(OrderStatus from, AnswerOutcome outcome)
+    {
+        var order = OrderIn(from);
+
+        Assert.Equal(outcome, order.Reject(Now));
+        Assert.Equal(outcome == AnswerOutcome.Applied ? OrderStatus.Cancelled : from, order.Status);
+    }
+
+    [Fact]
+    public void A_repeated_rejection_changes_nothing()
+    {
+        var order = OrderIn(OrderStatus.AwaitingRestaurant);
+        order.Reject(Now);
+
+        Assert.Equal(AnswerOutcome.Repeated, order.Reject(Later));
+    }
+
+    [Fact]
+    public void An_answer_after_the_time_limit_is_refused()
+    {
+        var order = OrderIn(OrderStatus.AwaitingRestaurant);
+
+        Assert.Equal(AnswerOutcome.Refused, order.Accept(Now.AddMinutes(8), Later));
+        Assert.Equal(AnswerOutcome.Refused, order.Reject(Now.AddMinutes(8)));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.AwaitingRestaurant, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Capturing, AnswerOutcome.Refused)]
+    [InlineData(OrderStatus.Preparing, AnswerOutcome.Applied)]
+    [InlineData(OrderStatus.Ready, AnswerOutcome.Repeated)]
+    [InlineData(OrderStatus.Cancelled, AnswerOutcome.Refused)]
+    public void Mark_ready(OrderStatus from, AnswerOutcome outcome)
+    {
+        var order = OrderIn(from);
+
+        Assert.Equal(outcome, order.MarkReady(Now));
+    }
+
+    [Theory]
+    [InlineData(OrderStatus.AwaitingRestaurant, false)]
+    [InlineData(OrderStatus.Capturing, true)]
+    [InlineData(OrderStatus.Preparing, false)]
+    [InlineData(OrderStatus.Cancelled, false)]
+    public void Capture_result(OrderStatus from, bool applies)
+    {
+        Assert.Equal(applies, OrderIn(from).Captured());
+        var failed = OrderIn(from);
+        Assert.Equal(applies, failed.CaptureFailed());
+        if (applies)
+        {
+            Assert.Equal(CancellationReason.PaymentCaptureFailed, failed.CancellationReason);
+        }
+    }
+
+    [Fact]
+    public void An_overdue_capture_is_noticed_once_and_cancels_nothing()
+    {
+        var order = OrderIn(OrderStatus.Capturing);
+
+        Assert.False(order.Expire(Later));
+        Assert.False(order.CaptureOverdue(Now));
+        Assert.True(order.CaptureOverdue(Later));
+        Assert.False(order.CaptureOverdue(Later));
+        Assert.Equal(OrderStatus.Capturing, order.Status);
+    }
+
     // Reaches each state as a real order does. The limit is five minutes away.
     private static Order OrderIn(OrderStatus status)
     {
@@ -95,13 +183,28 @@ public class OrderStateTests
             RequestHash = "",
             DeadlineAt = Now.AddMinutes(5),
         };
-        if (status == OrderStatus.AwaitingRestaurant)
-        {
-            order.PaymentHeld(Now.AddMinutes(8));
-        }
-        else if (status == OrderStatus.Cancelled)
+        if (status == OrderStatus.Cancelled)
         {
             order.Decline();
+        }
+        else if (status != OrderStatus.PendingPayment)
+        {
+            order.PaymentHeld(Now, Now.AddMinutes(8));
+        }
+
+        if (status is OrderStatus.Capturing or OrderStatus.Preparing or OrderStatus.Ready)
+        {
+            order.Accept(Now, Now.AddMinutes(5));
+        }
+
+        if (status is OrderStatus.Preparing or OrderStatus.Ready)
+        {
+            order.Captured();
+        }
+
+        if (status == OrderStatus.Ready)
+        {
+            order.MarkReady(Now);
         }
 
         return order;

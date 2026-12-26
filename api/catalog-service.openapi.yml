@@ -4,7 +4,7 @@ info:
   description: |
     Owns restaurants, menus, prices and opening hours for the Methi platform.
     Prices are in Indian rupees. All times are India time (IST).
-  version: '0.4.0'
+  version: '0.5.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -343,6 +343,8 @@ paths:
                 properties:
                   restaurants:
                     type: integer
+                  staff:
+                    type: integer
         '401':
           description: Not signed in
         '403':
@@ -460,6 +462,101 @@ paths:
           description: No such city
         '409':
           description: The city still has active restaurants
+  /api/v1/admin/restaurants/{restaurantId}/staff:
+    get:
+      summary: List the active staff of a restaurant
+      description: List the active staff of a restaurant.
+      operationId: listStaff
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Active staff, by name
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffList'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such restaurant
+    post:
+      summary: Add a person as staff
+      description: Add a person as staff.
+      operationId: addStaff
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffMember'
+      responses:
+        '201':
+          description: The person is now staff
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffMember'
+        '400':
+          description: Missing or too long user id or name
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such active restaurant
+        '409':
+          description: The person is already staff somewhere
+  /api/v1/admin/restaurants/{restaurantId}/staff/{userId}:
+    delete:
+      summary: Remove a person from a restaurant's staff
+      description: Remove a person from a restaurant's staff.
+      operationId: removeStaff
+      tags: [Administration]
+      security:
+        - bearer: []
+      parameters:
+        - name: restaurantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            maxLength: 100
+      responses:
+        '204':
+          description: Removed, or already removed
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No record of this person at this restaurant, also after they moved to another
 components:
   securitySchemes:
     bearer:
@@ -480,6 +577,25 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    StaffMember:
+      type: object
+      required: [userId, name]
+      properties:
+        userId:
+          type: string
+          maxLength: 100
+          description: The account identifier from the sign-in system
+        name:
+          type: string
+          maxLength: 100
+    StaffList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffMember'
     City:
       type: object
       required: [id, name]
