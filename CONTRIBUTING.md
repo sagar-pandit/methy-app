@@ -88,8 +88,8 @@ docker compose -f infra/docker/docker-compose.yml build  # All service and migra
 docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/yannh/kubeconform:v0.8.0 -strict -summary infra/k8s
 ```
 
-The integration tests start their own containers (SQL Server for Catalog, Keycloak and Redis for the
-gateway), so they need Docker but not the local stack. CI does not run the end-to-end tests.
+The integration tests start their own containers (SQL Server and RabbitMQ for the services, Keycloak and
+Redis for the gateway), so they need Docker but not the local stack. CI does not run the end-to-end tests.
 
 After changing `infra/docker/keycloak/methy-realm.json`, run `./scripts/reset.ps1`: Keycloak imports the
 realm only when it does not exist yet. Never commit `infra/docker/.env` or `infra/docker/certs/`.

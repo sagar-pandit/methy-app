@@ -246,7 +246,8 @@ Every waiting state has a limit. These are starting values, kept in configuratio
 
 1. Gateway, Catalog and Angular restaurant browsing (built)
 2. Keycloak login (built)
-3. Ordering and Payment with outbox, saga and refunds
+3. Ordering and Payment with outbox, saga and refunds (placing and paying built; restaurant answers,
+   capture, cancellation and refunds still to come)
 4. Delivery with simulated drivers and live tracking
 5. Load tests at 5,800 requests/s
 

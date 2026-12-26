@@ -118,11 +118,11 @@
 
 ## Phase 8: Polish and Cross-Cutting Concerns
 
-- [ ] T048 [P] Add the new pages and states to `e2e/Tests/AccessibilityTests.cs`
-- [ ] T049 [P] Write `e2e/Tests/OrderingTests.cs` for the main scenarios of Stories 1 to 4 against the local stack, asserting that an approved order waits for the restaurant within 5 seconds and a changed price is enforced within 10
-- [ ] T050 [P] Update `README.md`, `CONTRIBUTING.md`, `api/README.md`, `docs/architecture/folder-structure.md`, `target-architecture.md`, `flows/README.md`, the feature `README.md` files and `postman/methy-ordering.postman_collection.json`
-- [ ] T051 Run formatting, lint, all backend and frontend tests and check coverage is at least 70%
-- [ ] T052 Start the local stack from empty, follow [quickstart.md](./quickstart.md), run the end-to-end tests and record the results in `specs/004-place-and-pay-order/quickstart.md`
+- [X] T048 [P] Add the new pages and states to `e2e/Tests/AccessibilityTests.cs`
+- [X] T049 [P] Write `e2e/Tests/OrderingTests.cs` for the main scenarios of Stories 1 to 4 against the local stack, asserting that an approved order waits for the restaurant within 5 seconds and a changed price is enforced within 10
+- [X] T050 [P] Update `README.md`, `CONTRIBUTING.md`, `api/README.md`, `docs/architecture/folder-structure.md`, `target-architecture.md`, `flows/README.md`, the feature `README.md` files and `postman/methy-ordering.postman_collection.json`
+- [X] T051 Run formatting, lint, all backend and frontend tests and check coverage is at least 70%
+- [X] T052 Start the local stack from empty, follow [quickstart.md](./quickstart.md), run the end-to-end tests and record the results in `specs/004-place-and-pay-order/quickstart.md`
 
 ## Dependencies and Execution Order
 

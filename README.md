@@ -9,8 +9,9 @@ A microservices-based food delivery platform built with .NET 10, Angular 22, and
 The approved architecture is in
 [docs/architecture/target-architecture.md](docs/architecture/target-architecture.md): a YARP
 gateway, Catalog, Ordering, Payment, Delivery and Notification services, Keycloak, Redis and
-RabbitMQ. Its first two build steps, browsing restaurants and signing in, are built. The rest of this
-file describes the code as it is today.
+RabbitMQ. Its first two build steps, browsing restaurants and signing in, are built, and so is the first
+part of the third: placing and paying for an order. The rest of this file describes the code as it is
+today.
 
 ---
 
@@ -18,17 +19,18 @@ file describes the code as it is today.
 
 Methy is a full-stack food delivery application. Today a visitor can browse a paged list of restaurants,
 see which are open, and read their menus, without signing in. People can create a customer account, sign
-in and out, and see their account. The areas for orders, deliveries and administration open only to
-their role; they have no content yet. The code consists of:
+in and out, and see their account. A customer can fill a basket, check out, pay with a test payment
+method and follow their orders (see [Ordering](#ordering)). Administrators can change prices,
+availability and opening hours with requests; the areas for deliveries and administration have no screens
+yet. The code consists of:
 
 - **6 ASP.NET Core microservices** — Gateway, Catalog, Ordering, Payment, Notification, Delivery
 - **Angular 22 SPA** — standalone components, Material 3 design system, SCSS, ESLint
 - **Keycloak** — accounts, sign-in, registration and roles
 - **Redis** — the signed-in sessions. Browsers hold only a session cookie; the gateway keeps the tokens
-- **SQL Server 2022** — Catalog has its own `methy_catalog` database and a login that can only read it,
-  and Keycloak has `methy_keycloak`; the other services still share `methy` (one database per service in
-  the target design)
-- **RabbitMQ** — starts with its exchange and queue set up; no service publishes or consumes yet
+- **SQL Server 2022** — Catalog, Ordering and Payment each have their own database and login
+  (`methy_catalog`, `methy_ordering`, `methy_payment`), and Keycloak has `methy_keycloak`
+- **RabbitMQ** — the only way services talk to each other, with an outbox, an inbox and dead letters
 - **Docker Compose V2** — single-command local environment with health checks on every service
 - **Observability** — structured logs, traces and metrics in every service, with optional Prometheus, Grafana, Jaeger and Loki
 - **GitHub Actions** — checks every pull request (see [Checks](#checks))
@@ -58,7 +60,7 @@ Run every command from the repository root, in PowerShell.
 git clone https://github.com/sagar-pandit/methy-app.git
 cd methy-app
 Copy-Item .env.example infra/docker/.env    # Skip this if you already have the file
-# Edit infra/docker/.env and set SA_PASSWORD, CATALOG_DB_PASSWORD and the RabbitMQ credentials.
+# Edit infra/docker/.env and set SA_PASSWORD, the database passwords and the RabbitMQ credentials.
 # Leave the sign-in secrets empty: the next step fills them in.
 ```
 
@@ -91,9 +93,9 @@ data:
 docker compose --project-directory infra/docker up --build
 ```
 
-Then open `https://localhost:5001`. This also creates the databases, runs the Catalog migrations, loads 50
-sample restaurants, imports the RabbitMQ definitions and imports the Keycloak realm. The first start takes
-a few minutes.
+Then open `https://localhost:5001`. This also creates the databases, runs the migrations, loads 50
+sample restaurants, sends their menus to Ordering, sets up RabbitMQ and imports the Keycloak realm. The
+first start takes a few minutes.
 
 To check a service, open its `/health` page, for example `https://localhost:5001/health`.
 `http://localhost:5002/health/ready` also checks that Catalog can reach its database.
@@ -162,6 +164,32 @@ exist yet. After changing it, run `./scripts/reset.ps1`.
 
 ---
 
+## Ordering
+
+Sign in as `customer@methy.local`, add dishes from an open restaurant, and check out. Payment is
+pretended: choose what the test payment method does.
+
+| Test method   | What happens                                                 |
+| ------------- | ------------------------------------------------------------ |
+| Approves      | The order waits for the restaurant within seconds            |
+| Declines      | The order is cancelled and the items go back into the basket |
+| Answers late  | The answer comes on the second try, about a minute later     |
+| Never answers | The order is cancelled after 5 minutes                       |
+
+An order that the restaurant does not answer is cancelled after 8 minutes and the held money is
+released. Restaurants cannot answer yet, so every approved order ends this way.
+
+As `admin@methy.local`, prices, availability and opening hours can be changed while the system runs; see
+[the gateway contract](api/gateway.openapi.yml) and
+[the quickstart](specs/004-place-and-pay-order/quickstart.md). A message that keeps failing is set aside.
+After fixing the cause, send a service's set-aside messages again with:
+
+```powershell
+docker compose --project-directory infra/docker run --rm methy-ordering --replay-dead-letters
+```
+
+---
+
 ## Checks
 
 ```powershell
@@ -170,8 +198,8 @@ npm --prefix frontend/methy-app test -- --watch=false --coverage    # Frontend t
 npm run format:check                                                # Formatting; fix with: npm run format
 ```
 
-The integration tests start containers of their own (SQL Server, Keycloak and Redis) and remove them
-afterwards. The end-to-end tests are described in [CONTRIBUTING.md](CONTRIBUTING.md#code-quality-gates).
+The integration tests start containers of their own (SQL Server, RabbitMQ, Keycloak and Redis) and
+remove them afterwards. The end-to-end tests are described in [CONTRIBUTING.md](CONTRIBUTING.md#code-quality-gates).
 
 CI runs these on every pull request, along with the builds, linting and all six Docker images. It fails
 if line coverage is below 70% for the backend or the frontend. The full list is in
@@ -216,7 +244,7 @@ and second hyphen is the trace id: search for `{service_name=~"Methy.+"} | trace
 
 ```text
 methy/
-├── backend/                  # .NET solution — 6 services + 1 shared lib + 9 test projects
+├── backend/                  # .NET solution — 6 services + 2 shared libs + 13 test projects
 │   ├── src/
 │   │   ├── Methy.Gateway/
 │   │   ├── Methy.Services.Catalog/
@@ -224,20 +252,21 @@ methy/
 │   │   ├── Methy.Services.Payment/
 │   │   ├── Methy.Services.Notification/
 │   │   ├── Methy.Services.Delivery/
+│   │   ├── Methy.Messaging/   # Messages, outbox, inbox and dead letters
 │   │   └── Methy.Shared/      # Shared service setup: logging, tracing, metrics, health, API docs
-│   └── tests/                 # XUnit test projects, plus integration tests for Gateway and Catalog
+│   └── tests/                 # XUnit unit tests, and integration tests that use containers
 ├── frontend/
 │   └── methy-app/             # Angular 22 SPA (standalone, Material 3)
 │       └── src/app/
 │           ├── core/           # Session, route guards and the 401 interceptor
 │           ├── shared/         # Standalone shared components, directives, pipes
-│           └── features/       # Feature modules: restaurants, orders, delivery, admin, profile
+│           └── features/       # Feature modules: restaurants, basket, checkout, orders, ...
 ├── e2e/                       # Playwright .NET end-to-end tests (standalone project)
 ├── infra/
 │   ├── docker/                # Docker Compose V2 + override + Keycloak realm, RabbitMQ and SQL init
 │   ├── k8s/                   # Kubernetes manifests (namespace, deployments, services, ingress)
 │   └── observability/         # Prometheus, Grafana, Jaeger configs
-├── api/                       # OpenAPI 3.0 YAML stubs (one per service)
+├── api/                       # OpenAPI files (one per service) and the AsyncAPI file
 ├── docs/                      # Architecture docs, ADRs
 ├── postman/                   # API collections and local environment
 ├── scripts/                   # setup.ps1, setup-sign-in.ps1, seed-db.ps1, reset.ps1

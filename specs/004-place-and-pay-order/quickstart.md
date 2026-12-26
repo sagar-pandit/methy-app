@@ -58,5 +58,37 @@ docker compose --project-directory infra/docker run --rm methy-ordering --replay
 ```powershell
 dotnet test backend/Methy.slnx                     # needs Docker for the integration tests
 cd frontend/methy-app; npm test -- --watch=false
-dotnet test e2e/Methy.E2E.csproj                   # needs the whole local stack
+dotnet test e2e/Methy.E2E.csproj                   # needs the whole local stack and the dev server
 ```
+
+Start the stack for the end-to-end tests with `$env:RateLimit__PermitLimit = 1000000`, and the dev
+server with `npm --prefix frontend/methy-app start`.
+
+## Results
+
+Run on 2026-12-26 against a stack started from empty (a Compose project of its own, so that existing
+data was not touched).
+
+| Check                                        | Result                                                     |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| `up -d --build --wait`                       | Passes                                                     |
+| End-to-end and accessibility tests           | All 78 pass; see the note on page loads below              |
+| "Approves"                                   | Waiting for the restaurant after 2 to 4 seconds            |
+| "Declines"                                   | Cancelled after 2 seconds; the item is back in the basket  |
+| Item from another restaurant                 | Refused until the customer agrees to replace the basket    |
+| "Answers late"                               | Waiting for the restaurant after about 75 seconds          |
+| "Never answers"                              | Cancelled after 5 minutes                                  |
+| No answer from the restaurant                | Cancelled after 8 minutes, money released within 10 more s |
+| RabbitMQ stopped, then started               | Order accepted while stopped, processed afterwards         |
+| Payment stopped, then started                | Order accepted while stopped, paid afterwards              |
+| `--replay-dead-letters` (ordering, payment)  | Runs; there was nothing to replay                          |
+
+Found and fixed while running these:
+
+- `up --wait` reported failure, because no service waited for the job that announces the sample menus.
+- Payment called its provider for one order at a time, so one unanswered call delayed everyone else.
+- "Place order" stayed usable while the new prices were loading after a refusal.
+- "Add to basket" had a spoken name that did not contain its visible words.
+
+The one-second page-load check of feature 002 can fail when all end-to-end test classes run at once on
+a machine with 8 GB of memory. Run alone, every load took under 0.25 seconds.
