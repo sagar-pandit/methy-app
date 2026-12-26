@@ -125,7 +125,7 @@ restaurant is added; a list makes daily work practical.
 - The last dish of an active restaurant is removed, or its hours are emptied: allowed; it stays active and customers see an empty menu or a closed restaurant
 - Staff of a deactivated restaurant change its menu: allowed, and customers see it once it is active
 - A removed dish is added again under the same name: allowed, as a new dish
-- A removed dish is changed: it is not found
+- A removed dish is changed: it is not found; removing it again succeeds and changes nothing
 - A staff member is removed: their next request is refused
 - A name is only spaces, a price is zero, negative, too high or has more than two decimals: refused with the reason
 - The ordering part is down when a menu changes: the change takes effect there once it is back
