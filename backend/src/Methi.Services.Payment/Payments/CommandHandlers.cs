@@ -48,3 +48,26 @@ public class VoidPaymentHandler(PaymentDbContext database, TimeProvider clock) :
         return HandleResult.Done;
     }
 }
+
+public class CapturePaymentHandler(PaymentDbContext database, TimeProvider clock) : IMessageHandler<CapturePayment>
+{
+    public async Task<HandleResult> HandleAsync(CapturePayment message, CancellationToken cancellationToken)
+    {
+        var payment = await database.Payments.FindAsync([message.OrderId], cancellationToken);
+        if (payment?.Status == PaymentStatus.Captured)
+        {
+            database.AddToOutbox(new PaymentCaptured(message.OrderId));
+        }
+        else if (payment is { Status: PaymentStatus.Authorised, VoidRequested: false, CaptureRefused: false })
+        {
+            payment.RequestCapture(clock.GetUtcNow());
+        }
+        else
+        {
+            // There is no held money that could be taken.
+            database.AddToOutbox(new CaptureFailed(message.OrderId));
+        }
+
+        return HandleResult.Done;
+    }
+}

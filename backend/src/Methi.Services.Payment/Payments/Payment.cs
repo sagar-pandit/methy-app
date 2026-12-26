@@ -5,6 +5,9 @@ public enum PaymentStatus
     /// <summary>Not yet tried, or tried and not yet answered.</summary>
     Pending,
     Authorised,
+
+    /// <summary>The money is taken.</summary>
+    Captured,
     Declined,
     Voided,
     NotCharged,
@@ -28,6 +31,15 @@ public class Payment
 
     /// <summary>The provider has been asked at least once, so it may hold the money.</summary>
     public bool Attempted { get; private set; }
+
+    /// <summary>Ordering has asked for the money to be taken.</summary>
+    public bool CaptureRequested { get; private set; }
+
+    /// <summary>The provider has been asked to take it at least once, so it may have.</summary>
+    public bool CaptureAttempted { get; private set; }
+
+    /// <summary>The provider will not give the money up. Only a release can follow.</summary>
+    public bool CaptureRefused { get; private set; }
 
     public int VoidAttempts { get; private set; }
 
@@ -82,6 +94,25 @@ public class Payment
     public void Voided() => Finish(PaymentStatus.Voided);
 
     public void RetryAt(DateTimeOffset when) => NextAttemptAt = when;
+
+    public void RequestCapture(DateTimeOffset now)
+    {
+        if (Status == PaymentStatus.Authorised && !VoidRequested && !CaptureRefused && !CaptureRequested)
+        {
+            CaptureRequested = true;
+            NextAttemptAt = now;
+        }
+    }
+
+    public void MarkCaptureAttempted() => CaptureAttempted = true;
+
+    public void Capture() => Finish(PaymentStatus.Captured);
+
+    public void RefuseCapture(DateTimeOffset now)
+    {
+        CaptureRefused = true;
+        NextAttemptAt = VoidRequested ? now : null;
+    }
 
     /// <summary>Whether there is, for certain, no money held.</summary>
     public bool HoldsNothing => Status is PaymentStatus.Declined or PaymentStatus.Voided or PaymentStatus.NotCharged;

@@ -34,9 +34,29 @@ public static class PaymentOutcomes
                 database.AddToOutbox(new PaymentDeclined(payment.OrderId));
                 database.ConfirmNothingHeld(payment);
                 break;
-            default:
+            case ProviderStatus.Voided:
                 database.Released(payment);
                 break;
+            default:
+                throw new InvalidOperationException($"{answer} is not an answer to holding money.");
+        }
+    }
+
+    /// <summary>The provider's answer to "take the held money".</summary>
+    public static void ApplyCapture(
+        this PaymentDbContext database, Payment payment, ProviderStatus answer, DateTimeOffset now)
+    {
+        if (answer == ProviderStatus.Captured)
+        {
+            payment.Capture();
+            Count("captured");
+            database.AddToOutbox(new PaymentCaptured(payment.OrderId));
+        }
+        else
+        {
+            payment.RefuseCapture(now);
+            Count("capture-refused");
+            database.AddToOutbox(new CaptureFailed(payment.OrderId));
         }
     }
 

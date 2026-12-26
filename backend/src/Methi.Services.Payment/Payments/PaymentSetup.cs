@@ -6,7 +6,7 @@ using Methi.Services.Payment.Provider;
 
 namespace Methi.Services.Payment.Payments;
 
-/// <summary>Everything Payment does: the two commands, the worker and the provider it calls.</summary>
+/// <summary>Everything Payment does: the three commands, the worker and the provider it calls.</summary>
 public static class PaymentSetup
 {
     public static void AddPayments(this IHostApplicationBuilder builder)
@@ -18,6 +18,7 @@ public static class PaymentSetup
         builder.AddMethiMessaging<PaymentDbContext>()
             .Consume(Topology.Payment)
             .Handle<AuthorisePayment, AuthorisePaymentHandler>()
-            .Handle<VoidPayment, VoidPaymentHandler>();
+            .Handle<VoidPayment, VoidPaymentHandler>()
+            .Handle<CapturePayment, CapturePaymentHandler>();
     }
 }
