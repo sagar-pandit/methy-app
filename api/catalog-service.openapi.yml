@@ -1,8 +1,8 @@
 openapi: '3.0.3'
 info:
-  title: Methy Catalog Service
+  title: Methi Catalog Service
   description: |
-    Owns restaurants, menus, prices and opening hours for the Methy platform.
+    Owns restaurants, menus, prices and opening hours for the Methi platform.
     Prices are in Indian rupees. All times are India time (IST).
   version: '0.3.0'
   contact:
@@ -16,7 +16,7 @@ tags:
   - name: Restaurants
     description: Browse restaurants and menus without signing in
   - name: Administration
-    description: Changing menus while Methy runs
+    description: Changing menus while Methi runs
 paths:
   /api/v1/restaurants:
     get:

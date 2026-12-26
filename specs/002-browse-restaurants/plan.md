@@ -14,7 +14,7 @@ The reasons for each choice are in [research.md](./research.md).
 
 **Primary Dependencies**: New: EF Core SQL Server 10.0.16, its Design and health check packages, and YARP 2.3.0. Existing: Angular Material 22.3. Rate limiting and validation are built into ASP.NET Core
 
-**Storage**: SQL Server 2022, new database `methy_catalog` with its own read-only login
+**Storage**: SQL Server 2022, new database `methi_catalog` with its own read-only login
 
 **Testing**: xUnit v3, Testcontainers.MsSql 4.17.0, TimeProvider.Testing, Vitest, Playwright with axe
 
@@ -71,20 +71,20 @@ backend/
 ├── dotnet-tools.json                      # Changed: adds dotnet-ef
 ├── coverage.runsettings                   # Changed: leaves out generated migrations
 ├── src/
-│   ├── Methy.Shared/                      # Changed: Problem Details, single security headers,
+│   ├── Methi.Shared/                      # Changed: Problem Details, single security headers,
 │   │                                      #   /health leaves out readiness checks
-│   ├── Methy.Gateway/                     # Changed: YARP route, request limit
-│   └── Methy.Services.Catalog/
+│   ├── Methi.Gateway/                     # Changed: YARP route, request limit
+│   └── Methi.Services.Catalog/
 │       ├── Dockerfile                     # Changed: adds the migrate stage
 │       ├── Data/                          # New: DbContext, table setup, migrations
 │       └── Restaurants/                   # New: entities, opening rule, endpoints, responses
 └── tests/
-    ├── Methy.Shared.Tests/                # Changed
-    ├── Methy.Gateway.Tests/               # Changed: routing, limit, errors, headers
-    ├── Methy.Services.Catalog.Tests/      # Changed: opening rule, validation
-    └── Methy.Services.Catalog.IntegrationTests/   # New: real SQL Server
+    ├── Methi.Shared.Tests/                # Changed
+    ├── Methi.Gateway.Tests/               # Changed: routing, limit, errors, headers
+    ├── Methi.Services.Catalog.Tests/      # Changed: opening rule, validation
+    └── Methi.Services.Catalog.IntegrationTests/   # New: real SQL Server
 
-frontend/methy-app/
+frontend/methi-app/
 ├── proxy.conf.json                        # New: sends /api to the gateway
 ├── angular.json                           # Changed: uses the proxy
 ├── src/environments/                      # Removed: unused, the app calls relative addresses
@@ -131,11 +131,11 @@ scripts/seed-db.ps1                        # Changed: runs catalog-seed
 | ZAP fails on warnings, and today it starts only the gateway, so the new endpoints would return 502 | Start Catalog and its database in that workflow too                                |
 | The accessibility job in CI has no backend                                                         | Fake the API responses in the browser                                              |
 | Open and closed sample restaurants change with the time of day                                     | Include some that are always open and always closed, and use a fake clock in tests |
-| Changes in `Methy.Shared` affect all six services                                                  | Do them first, with tests, and run the whole backend test suite                    |
+| Changes in `Methi.Shared` affect all six services                                                  | Do them first, with tests, and run the whole backend test suite                    |
 
 ## Not in This Plan
 
-- **Kubernetes**: the manifests have no database for Catalog, and `infra/k8s/ingress.yaml` sends traffic straight to services instead of through the gateway. That goes against the target design and is tracked in [issue #86](https://github.com/sagar-pandit/methy-app/issues/86).
+- **Kubernetes**: the manifests have no database for Catalog, and `infra/k8s/ingress.yaml` sends traffic straight to services instead of through the gateway. That goes against the target design and is tracked in [issue #86](https://github.com/sagar-pandit/methi-app/issues/86).
 - **Gateway serving the built app**, and removing the old token code that reads `localStorage`: both belong to `003-sign-in`.
 
 ## Complexity Tracking

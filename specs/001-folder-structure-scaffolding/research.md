@@ -67,7 +67,7 @@ RUN dotnet publish -c Release -o /app/publish
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "Methy.Services.User.dll"]
+ENTRYPOINT ["dotnet", "Methi.Services.User.dll"]
 ```
 
 **Alternatives considered**: Single-stage SDK image — rejected; 3.5x larger final image, SDK tools present in production.
@@ -76,7 +76,7 @@ ENTRYPOINT ["dotnet", "Methy.Services.User.dll"]
 
 ## Decision 4: Docker Compose V2 Format
 
-**Decision**: No top-level `version:` key (Docker Compose V2+ format). All services on a single `methy-network` bridge. Two profiles: no-profile (core) and `observability`.
+**Decision**: No top-level `version:` key (Docker Compose V2+ format). All services on a single `methi-network` bridge. Two profiles: no-profile (core) and `observability`.
 
 **Rationale**: `version:` key is deprecated in Compose V2 and generates a warning. Single network keeps service discovery simple via container names (Phase 1 learning goal). Profile separation allows 8GB RAM machines to run core services without the ~2GB observability overhead.
 
@@ -107,7 +107,7 @@ ENTRYPOINT ["dotnet", "Methy.Services.User.dll"]
 ```scss
 @use '@angular/material' as mat;
 
-$methy-theme: mat.define-theme((
+$methi-theme: mat.define-theme((
   color: (
     theme-type: light,
     primary: mat.$orange-palette,
@@ -116,7 +116,7 @@ $methy-theme: mat.define-theme((
 ));
 
 html {
-  @include mat.theme($methy-theme);
+  @include mat.theme($methi-theme);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -172,8 +172,8 @@ html {
 
 ## Decision 10: Playwright .NET for E2E (Standalone Project)
 
-**Decision**: `e2e/Methy.E2E.csproj` targets `.NET 10`, references `Microsoft.Playwright` NuGet, uses XUnit as the test framework. NOT added to `Methy.slnx` — runs independently against the full running stack.
+**Decision**: `e2e/Methi.E2E.csproj` targets `.NET 10`, references `Microsoft.Playwright` NuGet, uses XUnit as the test framework. NOT added to `Methi.slnx` — runs independently against the full running stack.
 
-**Rationale**: Playwright for .NET is the constitution-approved E2E tool (Principle III). Keeping it outside `Methy.slnx` prevents accidental `dotnet test` runs in CI before the full stack is running. Page Object Model pattern (`PageObjects/` folder) teaches maintainable E2E testing.
+**Rationale**: Playwright for .NET is the constitution-approved E2E tool (Principle III). Keeping it outside `Methi.slnx` prevents accidental `dotnet test` runs in CI before the full stack is running. Page Object Model pattern (`PageObjects/` folder) teaches maintainable E2E testing.
 
-**Alternatives considered**: Including in Methy.slnx — rejected; would require `dotnet test` to skip E2E project in unit/integration CI step, adding complexity. Playwright TypeScript — rejected; C# is the primary language, keeping it consistent with backend skills.
+**Alternatives considered**: Including in Methi.slnx — rejected; would require `dotnet test` to skip E2E project in unit/integration CI step, adding complexity. Playwright TypeScript — rejected; C# is the primary language, keeping it consistent with backend skills.

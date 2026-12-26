@@ -1,4 +1,4 @@
-# Methy Target Architecture
+# Methi Target Architecture
 
 **Status**: Approved 2026-12-22. **Target design, partly built.** Build steps 1 and 2 are built:
 browsing restaurants, and signing in. The other services exist but have no business endpoints.
@@ -221,7 +221,7 @@ Every waiting state has a limit. These are starting values, kept in configuratio
 - Services validate the JWT and check ownership themselves, not only at the gateway.
 - One origin: the gateway serves Angular. State-changing requests need CSRF protection.
 - WebSocket connections check the request origin.
-- Payment webhooks are signature-checked. Card numbers never reach Methy.
+- Payment webhooks are signature-checked. Card numbers never reach Methi.
 - Gateway replicas share session storage and cookie encryption keys.
 
 ## Live updates

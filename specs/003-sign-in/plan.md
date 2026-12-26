@@ -14,7 +14,7 @@ The reasons for each choice are in [research.md](./research.md).
 
 **Primary Dependencies**: New: `Microsoft.AspNetCore.Authentication.OpenIdConnect` and `.JwtBearer`, `Microsoft.Extensions.Caching.StackExchangeRedis` and `Microsoft.AspNetCore.DataProtection.StackExchangeRedis` (all 10.0.16), Keycloak 26.8.4, Redis 8.6. Existing: YARP 2.3.0, Angular Material 22.3
 
-**Storage**: SQL Server 2022, new database `methy_keycloak` with its own login. Redis for sessions and cookie keys. Methy stores no accounts itself
+**Storage**: SQL Server 2022, new database `methi_keycloak` with its own login. Redis for sessions and cookie keys. Methi stores no accounts itself
 
 **Testing**: xUnit v3, Testcontainers.Keycloak and Testcontainers.Redis 4.17.0, TimeProvider.Testing, Vitest, Playwright with axe
 
@@ -73,18 +73,18 @@ api/
 
 backend/
 ├── src/
-│   ├── Methy.Shared/                      # Changed: JWT validation for services
-│   ├── Methy.Gateway/                     # Changed: serves the app, HTTPS
+│   ├── Methi.Shared/                      # Changed: JWT validation for services
+│   ├── Methi.Gateway/                     # Changed: serves the app, HTTPS
 │   │   ├── Auth/                          # New: sign-in, session store, renewal, CSRF, endpoints
 │   │   └── Dockerfile                     # Changed: also builds the Angular app
-│   └── Methy.Services.Ordering/           # Changed: validates tokens, GET /api/v1/me
+│   └── Methi.Services.Ordering/           # Changed: validates tokens, GET /api/v1/me
 └── tests/
-    ├── Methy.Shared.Tests/                # Changed: forged, expired and wrong-audience tokens
-    ├── Methy.Gateway.Tests/               # Changed: sessions, CSRF, return address, redirects
-    ├── Methy.Gateway.IntegrationTests/    # New: real Keycloak and Redis
-    └── Methy.Services.Ordering.Tests/     # Changed
+    ├── Methi.Shared.Tests/                # Changed: forged, expired and wrong-audience tokens
+    ├── Methi.Gateway.Tests/               # Changed: sessions, CSRF, return address, redirects
+    ├── Methi.Gateway.IntegrationTests/    # New: real Keycloak and Redis
+    └── Methi.Services.Ordering.Tests/     # Changed
 
-frontend/methy-app/
+frontend/methi-app/
 ├── angular.json, proxy.conf.json          # Changed: HTTPS dev server, /auth proxied, CSP-safe build
 └── src/app/
     ├── core/auth/                         # New: session service, guards, 401 handling
@@ -102,7 +102,7 @@ e2e/Tests/
 
 infra/docker/
 ├── docker-compose.yml, .override.yml      # Changed: keycloak, redis-session, HTTPS, loopback ports
-├── keycloak/methy-realm.json              # New: from contracts/identity.md
+├── keycloak/methi-realm.json              # New: from contracts/identity.md
 ├── certs/                                 # New, not committed
 └── sql/init.sql                           # Changed: Keycloak database and login
 
@@ -137,7 +137,7 @@ load/gateway.js                            # Changed: HTTPS
 
 ## Not in This Plan
 
-- **Kubernetes**: see [issue #86](https://github.com/sagar-pandit/methy-app/issues/86).
+- **Kubernetes**: see [issue #86](https://github.com/sagar-pandit/methi-app/issues/86).
 - **Driver client sign-in**: the gateway removes any `Authorization` header from outside until the delivery feature.
 - **Ownership checks**: no data with an owner exists yet.
 

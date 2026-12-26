@@ -1,4 +1,4 @@
-# Methy — Food Delivery Platform
+# Methi — Food Delivery Platform
 
 A microservices-based food delivery platform built with .NET 10, Angular 22, and Docker.
 
@@ -17,7 +17,7 @@ today.
 
 ## Overview
 
-Methy is a full-stack food delivery application. Today a visitor can browse a paged list of restaurants,
+Methi is a full-stack food delivery application. Today a visitor can browse a paged list of restaurants,
 see which are open, and read their menus, without signing in. People can create a customer account, sign
 in and out, and see their account. A customer can fill a basket, check out, pay with a test payment
 method and follow their orders (see [Ordering](#ordering)). Administrators can change prices,
@@ -29,7 +29,7 @@ yet. The code consists of:
 - **Keycloak** — accounts, sign-in, registration and roles
 - **Redis** — the signed-in sessions. Browsers hold only a session cookie; the gateway keeps the tokens
 - **SQL Server 2022** — Catalog, Ordering and Payment each have their own database and login
-  (`methy_catalog`, `methy_ordering`, `methy_payment`), and Keycloak has `methy_keycloak`
+  (`methi_catalog`, `methi_ordering`, `methi_payment`), and Keycloak has `methi_keycloak`
 - **RabbitMQ** — the only way services talk to each other, with an outbox, an inbox and dead letters
 - **Docker Compose V2** — single-command local environment with health checks on every service
 - **Observability** — structured logs, traces and metrics in every service, with optional Prometheus, Grafana, Jaeger and Loki
@@ -57,8 +57,8 @@ Run every command from the repository root, in PowerShell.
 ### 1. Clone and configure
 
 ```powershell
-git clone https://github.com/sagar-pandit/methy-app.git
-cd methy-app
+git clone https://github.com/sagar-pandit/methi-app.git
+cd methi-app
 Copy-Item .env.example infra/docker/.env    # Skip this if you already have the file
 # Edit infra/docker/.env and set SA_PASSWORD, the database passwords and the RabbitMQ credentials.
 # Leave the sign-in secrets empty: the next step fills them in.
@@ -117,7 +117,7 @@ The gateway already serves the app. To see frontend changes as you make them, ru
 second terminal:
 
 ```powershell
-npm --prefix frontend/methy-app start
+npm --prefix frontend/methi-app start
 # Open https://localhost:4200
 ```
 
@@ -139,15 +139,15 @@ The sample accounts all use the password in `SAMPLE_USER_PASSWORD` in `infra/doc
 
 | Email                  | Roles            |
 | ---------------------- | ---------------- |
-| `customer@methy.local` | customer         |
-| `staff@methy.local`    | restaurant-staff |
-| `driver@methy.local`   | driver           |
-| `admin@methy.local`    | admin            |
-| `multi@methy.local`    | customer, driver |
+| `customer@methi.local` | customer         |
+| `staff@methi.local`    | restaurant-staff |
+| `driver@methi.local`   | driver           |
+| `admin@methi.local`    | admin            |
+| `multi@methi.local`    | customer, driver |
 
 "Create account" makes a `customer`. Other roles are given in the Keycloak console,
 `https://localhost:8443/admin`: user `admin`, password `KEYCLOAK_ADMIN_PASSWORD`. The `admin` role inside
-Methy does not give access to that console.
+Methi does not give access to that console.
 
 A session ends after 30 minutes without use, after 10 hours, or when the browser closes. Five wrong
 passwords lock an account for one minute.
@@ -158,15 +158,15 @@ Keycloak writes failed sign-ins and registrations to its log:
 docker compose --project-directory infra/docker logs keycloak
 ```
 
-The console also keeps every sign-in and administrator action, under **Events** in the `methy` realm.
-Keycloak reads the realm file, `infra/docker/keycloak/methy-realm.json`, only when the realm does not
+The console also keeps every sign-in and administrator action, under **Events** in the `methi` realm.
+Keycloak reads the realm file, `infra/docker/keycloak/methi-realm.json`, only when the realm does not
 exist yet. After changing it, run `./scripts/reset.ps1`.
 
 ---
 
 ## Ordering
 
-Sign in as `customer@methy.local`, add dishes from an open restaurant, and check out. Payment is
+Sign in as `customer@methi.local`, add dishes from an open restaurant, and check out. Payment is
 pretended: choose what the test payment method does.
 
 | Test method   | What happens                                                 |
@@ -179,13 +179,13 @@ pretended: choose what the test payment method does.
 An order that the restaurant does not answer is cancelled after 8 minutes and the held money is
 released. Restaurants cannot answer yet, so every approved order ends this way.
 
-As `admin@methy.local`, prices, availability and opening hours can be changed while the system runs; see
+As `admin@methi.local`, prices, availability and opening hours can be changed while the system runs; see
 [the gateway contract](api/gateway.openapi.yml) and
 [the quickstart](specs/004-place-and-pay-order/quickstart.md). A message that keeps failing is set aside.
 After fixing the cause, send a service's set-aside messages again with:
 
 ```powershell
-docker compose --project-directory infra/docker run --rm methy-ordering --replay-dead-letters
+docker compose --project-directory infra/docker run --rm methi-ordering --replay-dead-letters
 ```
 
 ---
@@ -193,8 +193,8 @@ docker compose --project-directory infra/docker run --rm methy-ordering --replay
 ## Checks
 
 ```powershell
-dotnet test backend/Methy.slnx                                      # Backend tests; needs Docker running
-npm --prefix frontend/methy-app test -- --watch=false --coverage    # Frontend tests with coverage
+dotnet test backend/Methi.slnx                                      # Backend tests; needs Docker running
+npm --prefix frontend/methi-app test -- --watch=false --coverage    # Frontend tests with coverage
 npm run format:check                                                # Formatting; fix with: npm run format
 ```
 
@@ -233,30 +233,30 @@ Ports are open to this machine only. Redis has no port outside the Docker networ
 `infra/docker/.env` if another SQL Server already uses 1433.
 
 Loki keeps the logs of all services and has no page of its own. To search them, open Grafana, go to
-**Explore** and choose **Loki**. For example, `{service_name="Methy.Gateway"}` shows the gateway's logs.
+**Explore** and choose **Loki**. For example, `{service_name="Methi.Gateway"}` shows the gateway's logs.
 
 To find the logs of a failed request, take the `traceId` from the error response. The part between its first
-and second hyphen is the trace id: search for `{service_name=~"Methy.+"} | trace_id="<trace id>"`.
+and second hyphen is the trace id: search for `{service_name=~"Methi.+"} | trace_id="<trace id>"`.
 
 ---
 
 ## Folder Structure
 
 ```text
-methy/
+methi/
 ├── backend/                  # .NET solution — 6 services + 2 shared libs + 13 test projects
 │   ├── src/
-│   │   ├── Methy.Gateway/
-│   │   ├── Methy.Services.Catalog/
-│   │   ├── Methy.Services.Ordering/
-│   │   ├── Methy.Services.Payment/
-│   │   ├── Methy.Services.Notification/
-│   │   ├── Methy.Services.Delivery/
-│   │   ├── Methy.Messaging/   # Messages, outbox, inbox and dead letters
-│   │   └── Methy.Shared/      # Shared service setup: logging, tracing, metrics, health, API docs
+│   │   ├── Methi.Gateway/
+│   │   ├── Methi.Services.Catalog/
+│   │   ├── Methi.Services.Ordering/
+│   │   ├── Methi.Services.Payment/
+│   │   ├── Methi.Services.Notification/
+│   │   ├── Methi.Services.Delivery/
+│   │   ├── Methi.Messaging/   # Messages, outbox, inbox and dead letters
+│   │   └── Methi.Shared/      # Shared service setup: logging, tracing, metrics, health, API docs
 │   └── tests/                 # XUnit unit tests, and integration tests that use containers
 ├── frontend/
-│   └── methy-app/             # Angular 22 SPA (standalone, Material 3)
+│   └── methi-app/             # Angular 22 SPA (standalone, Material 3)
 │       └── src/app/
 │           ├── core/           # Session, route guards and the 401 interceptor
 │           ├── shared/         # Standalone shared components, directives, pipes
@@ -306,7 +306,7 @@ Catalog keeps no connection string in its settings files. Give it one once, with
 `infra/docker/.env`:
 
 ```powershell
-dotnet user-secrets --project backend/src/Methy.Services.Catalog set ConnectionStrings:Default "Server=localhost,1433;Database=methy_catalog;User Id=methy_catalog;Password=<CATALOG_DB_PASSWORD>;TrustServerCertificate=true"
+dotnet user-secrets --project backend/src/Methi.Services.Catalog set ConnectionStrings:Default "Server=localhost,1433;Database=methi_catalog;User Id=methi_catalog;Password=<CATALOG_DB_PASSWORD>;TrustServerCertificate=true"
 ```
 
 ### Port conflicts

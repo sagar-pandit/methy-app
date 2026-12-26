@@ -1,56 +1,56 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: methy-ingress
-  namespace: methy
+  name: methi-ingress
+  namespace: methi
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /$2
     nginx.ingress.kubernetes.io/use-regex: 'true'
 spec:
   ingressClassName: nginx
   rules:
-    - host: methy.local
+    - host: methi.local
       http:
         paths:
           - path: /api/restaurants(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: methy-catalog
+                name: methi-catalog
                 port:
                   number: 80
           - path: /api/orders(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: methy-ordering
+                name: methi-ordering
                 port:
                   number: 80
           - path: /api/payments(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: methy-payment
+                name: methi-payment
                 port:
                   number: 80
           - path: /api/notifications(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: methy-notification
+                name: methi-notification
                 port:
                   number: 80
           - path: /api/delivery(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: methy-delivery
+                name: methi-delivery
                 port:
                   number: 80
           - path: /(/|$)(.*)
             pathType: ImplementationSpecific
             backend:
               service:
-                name: methy-gateway
+                name: methi-gateway
                 port:
                   number: 80

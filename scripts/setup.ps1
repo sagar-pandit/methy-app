@@ -42,13 +42,13 @@ npm install
 
 # ─── Angular dependencies ──────────────────────────────────────────────────
 Write-Step 'Installing Angular app dependencies'
-Push-Location frontend/methy-app
+Push-Location frontend/methi-app
 npm install
 Pop-Location
 
 # ─── .NET restore ──────────────────────────────────────────────────────────
 Write-Step 'Restoring .NET packages'
-dotnet restore backend/Methy.slnx
+dotnet restore backend/Methi.slnx
 
 # ─── Playwright browser install ────────────────────────────────────────────
 Write-Step 'Installing Playwright Chromium browser'

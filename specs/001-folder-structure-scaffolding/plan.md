@@ -5,7 +5,7 @@
 
 ## Summary
 
-Scaffold the complete Methy food delivery platform monorepo: 16 .NET 10 projects (8 ASP.NET Core Web API + class library sources, 8 XUnit test projects), 1 Angular 21 workspace with Angular Material 3 theme, 7 multi-stage Dockerfiles, Docker Compose V2 stack (core + observability profiles), Kubernetes manifests, 3 GitHub Actions CI/CD workflows, and all supporting configuration files. No business logic — every service contains only a health check endpoint and placeholder configuration.
+Scaffold the complete Methi food delivery platform monorepo: 16 .NET 10 projects (8 ASP.NET Core Web API + class library sources, 8 XUnit test projects), 1 Angular 21 workspace with Angular Material 3 theme, 7 multi-stage Dockerfiles, Docker Compose V2 stack (core + observability profiles), Kubernetes manifests, 3 GitHub Actions CI/CD workflows, and all supporting configuration files. No business logic — every service contains only a health check endpoint and placeholder configuration.
 
 **Approach**: Use `dotnet new` CLI for .NET projects, Angular CLI for the frontend workspace, and hand-authored YAML/JSON for infra config. All 51 functional requirements are mapped to concrete files and commands in the tasks list.
 
@@ -32,7 +32,7 @@ Scaffold the complete Methy food delivery platform monorepo: 16 .NET 10 projects
 | III. Test-Driven Quality | ✅ PASS | 8 XUnit projects created alongside source (FR-003); CI builds and discovers all test projects on every push (FR-025); `dotnet test` succeeds from day one; `/health` and `/metrics` tested in every service (FR-051) |
 | IV. API-First Design | ✅ PASS | `api/` directory with OpenAPI 3.0 stubs per service created before any implementation (FR-033); `GET /health` defined in each stub |
 | V. Security by Default | ✅ PASS | `.gitignore` excludes `.env.*`; `.env.example` documents all vars without real values (FR-029); Dependabot monitors all package ecosystems (FR-047); `.dockerignore` per service (FR-009) |
-| VI. Observable Systems | ✅ PASS | `/health` endpoint on all 7 Web APIs (FR-007); Serilog, OpenTelemetry tracing and `/metrics` in every service via `Methy.Shared` (FR-050); Prometheus scrape config for all services (FR-022); Grafana + Jaeger in observability Docker Compose profile (FR-035) |
+| VI. Observable Systems | ✅ PASS | `/health` endpoint on all 7 Web APIs (FR-007); Serilog, OpenTelemetry tracing and `/metrics` in every service via `Methi.Shared` (FR-050); Prometheus scrape config for all services (FR-022); Grafana + Jaeger in observability Docker Compose profile (FR-035) |
 | VII. Local-First Development | ✅ PASS | 100% local infrastructure — Docker Desktop, SQL Server container, RabbitMQ container, Minikube; zero Azure dependencies (FR-010, FR-035) |
 
 **Gate result**: All 7 principles pass. Proceeding to Phase 0.
@@ -61,7 +61,7 @@ specs/001-folder-structure-scaffolding/
 ### Source Code (repository root)
 
 ```text
-Methy/                                   ← repository root
+Methi/                                   ← repository root
 ├── .editorconfig                        ← FR-034
 ├── .env.example                         ← FR-029
 ├── .gitignore                           ← FR-028
@@ -102,36 +102,36 @@ Methy/                                   ← repository root
 │   └── delivery-service.openapi.yml
 │
 ├── backend/
-│   ├── Methy.slnx                       ← FR-001
+│   ├── Methi.slnx                       ← FR-001
 │   ├── Directory.Build.props            ← FR-005
 │   ├── Directory.Packages.props         ← FR-006
 │   ├── src/
-│   │   ├── Methy.Gateway/               ← port 5000 (FR-002, FR-007, FR-008, FR-009)
-│   │   ├── Methy.Services.User/         ← port 5001
-│   │   ├── Methy.Services.Restaurant/   ← port 5002
-│   │   ├── Methy.Services.Order/        ← port 5003
-│   │   ├── Methy.Services.Payment/      ← port 5004
-│   │   ├── Methy.Services.Notification/ ← port 5005
-│   │   ├── Methy.Services.Delivery/     ← port 5006
-│   │   └── Methy.Shared/                ← class library, no port (FR-004)
+│   │   ├── Methi.Gateway/               ← port 5000 (FR-002, FR-007, FR-008, FR-009)
+│   │   ├── Methi.Services.User/         ← port 5001
+│   │   ├── Methi.Services.Restaurant/   ← port 5002
+│   │   ├── Methi.Services.Order/        ← port 5003
+│   │   ├── Methi.Services.Payment/      ← port 5004
+│   │   ├── Methi.Services.Notification/ ← port 5005
+│   │   ├── Methi.Services.Delivery/     ← port 5006
+│   │   └── Methi.Shared/                ← class library, no port (FR-004)
 │   └── tests/
-│       ├── Methy.Gateway.Tests/
-│       ├── Methy.Services.User.Tests/
-│       ├── Methy.Services.Restaurant.Tests/
-│       ├── Methy.Services.Order.Tests/
-│       ├── Methy.Services.Payment.Tests/
-│       ├── Methy.Services.Notification.Tests/
-│       ├── Methy.Services.Delivery.Tests/
-│       └── Methy.Shared.Tests/
+│       ├── Methi.Gateway.Tests/
+│       ├── Methi.Services.User.Tests/
+│       ├── Methi.Services.Restaurant.Tests/
+│       ├── Methi.Services.Order.Tests/
+│       ├── Methi.Services.Payment.Tests/
+│       ├── Methi.Services.Notification.Tests/
+│       ├── Methi.Services.Delivery.Tests/
+│       └── Methi.Shared.Tests/
 │
-├── e2e/                                 ← FR-041 (standalone, NOT in Methy.slnx)
-│   ├── Methy.E2E.csproj
+├── e2e/                                 ← FR-041 (standalone, NOT in Methi.slnx)
+│   ├── Methi.E2E.csproj
 │   ├── playwright.config.ts
 │   ├── Tests/
 │   └── PageObjects/
 │
 ├── frontend/
-│   └── methy-app/                       ← FR-013 Angular 21 workspace
+│   └── methi-app/                       ← FR-013 Angular 21 workspace
 │       ├── angular.json
 │       ├── package.json
 │       ├── tsconfig.json
@@ -174,9 +174,9 @@ Methy/                                   ← repository root
 │       └── jaeger/                      ← FR-024
 │
 ├── postman/                             ← FR-043
-│   ├── methy-gateway.postman_collection.json
+│   ├── methi-gateway.postman_collection.json
 │   ├── [6 more service collections]
-│   └── methy-local.postman_environment.json
+│   └── methi-local.postman_environment.json
 │
 ├── scripts/                             ← FR-045
 │   ├── setup.ps1
@@ -195,14 +195,14 @@ Methy/                                   ← repository root
 
 | Service | Project | Port |
 |---------|---------|------|
-| API Gateway | `Methy.Gateway` | 5000 |
-| User Service | `Methy.Services.User` | 5001 |
-| Restaurant Service | `Methy.Services.Restaurant` | 5002 |
-| Order Service | `Methy.Services.Order` | 5003 |
-| Payment Service | `Methy.Services.Payment` | 5004 |
-| Notification Service | `Methy.Services.Notification` | 5005 |
-| Delivery Service | `Methy.Services.Delivery` | 5006 |
-| Shared Library | `Methy.Shared` | N/A |
+| API Gateway | `Methi.Gateway` | 5000 |
+| User Service | `Methi.Services.User` | 5001 |
+| Restaurant Service | `Methi.Services.Restaurant` | 5002 |
+| Order Service | `Methi.Services.Order` | 5003 |
+| Payment Service | `Methi.Services.Payment` | 5004 |
+| Notification Service | `Methi.Services.Notification` | 5005 |
+| Delivery Service | `Methi.Services.Delivery` | 5006 |
+| Shared Library | `Methi.Shared` | N/A |
 | Prometheus | — | 9090 |
 | Grafana | — | 3000 |
 | Jaeger | — | 16686 |

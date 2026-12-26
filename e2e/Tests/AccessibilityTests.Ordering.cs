@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 /// <summary>The basket, checkout and order pages, held to the same rules (FR-030, SC-008).</summary>
 public partial class AccessibilityTests

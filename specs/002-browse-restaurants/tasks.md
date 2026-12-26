@@ -16,10 +16,10 @@
 
 Short names used below:
 
-- `Catalog/` is `backend/src/Methy.Services.Catalog/`
-- `Gateway/` is `backend/src/Methy.Gateway/`
-- `Shared/` is `backend/src/Methy.Shared/`
-- `app/` is `frontend/methy-app/src/app/`
+- `Catalog/` is `backend/src/Methi.Services.Catalog/`
+- `Gateway/` is `backend/src/Methi.Gateway/`
+- `Shared/` is `backend/src/Methi.Shared/`
+- `app/` is `frontend/methi-app/src/app/`
 
 ---
 
@@ -31,9 +31,9 @@ Short names used below:
 - [X] T002 Add package versions to `backend/Directory.Packages.props`: `Microsoft.EntityFrameworkCore.SqlServer`, `Microsoft.EntityFrameworkCore.Design` and `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` 10.0.16, `Yarp.ReverseProxy` 2.3.0, `Testcontainers.MsSql` 4.17.0, and `Microsoft.Extensions.TimeProvider.Testing` in its latest 10.x version
 - [X] T003 [P] Add `dotnet-ef` 10.0.16 to `backend/dotnet-tools.json`
 - [X] T004 [P] Exclude `**/Migrations/**` in `backend/coverage.runsettings`, and in `sonar.coverage.exclusions` in `.github/workflows/sonar.yml`
-- [X] T005 Create `backend/tests/Methy.Services.Catalog.IntegrationTests/Methy.Services.Catalog.IntegrationTests.csproj`, modelled on the Catalog unit test project plus `Testcontainers.MsSql` and `Microsoft.Extensions.TimeProvider.Testing`, and add it to `backend/Methy.slnx`
+- [X] T005 Create `backend/tests/Methi.Services.Catalog.IntegrationTests/Methi.Services.Catalog.IntegrationTests.csproj`, modelled on the Catalog unit test project plus `Testcontainers.MsSql` and `Microsoft.Extensions.TimeProvider.Testing`, and add it to `backend/Methi.slnx`
 
-**Checkpoint**: `dotnet build backend/Methy.slnx` passes
+**Checkpoint**: `dotnet build backend/Methi.slnx` passes
 
 ---
 
@@ -45,7 +45,7 @@ Short names used below:
 
 ### Shared service setup
 
-- [X] T006 Add tests to `backend/tests/Methy.Shared.Tests/ServiceDefaultsExtensionsTests.cs`: errors without a body and unhandled exceptions return Problem Details with a `traceId` and no exception text, a malformed parameter returns 400 in Development too, a security header already on the response is replaced and not repeated, and `/health` ignores checks tagged `ready`
+- [X] T006 Add tests to `backend/tests/Methi.Shared.Tests/ServiceDefaultsExtensionsTests.cs`: errors without a body and unhandled exceptions return Problem Details with a `traceId` and no exception text, a malformed parameter returns 400 in Development too, a security header already on the response is replaced and not repeated, and `/health` ignores checks tagged `ready`
 - [X] T007 Make T006 pass in `Shared/ServiceDefaultsExtensions.cs`: Problem Details, exception handler, status code pages, `ThrowOnBadRequest` off, security headers set in `Response.OnStarting`, and the `ready` filter on `/health` (R4, R5)
 
 ### Catalog data
@@ -58,26 +58,26 @@ Short names used below:
   - `data-model.md` `OpeningPeriod.Id`, `OpeningPeriod.RestaurantId`, `OpeningPeriod.Day`, `OpeningPeriod.OpensAt` and `OpeningPeriod.ClosesAt`
   - `data-model.md` `MenuSection.Id`, `MenuSection.RestaurantId`, `MenuSection.Name` and `MenuSection.SortOrder`
   - `data-model.md` `MenuItem.Id`, `MenuItem.SectionId`, `MenuItem.Name`, `MenuItem.Description`, `MenuItem.Price` (with a check constraint), `MenuItem.IsVegetarian`, `MenuItem.IsAvailable`, `MenuItem.IsActive` and `MenuItem.SortOrder`
-- [X] T012 First write `ReadinessTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/`: with an unreachable database, `/health/ready` answers 503 within 5 seconds and `/health` still answers 200. Then register the `CatalogDbContext` with retry on failure, `TimeProvider.System`, a database check tagged `ready`, and `/health/ready` in `Catalog/Program.cs`. Remove the `sa` connection string from `Catalog/appsettings.Development.json`; running outside Docker uses `dotnet user-secrets`
+- [X] T012 First write `ReadinessTests.cs` in `backend/tests/Methi.Services.Catalog.Tests/`: with an unreachable database, `/health/ready` answers 503 within 5 seconds and `/health` still answers 200. Then register the `CatalogDbContext` with retry on failure, `TimeProvider.System`, a database check tagged `ready`, and `/health/ready` in `Catalog/Program.cs`. Remove the `sa` connection string from `Catalog/appsettings.Development.json`; running outside Docker uses `dotnet user-secrets`
 - [X] T013 Create the first migration in `Catalog/Data/Migrations/` with `dotnet ef migrations add InitialCatalog`, and check that its columns match `data-model.md`
 
 ### Local environment
 
-- [X] T014 [P] Add the `methy_catalog` database and a `methy_catalog` login with only the `db_datareader` role to `infra/docker/sql/init.sql`, safe to run again, with the password passed in by `sql-init` in `infra/docker/docker-compose.yml`. Add `CATALOG_DB_PASSWORD` to `.env.example`
+- [X] T014 [P] Add the `methi_catalog` database and a `methi_catalog` login with only the `db_datareader` role to `infra/docker/sql/init.sql`, safe to run again, with the password passed in by `sql-init` in `infra/docker/docker-compose.yml`. Add `CATALOG_DB_PASSWORD` to `.env.example`
 - [X] T015 [P] Write `infra/docker/sql/catalog-sample-data.sql` with fixed ids and every case listed under "Sample data" in `data-model.md`. Insert only missing rows, in one transaction, without `GO` so that tests can run it too (R9)
 - [X] T016 Add a `migrate` stage to `Catalog/Dockerfile` that builds the EF Core migration bundle. Keep `runtime` as the last stage, because CI builds the last one (R8)
-- [X] T017 Add the one-shot `catalog-migrate` and `catalog-seed` services to `infra/docker/docker-compose.yml`, make `methy-catalog` wait for `catalog-seed`, and give Catalog its own login in `infra/docker/docker-compose.override.yml`
+- [X] T017 Add the one-shot `catalog-migrate` and `catalog-seed` services to `infra/docker/docker-compose.yml`, make `methi-catalog` wait for `catalog-seed`, and give Catalog its own login in `infra/docker/docker-compose.override.yml`
 - [X] T018 Replace the placeholder in `scripts/seed-db.ps1` with a call that runs `catalog-seed`, and check that `scripts/reset.ps1` still works
 
 ### Gateway route
 
-- [X] T019 Write `backend/tests/Methy.Gateway.Tests/CatalogRouteTests.cs` with a small fake Catalog on a free port: the path and query arrive unchanged, `traceparent` is forwarded, each security header has exactly one value, a stopped Catalog gives 502, and a Catalog slower than the timeout gives 504, both as Problem Details. Use a short timeout in the test
+- [X] T019 Write `backend/tests/Methi.Gateway.Tests/CatalogRouteTests.cs` with a small fake Catalog on a free port: the path and query arrive unchanged, `traceparent` is forwarded, each security header has exactly one value, a stopped Catalog gives 502, and a Catalog slower than the timeout gives 504, both as Problem Details. Use a short timeout in the test
 - [X] T020 Make T019 pass: add YARP in `Gateway/Program.cs` and the Catalog route with a 10-second timeout in `Gateway/appsettings.json`. Set the Catalog address in `Gateway/appsettings.Development.json` and `infra/docker/docker-compose.yml` (R5)
 
 ### Test and app base
 
-- [X] T021 [P] Create `CatalogFixture.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: start one SQL Server container, run the migrations and the sample data script, and host Catalog with a fake clock. Prove it works with `ReadinessTests.cs` in the same project: `/health/ready` answers 200
-- [X] T022 [P] Create `frontend/methy-app/proxy.conf.json` to send `/api` to `http://localhost:5000`, use it in the `serve` section of `frontend/methy-app/angular.json`, and delete the unused `frontend/methy-app/src/environments/` files (R10)
+- [X] T021 [P] Create `CatalogFixture.cs` in `backend/tests/Methi.Services.Catalog.IntegrationTests/`: start one SQL Server container, run the migrations and the sample data script, and host Catalog with a fake clock. Prove it works with `ReadinessTests.cs` in the same project: `/health/ready` answers 200
+- [X] T022 [P] Create `frontend/methi-app/proxy.conf.json` to send `/api` to `http://localhost:5000`, use it in the `serve` section of `frontend/methi-app/angular.json`, and delete the unused `frontend/methi-app/src/environments/` files (R10)
 - [X] T023 [P] Set the locale to `en-IN` and turn on route values as component inputs in `app/app.config.ts` (R12)
 
 **Checkpoint**: `docker compose --project-directory infra/docker up --build` starts everything, and `http://localhost:5002/health/ready` answers 200
@@ -92,9 +92,9 @@ Short names used below:
 
 ### Tests for User Story 1
 
-- [X] T024 [P] [US1] Write `OpeningHoursTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/` covering every row under "Opening examples" in `data-model.md`, two periods in one day, no periods, and the change from UTC to India time
-- [X] T025 [P] [US1] Write `RestaurantValidationTests.cs` in `backend/tests/Methy.Services.Catalog.Tests/`: page 0, 10001 and `abc`, and page size 0 and 51, each give 400 with the parameter named. Must run without a database
-- [X] T026 [P] [US1] Write `ListRestaurantsTests.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: open first then by name, all pages together give each of the 50 active restaurants once, the inactive one never appears, a page past the end is 200 and empty, and running the sample data script again adds nothing
+- [X] T024 [P] [US1] Write `OpeningHoursTests.cs` in `backend/tests/Methi.Services.Catalog.Tests/` covering every row under "Opening examples" in `data-model.md`, two periods in one day, no periods, and the change from UTC to India time
+- [X] T025 [P] [US1] Write `RestaurantValidationTests.cs` in `backend/tests/Methi.Services.Catalog.Tests/`: page 0, 10001 and `abc`, and page size 0 and 51, each give 400 with the parameter named. Must run without a database
+- [X] T026 [P] [US1] Write `ListRestaurantsTests.cs` in `backend/tests/Methi.Services.Catalog.IntegrationTests/`: open first then by name, all pages together give each of the 50 active restaurants once, the inactive one never appears, a page past the end is 200 and empty, and running the sample data script again adds nothing
 - [X] T027 [P] [US1] Write `restaurants.page.spec.ts` in `app/features/restaurants/`: name, cuisine and status in text, a link per restaurant, the empty list message, next and previous limits, and a page past the end offering the first page
 
 ### Implementation for User Story 1
@@ -117,8 +117,8 @@ Short names used below:
 
 ### Tests for User Story 2
 
-- [X] T033 [P] [US2] Write `GetRestaurantTests.cs` in `backend/tests/Methy.Services.Catalog.IntegrationTests/`: details and hours with Monday first, sections and items in order, unavailable items included, inactive items and sections without active items left out, an empty menu, and 404 for unknown and inactive restaurants
-- [X] T034 [P] [US2] Add a malformed restaurant id, which gives 400 with a message for `restaurantId` under `errors`, to `backend/tests/Methy.Services.Catalog.Tests/RestaurantValidationTests.cs`
+- [X] T033 [P] [US2] Write `GetRestaurantTests.cs` in `backend/tests/Methi.Services.Catalog.IntegrationTests/`: details and hours with Monday first, sections and items in order, unavailable items included, inactive items and sections without active items left out, an empty menu, and 404 for unknown and inactive restaurants
+- [X] T034 [P] [US2] Add a malformed restaurant id, which gives 400 with a message for `restaurantId` under `errors`, to `backend/tests/Methi.Services.Catalog.Tests/RestaurantValidationTests.cs`
 - [X] T035 [P] [US2] Write `restaurant.page.spec.ts` in `app/features/restaurants/`: prices such as ₹1,250.00, food type and "Unavailable" in text, a closed restaurant still showing its menu, the empty menu message, and hours for all seven days, including closed days, periods ending the next day, and 24 hours
 
 ### Implementation for User Story 2
@@ -140,7 +140,7 @@ Short names used below:
 
 ### Tests for User Story 3
 
-- [X] T040 [P] [US3] Write `RateLimitTests.cs` in `backend/tests/Methy.Gateway.Tests/`: 120 requests pass and the next gives 429 as Problem Details with `Retry-After`, the limit follows configuration, and `/health` is never limited
+- [X] T040 [P] [US3] Write `RateLimitTests.cs` in `backend/tests/Methi.Gateway.Tests/`: 120 requests pass and the next gives 429 as Problem Details with `Retry-After`, the limit follows configuration, and `/health` is never limited
 - [X] T041 [P] [US3] Write `request-status.spec.ts` in `app/shared/request-status/`: the message and action for each row of the state table in R11, no technical details shown, and changes announced to screen readers
 - [X] T042 [P] [US3] Write `retry-once.spec.ts` in `app/shared/request-status/` with fake timers: waits for `Retry-After`, retries only once, allows a new retry after a success, and cancels when the page is left
 
@@ -161,7 +161,7 @@ Short names used below:
 - [X] T048 [P] Change `load/gateway.js` to call the list and one restaurant, and update `load/README.md` with how to raise the request limit for a run
 - [X] T049 [P] Change `.github/workflows/zap.yml` to start Catalog and its database as well, with a raised request limit
 - [X] T050 [P] Measure 20 list and menu page loads in `e2e/Tests/BrowseRestaurantsTests.cs` and check that 95% show content within 1 second (SC-002)
-- [X] T051 [P] Add the new requests to `postman/methy-catalog.postman_collection.json` and `postman/methy-gateway.postman_collection.json`
+- [X] T051 [P] Add the new requests to `postman/methi-catalog.postman_collection.json` and `postman/methi-gateway.postman_collection.json`
 - [X] T052 [P] Update `README.md`, `CONTRIBUTING.md`, `api/README.md`, `docs/architecture/folder-structure.md` and `app/features/restaurants/README.md`: the Catalog database, the new password, Docker for integration tests, and what is built. Remove search, filters and ratings from the feature README
 - [X] T053 Run every command under "Code Quality Gates" in `CONTRIBUTING.md` and fix what fails
 - [X] T054 Go through `specs/002-browse-restaurants/quickstart.md` from an empty environment, including the trace and repeated sample data checks, and fix what fails

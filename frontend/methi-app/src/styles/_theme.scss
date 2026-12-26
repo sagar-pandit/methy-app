@@ -1,0 +1,41 @@
+// Methi Custom Material 3 Theme
+// Uses mat.define-theme() for M3 design tokens.
+// Primary: Orange, Tertiary: Violet
+
+@use '@angular/material' as mat;
+
+// Define the M3 theme with custom palettes
+$methi-theme: mat.define-theme(
+  (
+    color: (
+      theme-type: light,
+      primary: mat.$orange-palette,
+      tertiary: mat.$violet-palette,
+    ),
+    density: (
+      scale: 0,
+    ),
+  )
+);
+
+// Apply theme to the entire application
+:root {
+  @include mat.all-component-themes($methi-theme);
+}
+
+// Dark mode (respects OS preference)
+@media (prefers-color-scheme: dark) {
+  $methi-dark-theme: mat.define-theme(
+    (
+      color: (
+        theme-type: dark,
+        primary: mat.$orange-palette,
+        tertiary: mat.$violet-palette,
+      ),
+    )
+  );
+
+  :root {
+    @include mat.all-component-colors($methi-dark-theme);
+  }
+}

@@ -4,12 +4,12 @@ using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 /// <summary>
 /// Checks every page and state against the WCAG A and AA rules that axe can test automatically,
 /// and that the keyboard reaches what a visitor needs.
-/// Needs only the frontend: scripts/setup-sign-in.ps1, then npm --prefix frontend/methy-app start
+/// Needs only the frontend: scripts/setup-sign-in.ps1, then npm --prefix frontend/methi-app start
 /// The gateway's answers are faked in the browser. Keycloak's own pages need Keycloak:
 /// docker compose up --wait keycloak
 /// </summary>
@@ -91,7 +91,7 @@ public partial class AccessibilityTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(200, "customer@methy.local")]
+    [InlineData(200, "customer@methi.local")]
     [InlineData(500, "Something went wrong.")]
     public async Task The_account_page_and_its_problem_state_have_no_violations(int status, string expected)
     {
@@ -191,7 +191,7 @@ public partial class AccessibilityTests : IAsyncLifetime
     {
         var page = await OpenKeycloakAsync("login");
 
-        await page.TypeWithKeyboardAsync("#username", "nobody@methy.local");
+        await page.TypeWithKeyboardAsync("#username", "nobody@methi.local");
         await page.TypeWithKeyboardAsync("#password", "Wrong-Password-1");
         await page.PressWithKeyboardAsync("Sign In");
 
@@ -204,7 +204,7 @@ public partial class AccessibilityTests : IAsyncLifetime
     {
         var page = await OpenKeycloakAsync("create");
 
-        await page.TypeWithKeyboardAsync("#email", "keyboard@methy.local");
+        await page.TypeWithKeyboardAsync("#email", "keyboard@methi.local");
         await page.TypeWithKeyboardAsync("#password", "short");
         await page.TypeWithKeyboardAsync("#password-confirm", "short");
         await page.TypeWithKeyboardAsync("#firstName", "Key");
@@ -220,8 +220,8 @@ public partial class AccessibilityTests : IAsyncLifetime
     {
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync(
-            $"{LocalStack.Keycloak}/realms/methy/protocol/openid-connect/auth"
-            + "?client_id=methy-gateway&response_type=code&scope=openid"
+            $"{LocalStack.Keycloak}/realms/methi/protocol/openid-connect/auth"
+            + "?client_id=methi-gateway&response_type=code&scope=openid"
             + $"&redirect_uri={Uri.EscapeDataString($"{LocalStack.Gateway}/signin-oidc")}"
             + "&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
             + $"&prompt={prompt}");
@@ -263,7 +263,7 @@ public partial class AccessibilityTests : IAsyncLifetime
 
     private static Task FakeAccountAsync(IPage page, int status) =>
         page.RouteAsync("**/api/v1/me", route => AnswerAsync(
-            route, status, new { name = "Asha Rao", email = "customer@methy.local", roles = new[] { "customer" } }));
+            route, status, new { name = "Asha Rao", email = "customer@methi.local", roles = new[] { "customer" } }));
 
     private static Task AnswerAsync(IRoute route, int status, object body) =>
         route.FulfillAsync(new()

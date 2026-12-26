@@ -1,8 +1,8 @@
 openapi: '3.0.3'
 info:
-  title: Methy Payment Service
+  title: Methi Payment Service
   description: |
-    Processes payments for Methy orders using mock payment mode (no real gateway in Phase 1).
+    Processes payments for Methi orders using mock payment mode (no real gateway in Phase 1).
     Handles payment initiation, status updates, and refunds.
     Full API contract will be defined in Phase 5 (Payment Processing).
   version: '0.1.0'

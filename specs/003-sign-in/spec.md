@@ -13,9 +13,9 @@
 ### Session 2026-12-25
 
 - Q: Must this feature let the driver client sign in without a browser? → A: No, that is left to the delivery feature
-- Q: Does HTTPS also apply to traffic between Methy's own parts on the local machine? → A: No, only to what users reach: the app and the sign-in pages
+- Q: Does HTTPS also apply to traffic between Methi's own parts on the local machine? → A: No, only to what users reach: the app and the sign-in pages
 - Q: Must sign-in also work in Kubernetes (Minikube), or only in Docker Compose? → A: Docker Compose only. Kubernetes follows later, with issue #86
-- Q: Should the sign-in and registration pages match the Methy app's design? → A: No, they keep the identity tool's standard look and show the Methy name
+- Q: Should the sign-in and registration pages match the Methi app's design? → A: No, they keep the identity tool's standard look and show the Methi name
 - Q: If someone closes the browser and opens it again within 30 minutes, are they still signed in? → A: No, closing the browser signs them out
 - Q: After 5 wrong passwords in a row, how long are further attempts on that account blocked? → A: 1 minute, growing with repeated failures up to 15 minutes, then the block clears by itself
 - Q: Does signing out on one device also sign out the others? → A: No, only the current browser. An admin can end all sessions for an account
@@ -24,7 +24,7 @@
 
 ### User Story 1 - Sign in and out securely (Priority: P1)
 
-A visitor with an account signs in, sees that they are signed in, and signs out again. Everything between their browser and Methy is encrypted.
+A visitor with an account signs in, sees that they are signed in, and signs out again. Everything between their browser and Methi is encrypted.
 
 **Why this priority**: Every later customer, restaurant, driver and admin journey needs to know who is asking. Nothing else in this feature works without it.
 
@@ -35,7 +35,7 @@ A visitor with an account signs in, sees that they are signed in, and signs out 
 1. **Given** a visitor who is not signed in, **When** they choose to sign in and enter correct details, **Then** they return to the page they were on and see that they are signed in
 2. **Given** wrong details, **When** the visitor tries to sign in, **Then** they stay on the sign-in page with a message that does not say whether the account exists
 3. **Given** a signed-in user, **When** they open their account page, **Then** they see their own name, email address and roles
-4. **Given** a signed-in user, **When** they reload the page or open Methy in a new tab, **Then** they are still signed in
+4. **Given** a signed-in user, **When** they reload the page or open Methi in a new tab, **Then** they are still signed in
 5. **Given** a signed-in user, **When** they sign out, **Then** they can no longer open protected pages, and signing in again asks for their details
 6. **Given** an address that starts with `http://`, **When** a visitor opens it, **Then** they are moved to the secure address before any page content or personal data is exchanged
 
@@ -69,7 +69,7 @@ Each protected page and request is open only to signed-in users with the right r
 
 1. **Given** a visitor who is not signed in, **When** they open a protected page by its link, **Then** they are asked to sign in and then land on that page
 2. **Given** a signed-in user without the needed role, **When** they open a protected page, **Then** they see that they do not have access, and are not asked to sign in again
-3. **Given** a protected request sent without signing in, or with forged or expired proof of identity, **When** it reaches Methy, even without going through the app, **Then** it is refused
+3. **Given** a protected request sent without signing in, or with forged or expired proof of identity, **When** it reaches Methi, even without going through the app, **Then** it is refused
 4. **Given** a request that changes something, **When** it is triggered by another website using the user's signed-in browser, **Then** it is refused and nothing changes
 5. **Given** a visitor who is not signed in, **When** they browse restaurants and menus, **Then** everything works as before
 
@@ -87,14 +87,14 @@ A user who is active is not interrupted. A user whose session has ended is told 
 
 1. **Given** an active user, **When** their short-lived proof of identity runs out, **Then** it is renewed without them noticing
 2. **Given** a session that has ended, **When** the user does something protected, **Then** they are asked to sign in and return to the same page
-3. **Given** a signed-in user, **When** the part of Methy that handles their session restarts, **Then** they are still signed in
+3. **Given** a signed-in user, **When** the part of Methi that handles their session restarts, **Then** they are still signed in
 4. **Given** sign-in cannot be reached, **When** a visitor tries to sign in, **Then** they see a plain message and a way to try again, and browsing still works
 
 ---
 
 ### Edge Cases
 
-- **Return address**: after signing in, users are only sent to pages inside Methy, whatever the link says.
+- **Return address**: after signing in, users are only sent to pages inside Methi, whatever the link says.
 - **Sign-in abandoned**: a visitor who closes or goes back from the sign-in page remains a visitor, and can start again.
 - **Old sign-in page**: submitting a sign-in page that has been open too long starts sign-in again instead of showing a technical error.
 - **Signed out in another tab**: the next protected action in other tabs asks the user to sign in.
@@ -125,7 +125,7 @@ A user who is active is not interrupted. A user whose session has ended is told 
 **Access**
 
 - **FR-010**: Browsing restaurants and menus MUST stay available without signing in
-- **FR-011**: The browser MUST NOT be able to read, or keep in its storage, anything that proves identity to Methy's services. The old code that reads a token from browser storage MUST be removed
+- **FR-011**: The browser MUST NOT be able to read, or keep in its storage, anything that proves identity to Methi's services. The old code that reads a token from browser storage MUST be removed
 - **FR-012**: Protected areas MUST be open as follows, and closed to everyone else:
 
   | Area          | Who may open it     |
@@ -136,12 +136,12 @@ A user who is active is not interrupted. A user whose session has ended is told 
   | Admin         | Admins              |
 
 - **FR-013**: Every service behind the gateway MUST check for itself who is calling before serving a protected request. At least one protected request, returning the caller's own account details, MUST be handled this way
-- **FR-014**: The system MUST refuse state-changing requests that do not come from the Methy app itself (cross-site request forgery protection)
+- **FR-014**: The system MUST refuse state-changing requests that do not come from the Methi app itself (cross-site request forgery protection)
 - **FR-015**: The app MUST tell "you need to sign in" apart from "you do not have access"
 
 **Secure connections**
 
-- **FR-016**: All traffic between users and Methy, including sign-in pages, MUST use HTTPS, and plain HTTP requests MUST NOT be served content. Traffic between Methy's own parts inside the local stack MAY stay unencrypted, and that traffic MUST NOT be reachable from other machines
+- **FR-016**: All traffic between users and Methi, including sign-in pages, MUST use HTTPS, and plain HTTP requests MUST NOT be served content. Traffic between Methi's own parts inside the local stack MAY stay unencrypted, and that traffic MUST NOT be reachable from other machines
 - **FR-017**: The app and all its requests MUST be served from one address, through the gateway
 - **FR-018**: Before any sign-in code is merged, and once HTTPS works, the temporary plain-HTTP exception in the project constitution (Principle V) MUST be replaced by the rule in FR-016
 - **FR-019**: The project's existing automated checks (end-to-end, accessibility, security scan and load test) MUST keep passing over secure connections
@@ -149,7 +149,7 @@ A user who is active is not interrupted. A user whose session has ended is told 
 **Quality**
 
 - **FR-020**: Every page and state in this feature, including the sign-in and registration pages, MUST be usable by keyboard and screen reader and pass the project's automated accessibility checks
-- **FR-020a**: The sign-in and registration pages MUST use the identity tool's standard look and show the Methy name. A custom theme is not part of this feature
+- **FR-020a**: The sign-in and registration pages MUST use the identity tool's standard look and show the Methi name. A custom theme is not part of this feature
 - **FR-021**: Sign-ins, failed sign-ins, sign-outs and refused requests MUST be recorded with enough context to investigate them. Passwords, session identifiers and proofs of identity MUST never be recorded
 - **FR-022**: No password, key or certificate may be committed to the repository
 
@@ -162,8 +162,8 @@ A user who is active is not interrupted. A user whose session has ended is told 
 ### Out of Scope
 
 - Sign-in for the driver client or anything else without a browser (left to the delivery feature)
-- Sign-in and HTTPS in Kubernetes (Minikube). This feature covers Docker Compose only; Kubernetes follows with [issue #86](https://github.com/sagar-pandit/methy-app/issues/86)
-- Password reset, email confirmation and other email (Methy cannot send email yet)
+- Sign-in and HTTPS in Kubernetes (Minikube). This feature covers Docker Compose only; Kubernetes follows with [issue #86](https://github.com/sagar-pandit/methi-app/issues/86)
+- Password reset, email confirmation and other email (Methi cannot send email yet)
 - Sign-in with Google or other outside providers, and two-step verification
 - Editing a profile, saved addresses and deleting an account
 - Screens for managing accounts and roles (administrators use the identity tool's own console)
@@ -177,7 +177,7 @@ A user who is active is not interrupted. A user whose session has ended is told 
 - **SC-001**: A user with an account can sign in and be back on their page in under 30 seconds
 - **SC-002**: A new visitor can create an account and be signed in in under 2 minutes
 - **SC-003**: 100% of the combinations of role (including not signed in) and protected area or request give the result in FR-012
-- **SC-004**: After signing in, browser storage and page scripts hold no proof of identity that Methy's services accept
+- **SC-004**: After signing in, browser storage and page scripts hold no proof of identity that Methi's services accept
 - **SC-005**: No page or request from a user is answered with content over plain HTTP
 - **SC-006**: On the local environment, the sign-in check adds no noticeable delay: 95% of protected pages show their content within 1 second
 - **SC-007**: Restaurant and menu browsing passes all its existing tests unchanged in behaviour
@@ -186,8 +186,8 @@ A user who is active is not interrupted. A user whose session has ended is told 
 ## Assumptions
 
 - **Approved design**: `docs/architecture/target-architecture.md`, ADR-002 and `docs/architecture/flows/01-sign-in.md` apply. If they conflict with this spec, the design wins.
-- **Accounts**: the identity provider named in ADR-002 holds accounts, passwords and roles. Methy keeps no user database of its own.
-- **Email addresses**: they are not confirmed, which is acceptable only because Methy runs locally with no real users.
+- **Accounts**: the identity provider named in ADR-002 holds accounts, passwords and roles. Methi keeps no user database of its own.
+- **Email addresses**: they are not confirmed, which is acceptable only because Methi runs locally with no real users.
 - **Account discovery**: sign-in does not reveal whether an account exists, but registration does, because it cannot create a second account for the same email address. Hiding that needs email, so it is accepted for now.
 - **Time limits**: 30 minutes idle and 10 hours in total are the identity provider's usual defaults.
 - **Staff, drivers and admins**: they do not register themselves. Their accounts are sample accounts or are created by an admin.

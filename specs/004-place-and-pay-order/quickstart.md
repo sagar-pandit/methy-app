@@ -7,8 +7,8 @@
 docker compose --project-directory infra/docker up -d --build --wait
 ```
 
-If you have run Methy before, the new databases are created by `sql-init` on the next start. Open
-<https://localhost:5001>. Accounts: `customer@methy.local` and `admin@methy.local`, with the password
+If you have run Methi before, the new databases are created by `sql-init` on the next start. Open
+<https://localhost:5001>. Accounts: `customer@methi.local` and `admin@methi.local`, with the password
 in `infra/docker/.env` (`SAMPLE_USER_PASSWORD`).
 
 ## Check by hand
@@ -25,7 +25,7 @@ in `infra/docker/.env` (`SAMPLE_USER_PASSWORD`).
 
 ## Change a price as an administrator
 
-Sign in as `admin@methy.local`, then in the browser console:
+Sign in as `admin@methi.local`, then in the browser console:
 
 ```js
 const token = document.cookie.match(/XSRF-TOKEN=([^;]+)/)[1];
@@ -43,26 +43,26 @@ A customer who has the old price on screen is refused and shown both prices.
 ```powershell
 docker compose --project-directory infra/docker stop rabbitmq   # place an order: it is accepted
 docker compose --project-directory infra/docker start rabbitmq  # it is then processed
-docker compose --project-directory infra/docker stop methy-payment
-docker compose --project-directory infra/docker start methy-payment
+docker compose --project-directory infra/docker stop methi-payment
+docker compose --project-directory infra/docker start methi-payment
 ```
 
 Move dead letters back to their queue:
 
 ```powershell
-docker compose --project-directory infra/docker run --rm methy-ordering --replay-dead-letters
+docker compose --project-directory infra/docker run --rm methi-ordering --replay-dead-letters
 ```
 
 ## Automated checks
 
 ```powershell
-dotnet test backend/Methy.slnx                     # needs Docker for the integration tests
-cd frontend/methy-app; npm test -- --watch=false
-dotnet test e2e/Methy.E2E.csproj                   # needs the whole local stack and the dev server
+dotnet test backend/Methi.slnx                     # needs Docker for the integration tests
+cd frontend/methi-app; npm test -- --watch=false
+dotnet test e2e/Methi.E2E.csproj                   # needs the whole local stack and the dev server
 ```
 
 Start the stack for the end-to-end tests with `$env:RateLimit__PermitLimit = 1000000`, and the dev
-server with `npm --prefix frontend/methy-app start`.
+server with `npm --prefix frontend/methi-app start`.
 
 ## Results
 

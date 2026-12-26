@@ -1,9 +1,9 @@
 openapi: "3.0.3"
 info:
-  title: Methy Delivery Service
+  title: Methi Delivery Service
   description: |
     Manages delivery assignments, real-time driver tracking, and delivery status
-    updates for the Methy platform. Integrates with the Order Service via RabbitMQ events.
+    updates for the Methi platform. Integrates with the Order Service via RabbitMQ events.
     Full API contract will be defined in Phase 7 (Delivery Tracking).
   version: "0.1.0"
   contact:

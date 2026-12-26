@@ -21,7 +21,7 @@
 
 ### User Story 1 - Browse the restaurant list (Priority: P1)
 
-A visitor opens Methy without signing in and sees which restaurants exist and which are open now. They move through the list page by page.
+A visitor opens Methi without signing in and sees which restaurants exist and which are open now. They move through the list page by page.
 
 **Why this priority**: It is the entry point to the product. Every later customer journey starts here.
 

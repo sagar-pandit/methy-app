@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 /// <summary>
 /// Creating an account (spec.md, Story 2). Needs the local stack: docker compose up.
@@ -49,7 +49,7 @@ public class RegistrationTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{Gateway}/restaurants");
 
-        await RegisterAsync(page, "customer@methy.local", Password);
+        await RegisterAsync(page, "customer@methi.local", Password);
 
         await Expect(page.GetByText("This email is already associated with an existing account.")).ToBeVisibleAsync();
         await page.GetByRole(AriaRole.Link, new() { Name = "Back to Login" }).ClickAsync();
@@ -68,7 +68,7 @@ public class RegistrationTests : IAsyncLifetime
         Assert.StartsWith(LocalStack.Keycloak, page.Url);
     }
 
-    private static string NewEmail() => $"new-{Guid.NewGuid():N}@methy.local";
+    private static string NewEmail() => $"new-{Guid.NewGuid():N}@methi.local";
 
     private static async Task RegisterAsync(IPage page, string email, string password)
     {

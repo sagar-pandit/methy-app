@@ -1,4 +1,4 @@
-# Contributing to Methy
+# Contributing to Methi
 
 Thank you for contributing! This guide covers everything you need to get started.
 
@@ -59,21 +59,21 @@ Before opening a PR, all of the following must pass:
 npm run format:check                                     # Fix with: npm run format
 
 # Backend
-dotnet build backend/Methy.slnx                          # Zero errors, zero warnings
-dotnet test backend/Methy.slnx                           # All tests pass; needs Docker running
-dotnet format backend/Methy.slnx --verify-no-changes     # No formatting issues
-dotnet format e2e/Methy.E2E.csproj --verify-no-changes
+dotnet build backend/Methi.slnx                          # Zero errors, zero warnings
+dotnet test backend/Methi.slnx                           # All tests pass; needs Docker running
+dotnet format backend/Methi.slnx --verify-no-changes     # No formatting issues
+dotnet format e2e/Methi.E2E.csproj --verify-no-changes
 
 # Frontend
-npm --prefix frontend/methy-app run build                # Builds without errors
-npm --prefix frontend/methy-app run lint                 # ESLint passes
-npm --prefix frontend/methy-app test -- --watch=false --coverage   # Tests pass, at least 70% line coverage
+npm --prefix frontend/methi-app run build                # Builds without errors
+npm --prefix frontend/methi-app run lint                 # ESLint passes
+npm --prefix frontend/methi-app test -- --watch=false --coverage   # Tests pass, at least 70% line coverage
 
 # End-to-end and accessibility (start the stack with a raised request limit, then the frontend)
 $env:RateLimit__PermitLimit = 1000000
 docker compose --project-directory infra/docker up -d --build --wait
-npm --prefix frontend/methy-app start                     # In a second terminal
-dotnet test e2e/Methy.E2E.csproj
+npm --prefix frontend/methi-app start                     # In a second terminal
+dotnet test e2e/Methi.E2E.csproj
 
 # GitHub Actions workflows
 docker run --rm -v "${PWD}:/repo" -w /repo rhysd/actionlint:1.7.12   # No workflow errors
@@ -91,7 +91,7 @@ docker run --rm -v "${PWD}:/repo" -w /repo ghcr.io/yannh/kubeconform:v0.8.0 -str
 The integration tests start their own containers (SQL Server and RabbitMQ for the services, Keycloak and
 Redis for the gateway), so they need Docker but not the local stack. CI does not run the end-to-end tests.
 
-After changing `infra/docker/keycloak/methy-realm.json`, run `./scripts/reset.ps1`: Keycloak imports the
+After changing `infra/docker/keycloak/methi-realm.json`, run `./scripts/reset.ps1`: Keycloak imports the
 realm only when it does not exist yet. Never commit `infra/docker/.env` or `infra/docker/certs/`.
 
 CI runs these checks on every pull request. It also fails if backend line coverage, across all test

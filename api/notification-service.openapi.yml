@@ -1,8 +1,8 @@
 openapi: '3.0.3'
 info:
-  title: Methy Notification Service
+  title: Methi Notification Service
   description: |
-    Sends and manages notifications for the Methy platform: order confirmations,
+    Sends and manages notifications for the Methi platform: order confirmations,
     delivery status updates, and promotional messages via email and push.
     Full API contract will be defined in Phase 6 (Notifications).
   version: '0.1.0'

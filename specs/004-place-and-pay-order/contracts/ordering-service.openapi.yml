@@ -1,6 +1,6 @@
 openapi: '3.0.3'
 info:
-  title: Methy Ordering Service
+  title: Methi Ordering Service
   description: |
     Baskets and orders. Every request needs an access token with the customer role, and each customer
     sees only their own data. The gateway adds the token and checks request forgery.

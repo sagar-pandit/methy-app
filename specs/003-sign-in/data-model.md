@@ -1,6 +1,6 @@
 # Data Model: Sign In
 
-Methy adds no tables of its own. Accounts are in Keycloak and sessions are in Redis.
+Methi adds no tables of its own. Accounts are in Keycloak and sessions are in Redis.
 
 ## Account (held by Keycloak)
 
@@ -23,7 +23,7 @@ Methy adds no tables of its own. Accounts are in Keycloak and sessions are in Re
 | `driver`           | Sample data or the Keycloak console     |
 | `admin`            | Sample data or the Keycloak console     |
 
-`admin` is a role inside Methy. It does not give access to the Keycloak console, which has its own bootstrap account.
+`admin` is a role inside Methi. It does not give access to the Keycloak console, which has its own bootstrap account.
 
 ## Sample accounts
 
@@ -31,11 +31,11 @@ All use the password in `SAMPLE_USER_PASSWORD`.
 
 | Email                  | Roles                |
 | ---------------------- | -------------------- |
-| `customer@methy.local` | customer             |
-| `staff@methy.local`    | restaurant-staff     |
-| `driver@methy.local`   | driver               |
-| `admin@methy.local`    | admin                |
-| `multi@methy.local`    | customer, driver     |
+| `customer@methi.local` | customer             |
+| `staff@methi.local`    | restaurant-staff     |
+| `driver@methi.local`   | driver               |
+| `admin@methi.local`    | admin                |
+| `multi@methi.local`    | customer, driver     |
 
 ## Session (Redis, one per signed-in browser)
 
@@ -65,8 +65,8 @@ Closing the browser drops the cookie. The entry in Redis then expires by itself.
 
 | Cookie                 | Readable by scripts | Settings                       | Holds                   |
 | ---------------------- | ------------------- | ------------------------------ | ----------------------- |
-| `__Host-methy-session` | No                  | Secure, SameSite=Lax, no expiry | Encrypted session key   |
-| `__Host-methy-csrf`    | No                  | Secure, SameSite=Strict        | Antiforgery secret      |
+| `__Host-methi-session` | No                  | Secure, SameSite=Lax, no expiry | Encrypted session key   |
+| `__Host-methi-csrf`    | No                  | Secure, SameSite=Strict        | Antiforgery secret      |
 | `XSRF-TOKEN`           | Yes                 | Secure, SameSite=Strict        | Antiforgery request token |
 
 The handler's own short-lived cookies for the redirect to Keycloak and back are left at their defaults.
@@ -75,8 +75,8 @@ The handler's own short-lived cookies for the redirect to Keycloak and back are 
 
 | Claim            | Value                                 |
 | ---------------- | ------------------------------------- |
-| `iss`            | `https://localhost:8443/realms/methy` |
-| `aud`            | includes `methy-api`                  |
+| `iss`            | `https://localhost:8443/realms/methi` |
+| `aud`            | includes `methi-api`                  |
 | `sub`            | account id                            |
 | `name`, `email`  | from the account                      |
 | `roles`          | array of role names                   |

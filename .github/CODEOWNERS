@@ -13,13 +13,13 @@
 # Backend services
 
 /backend/ @sagar-pandit
-/backend/src/Methy.Gateway/ @sagar-pandit
-/backend/src/Methy.Services.Ordering/ @sagar-pandit
-/backend/src/Methy.Services.Payment/ @sagar-pandit
-/backend/src/Methy.Services.Catalog/ @sagar-pandit
-/backend/src/Methy.Services.Notification/ @sagar-pandit
-/backend/src/Methy.Services.Delivery/ @sagar-pandit
-/backend/src/Methy.Shared/ @sagar-pandit
+/backend/src/Methi.Gateway/ @sagar-pandit
+/backend/src/Methi.Services.Ordering/ @sagar-pandit
+/backend/src/Methi.Services.Payment/ @sagar-pandit
+/backend/src/Methi.Services.Catalog/ @sagar-pandit
+/backend/src/Methi.Services.Notification/ @sagar-pandit
+/backend/src/Methi.Services.Delivery/ @sagar-pandit
+/backend/src/Methi.Shared/ @sagar-pandit
 
 # Frontend
 

@@ -1,15 +1,15 @@
-# Kubernetes Services — Methy Microservices
+# Kubernetes Services — Methi Microservices
 # ClusterIP for internal communication; ports match container 8080.
 
 ---
 apiVersion: v1
 kind: Service
 metadata:
-  name: methy-gateway
-  namespace: methy
+  name: methi-gateway
+  namespace: methi
 spec:
   selector:
-    app: methy-gateway
+    app: methi-gateway
   ports:
     - protocol: TCP
       port: 80
@@ -19,11 +19,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: methy-catalog
-  namespace: methy
+  name: methi-catalog
+  namespace: methi
 spec:
   selector:
-    app: methy-catalog
+    app: methi-catalog
   ports:
     - protocol: TCP
       port: 80
@@ -33,11 +33,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: methy-ordering
-  namespace: methy
+  name: methi-ordering
+  namespace: methi
 spec:
   selector:
-    app: methy-ordering
+    app: methi-ordering
   ports:
     - protocol: TCP
       port: 80
@@ -47,11 +47,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: methy-payment
-  namespace: methy
+  name: methi-payment
+  namespace: methi
 spec:
   selector:
-    app: methy-payment
+    app: methi-payment
   ports:
     - protocol: TCP
       port: 80
@@ -61,11 +61,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: methy-notification
-  namespace: methy
+  name: methi-notification
+  namespace: methi
 spec:
   selector:
-    app: methy-notification
+    app: methi-notification
   ports:
     - protocol: TCP
       port: 80
@@ -75,11 +75,11 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: methy-delivery
-  namespace: methy
+  name: methi-delivery
+  namespace: methi
 spec:
   selector:
-    app: methy-delivery
+    app: methi-delivery
   ports:
     - protocol: TCP
       port: 80

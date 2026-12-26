@@ -1,6 +1,6 @@
 # API Contracts
 
-This directory contains OpenAPI 3.0 specifications for all Methy platform microservices, and the AsyncAPI
+This directory contains OpenAPI 3.0 specifications for all Methi platform microservices, and the AsyncAPI
 specification of the messages between them.
 
 ## Files

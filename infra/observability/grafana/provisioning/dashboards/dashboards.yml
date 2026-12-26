@@ -1,9 +1,9 @@
 apiVersion: 1
 
 providers:
-  - name: Methy Dashboards
+  - name: Methi Dashboards
     orgId: 1
-    folder: Methy
+    folder: Methi
     type: file
     disableDeletion: false
     updateIntervalSeconds: 30

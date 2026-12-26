@@ -38,8 +38,8 @@ jobs:
       - name: Check C# formatting
         if: always()
         run: |
-          dotnet format backend/Methy.slnx --verify-no-changes
-          dotnet format e2e/Methy.E2E.csproj --verify-no-changes
+          dotnet format backend/Methi.slnx --verify-no-changes
+          dotnet format e2e/Methi.E2E.csproj --verify-no-changes
 
   workflow-lint:
     name: Workflow Lint
@@ -76,10 +76,10 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore backend/Methy.slnx
+        run: dotnet restore backend/Methi.slnx
 
       - name: Build
-        run: dotnet build backend/Methy.slnx --no-restore -c Release
+        run: dotnet build backend/Methi.slnx --no-restore -c Release
 
   dotnet-test:
     name: .NET Test
@@ -95,14 +95,14 @@ jobs:
           global-json-file: global.json
 
       - name: Restore
-        run: dotnet restore backend/Methy.slnx
+        run: dotnet restore backend/Methi.slnx
 
       - name: Build
-        run: dotnet build backend/Methy.slnx --no-restore -c Release
+        run: dotnet build backend/Methi.slnx --no-restore -c Release
 
       - name: Test
         run: >
-          dotnet test backend/Methy.slnx
+          dotnet test backend/Methi.slnx
           --no-build -c Release
           --settings backend/coverage.runsettings
           --collect:"XPlat Code Coverage"
@@ -143,7 +143,7 @@ jobs:
 
       # Build only: running the E2E tests needs the whole local stack.
       - name: Build
-        run: dotnet build e2e/Methy.E2E.csproj -c Release
+        run: dotnet build e2e/Methi.E2E.csproj -c Release
 
   accessibility:
     name: Accessibility
@@ -162,10 +162,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: frontend/methy-app/package-lock.json
+          cache-dependency-path: frontend/methi-app/package-lock.json
 
       - name: Build the tests
-        run: dotnet build e2e/Methy.E2E.csproj -c Release
+        run: dotnet build e2e/Methi.E2E.csproj -c Release
 
       - name: Install the browser
         run: pwsh e2e/bin/Release/net10.0/playwright.ps1 install --with-deps --only-shell chromium
@@ -180,7 +180,7 @@ jobs:
         run: docker compose --project-directory infra/docker up -d --wait keycloak
 
       - name: Start the frontend
-        working-directory: frontend/methy-app
+        working-directory: frontend/methi-app
         run: |
           npm ci --ignore-scripts
           npm start &
@@ -188,7 +188,7 @@ jobs:
 
       - name: Test
         run: >
-          dotnet test e2e/Methy.E2E.csproj
+          dotnet test e2e/Methi.E2E.csproj
           --no-build -c Release
           --filter "FullyQualifiedName~AccessibilityTests"
 
@@ -204,15 +204,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: frontend/methy-app/package-lock.json
+          cache-dependency-path: frontend/methi-app/package-lock.json
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
-        working-directory: frontend/methy-app
+        working-directory: frontend/methi-app
 
       - name: Build
         run: npm run build -- --configuration production
-        working-directory: frontend/methy-app
+        working-directory: frontend/methi-app
 
   angular-test:
     name: Angular Test
@@ -226,15 +226,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: frontend/methy-app/package-lock.json
+          cache-dependency-path: frontend/methi-app/package-lock.json
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
-        working-directory: frontend/methy-app
+        working-directory: frontend/methi-app
 
       - name: Test
         run: npm test -- --watch=false --coverage
-        working-directory: frontend/methy-app
+        working-directory: frontend/methi-app
 
   angular-lint:
     name: Angular Lint
@@ -248,15 +248,15 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: frontend/methy-app/package-lock.json
+          cache-dependency-path: frontend/methi-app/package-lock.json
 
       - name: Install dependencies
         run: npm ci --ignore-scripts
-        working-directory: frontend/methy-app
+        working-directory: frontend/methi-app
 
       - name: Lint
         run: npm run lint
-        working-directory: frontend/methy-app
+        working-directory: frontend/methi-app
 
   kubernetes-lint:
     name: Kubernetes Lint

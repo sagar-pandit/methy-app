@@ -1,4 +1,4 @@
-# Kubernetes Deployments — Methy Microservices
+# Kubernetes Deployments — Methi Microservices
 # One Deployment per service; adjust replica counts for production.
 # Images are pulled from the registry defined per service.
 
@@ -6,25 +6,25 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: methy-gateway
-  namespace: methy
+  name: methi-gateway
+  namespace: methi
   labels:
-    app: methy-gateway
+    app: methi-gateway
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: methy-gateway
+      app: methi-gateway
   template:
     metadata:
       labels:
-        app: methy-gateway
+        app: methi-gateway
     spec:
       # The services never call the Kubernetes API, so they get no token for it.
       automountServiceAccountToken: false
       containers:
-        - name: methy-gateway
-          image: methy-gateway:latest
+        - name: methi-gateway
+          image: methi-gateway:latest
           ports:
             - containerPort: 8080
           resources:
@@ -54,25 +54,25 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: methy-catalog
-  namespace: methy
+  name: methi-catalog
+  namespace: methi
   labels:
-    app: methy-catalog
+    app: methi-catalog
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: methy-catalog
+      app: methi-catalog
   template:
     metadata:
       labels:
-        app: methy-catalog
+        app: methi-catalog
     spec:
       # The services never call the Kubernetes API, so they get no token for it.
       automountServiceAccountToken: false
       containers:
-        - name: methy-catalog
-          image: methy-catalog:latest
+        - name: methi-catalog
+          image: methi-catalog:latest
           ports:
             - containerPort: 8080
           resources:
@@ -102,25 +102,25 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: methy-ordering
-  namespace: methy
+  name: methi-ordering
+  namespace: methi
   labels:
-    app: methy-ordering
+    app: methi-ordering
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: methy-ordering
+      app: methi-ordering
   template:
     metadata:
       labels:
-        app: methy-ordering
+        app: methi-ordering
     spec:
       # The services never call the Kubernetes API, so they get no token for it.
       automountServiceAccountToken: false
       containers:
-        - name: methy-ordering
-          image: methy-ordering:latest
+        - name: methi-ordering
+          image: methi-ordering:latest
           ports:
             - containerPort: 8080
           resources:
@@ -150,25 +150,25 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: methy-payment
-  namespace: methy
+  name: methi-payment
+  namespace: methi
   labels:
-    app: methy-payment
+    app: methi-payment
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: methy-payment
+      app: methi-payment
   template:
     metadata:
       labels:
-        app: methy-payment
+        app: methi-payment
     spec:
       # The services never call the Kubernetes API, so they get no token for it.
       automountServiceAccountToken: false
       containers:
-        - name: methy-payment
-          image: methy-payment:latest
+        - name: methi-payment
+          image: methi-payment:latest
           ports:
             - containerPort: 8080
           resources:
@@ -198,25 +198,25 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: methy-notification
-  namespace: methy
+  name: methi-notification
+  namespace: methi
   labels:
-    app: methy-notification
+    app: methi-notification
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: methy-notification
+      app: methi-notification
   template:
     metadata:
       labels:
-        app: methy-notification
+        app: methi-notification
     spec:
       # The services never call the Kubernetes API, so they get no token for it.
       automountServiceAccountToken: false
       containers:
-        - name: methy-notification
-          image: methy-notification:latest
+        - name: methi-notification
+          image: methi-notification:latest
           ports:
             - containerPort: 8080
           resources:
@@ -246,25 +246,25 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: methy-delivery
-  namespace: methy
+  name: methi-delivery
+  namespace: methi
   labels:
-    app: methy-delivery
+    app: methi-delivery
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: methy-delivery
+      app: methi-delivery
   template:
     metadata:
       labels:
-        app: methy-delivery
+        app: methi-delivery
     spec:
       # The services never call the Kubernetes API, so they get no token for it.
       automountServiceAccountToken: false
       containers:
-        - name: methy-delivery
-          image: methy-delivery:latest
+        - name: methi-delivery
+          image: methi-delivery:latest
           ports:
             - containerPort: 8080
           resources:

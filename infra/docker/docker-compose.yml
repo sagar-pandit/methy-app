@@ -14,7 +14,7 @@ x-app-healthcheck: &app-healthcheck
   start_period: 20s
 
 networks:
-  methy-network:
+  methi-network:
     driver: bridge
 
 volumes:
@@ -33,7 +33,7 @@ services:
       # Set SQL_HOST_PORT in .env if another SQL Server already uses 1433.
       - '127.0.0.1:${SQL_HOST_PORT:-1433}:1433'
     networks:
-      - methy-network
+      - methi-network
     volumes:
       - sql-data:/var/opt/mssql
     healthcheck:
@@ -63,7 +63,7 @@ services:
       sql-server:
         condition: service_healthy
     networks:
-      - methy-network
+      - methi-network
     volumes:
       - ./sql/init.sql:/init.sql:ro
     entrypoint: ['/bin/bash', '-c']
@@ -90,16 +90,16 @@ services:
   catalog-migrate:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Catalog/Dockerfile
+      dockerfile: src/Methi.Services.Catalog/Dockerfile
       target: migrate
-    image: methy-catalog-migrate:local
+    image: methi-catalog-migrate:local
     depends_on:
       sql-init:
         condition: service_completed_successfully
     networks:
-      - methy-network
+      - methi-network
     environment:
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_catalog;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_catalog;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
     restart: 'no'
 
   catalog-seed:
@@ -109,14 +109,14 @@ services:
       catalog-migrate:
         condition: service_completed_successfully
     networks:
-      - methy-network
+      - methi-network
     volumes:
       - ./sql/catalog-sample-data.sql:/catalog-sample-data.sql:ro
     entrypoint: ['/bin/bash', '-c']
     command:
       - |
         set -e
-        /opt/mssql-tools18/bin/sqlcmd -b -S sql-server -U sa -P "$${SA_PASSWORD}" -C -d methy_catalog -i /catalog-sample-data.sql
+        /opt/mssql-tools18/bin/sqlcmd -b -S sql-server -U sa -P "$${SA_PASSWORD}" -C -d methi_catalog -i /catalog-sample-data.sql
         echo "Sample data loaded."
     environment:
       SA_PASSWORD: '${SA_PASSWORD:-YourStrong!Passw0rd}'
@@ -127,46 +127,46 @@ services:
   catalog-republish:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Catalog/Dockerfile
-    image: methy-catalog:local
+      dockerfile: src/Methi.Services.Catalog/Dockerfile
+    image: methi-catalog:local
     command: ['--republish']
     depends_on:
       catalog-seed:
         condition: service_completed_successfully
     networks:
-      - methy-network
+      - methi-network
     environment:
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_catalog;User Id=methy_catalog;Password=${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_catalog;User Id=methi_catalog;Password=${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd};TrustServerCertificate=true'
     restart: 'no'
 
   ordering-migrate:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Ordering/Dockerfile
+      dockerfile: src/Methi.Services.Ordering/Dockerfile
       target: migrate
-    image: methy-ordering-migrate:local
+    image: methi-ordering-migrate:local
     depends_on:
       sql-init:
         condition: service_completed_successfully
     networks:
-      - methy-network
+      - methi-network
     environment:
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_ordering;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_ordering;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
     restart: 'no'
 
   payment-migrate:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Payment/Dockerfile
+      dockerfile: src/Methi.Services.Payment/Dockerfile
       target: migrate
-    image: methy-payment-migrate:local
+    image: methi-payment-migrate:local
     depends_on:
       sql-init:
         condition: service_completed_successfully
     networks:
-      - methy-network
+      - methi-network
     environment:
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_payment;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_payment;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
     restart: 'no'
 
   rabbitmq:
@@ -174,12 +174,12 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: '${RABBITMQ_DEFAULT_USER:-guest}'
       RABBITMQ_DEFAULT_PASS: '${RABBITMQ_DEFAULT_PASS:-guest}'
-      RABBITMQ_DEFAULT_VHOST: methy
+      RABBITMQ_DEFAULT_VHOST: methi
     ports:
       - '127.0.0.1:5672:5672'
       - '127.0.0.1:15672:15672'
     networks:
-      - methy-network
+      - methi-network
     healthcheck:
       # As the rabbitmq user: run as root before the server is up, this check creates a cookie file
       # that the server cannot read, and RabbitMQ then fails to start.
@@ -196,7 +196,7 @@ services:
       rabbitmq:
         condition: service_healthy
     networks:
-      - methy-network
+      - methi-network
     volumes:
       - ./rabbitmq/definitions.json:/definitions.json:ro
     entrypoint: ['rabbitmqadmin']
@@ -215,8 +215,8 @@ services:
     command: ['start-dev', '--import-realm']
     environment:
       KC_DB: mssql
-      KC_DB_URL: 'jdbc:sqlserver://sql-server:1433;databaseName=methy_keycloak;trustServerCertificate=true'
-      KC_DB_USERNAME: methy_keycloak
+      KC_DB_URL: 'jdbc:sqlserver://sql-server:1433;databaseName=methi_keycloak;trustServerCertificate=true'
+      KC_DB_USERNAME: methi_keycloak
       KC_DB_PASSWORD: '${KEYCLOAK_DB_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
       KC_BOOTSTRAP_ADMIN_USERNAME: admin
       KC_BOOTSTRAP_ADMIN_PASSWORD: '${KEYCLOAK_ADMIN_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
@@ -234,9 +234,9 @@ services:
     ports:
       - '127.0.0.1:8443:8443'
     networks:
-      - methy-network
+      - methi-network
     volumes:
-      - ./keycloak/methy-realm.json:/opt/keycloak/data/import/methy-realm.json:ro
+      - ./keycloak/methi-realm.json:/opt/keycloak/data/import/methi-realm.json:ro
       - ./certs:/certs:ro
     healthcheck:
       # The image has no curl or wget. The management port is reachable inside the network only.
@@ -263,7 +263,7 @@ services:
     environment:
       SESSION_REDIS_PASSWORD: '${SESSION_REDIS_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
     networks:
-      - methy-network
+      - methi-network
     healthcheck:
       test:
         [
@@ -278,14 +278,14 @@ services:
 
   # ─── Microservices ─────────────────────────────────────────────────────────
 
-  methy-gateway:
+  methi-gateway:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Gateway/Dockerfile
+      dockerfile: src/Methi.Gateway/Dockerfile
       # The image also builds the Angular app.
       additional_contexts:
-        frontend: ../../frontend/methy-app
-    image: methy-gateway:local
+        frontend: ../../frontend/methi-app
+    image: methi-gateway:local
     ports:
       - '127.0.0.1:5001:8443'
       # Plain HTTP, which only redirects to 5001.
@@ -293,7 +293,7 @@ services:
     volumes:
       - ./certs:/certs:ro
     networks:
-      - methy-network
+      - methi-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       Kestrel__Endpoints__Https__Url: 'https://+:8443'
@@ -302,12 +302,12 @@ services:
       # Not published: health checks and metric scrapes use it inside the network.
       Kestrel__Endpoints__Http__Url: 'http://+:8080'
       Kestrel__Endpoints__Redirect__Url: 'http://+:8081'
-      SignIn__Authority: 'https://localhost:8443/realms/methy'
-      SignIn__MetadataAddress: 'http://keycloak:8080/realms/methy/.well-known/openid-configuration'
+      SignIn__Authority: 'https://localhost:8443/realms/methi'
+      SignIn__MetadataAddress: 'http://keycloak:8080/realms/methi/.well-known/openid-configuration'
       SignIn__ClientSecret: '${GATEWAY_CLIENT_SECRET:?run scripts/setup-sign-in.ps1 first}'
       ConnectionStrings__Sessions: 'redis-session:6379,password=${SESSION_REDIS_PASSWORD:?run scripts/setup-sign-in.ps1 first}'
-      ReverseProxy__Clusters__ordering__Destinations__primary__Address: 'http://methy-ordering:8080'
-      ReverseProxy__Clusters__catalog__Destinations__primary__Address: 'http://methy-catalog:8080'
+      ReverseProxy__Clusters__ordering__Destinations__primary__Address: 'http://methi-ordering:8080'
+      ReverseProxy__Clusters__catalog__Destinations__primary__Address: 'http://methi-catalog:8080'
       # Set this in the shell to raise the request limit, for example for a load test.
       RateLimit__PermitLimit:
       # Set these in the shell to check the session time limits without waiting, for example 00:00:30.
@@ -326,19 +326,19 @@ services:
       keycloak:
         condition: service_healthy
 
-  methy-catalog:
+  methi-catalog:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Catalog/Dockerfile
-    image: methy-catalog:local
+      dockerfile: src/Methi.Services.Catalog/Dockerfile
+    image: methi-catalog:local
     ports:
       - '127.0.0.1:5002:8080'
     networks:
-      - methy-network
+      - methi-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Jwt__Issuer: 'https://localhost:8443/realms/methy'
-      Jwt__MetadataAddress: 'http://keycloak:8080/realms/methy/.well-known/openid-configuration'
+      Jwt__Issuer: 'https://localhost:8443/realms/methi'
+      Jwt__MetadataAddress: 'http://keycloak:8080/realms/methi/.well-known/openid-configuration'
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
@@ -352,19 +352,19 @@ services:
       rabbitmq-init:
         condition: service_completed_successfully
 
-  methy-ordering:
+  methi-ordering:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Ordering/Dockerfile
-    image: methy-ordering:local
+      dockerfile: src/Methi.Services.Ordering/Dockerfile
+    image: methi-ordering:local
     ports:
       - '127.0.0.1:5003:8080'
     networks:
-      - methy-network
+      - methi-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
-      Jwt__Issuer: 'https://localhost:8443/realms/methy'
-      Jwt__MetadataAddress: 'http://keycloak:8080/realms/methy/.well-known/openid-configuration'
+      Jwt__Issuer: 'https://localhost:8443/realms/methi'
+      Jwt__MetadataAddress: 'http://keycloak:8080/realms/methi/.well-known/openid-configuration'
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: 'http://loki:3100/otlp/v1/logs'
     healthcheck: *app-healthcheck
@@ -374,15 +374,15 @@ services:
       rabbitmq-init:
         condition: service_completed_successfully
 
-  methy-payment:
+  methi-payment:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Payment/Dockerfile
-    image: methy-payment:local
+      dockerfile: src/Methi.Services.Payment/Dockerfile
+    image: methi-payment:local
     ports:
       - '127.0.0.1:5004:8080'
     networks:
-      - methy-network
+      - methi-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
@@ -394,15 +394,15 @@ services:
       rabbitmq-init:
         condition: service_completed_successfully
 
-  methy-notification:
+  methi-notification:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Notification/Dockerfile
-    image: methy-notification:local
+      dockerfile: src/Methi.Services.Notification/Dockerfile
+    image: methi-notification:local
     ports:
       - '127.0.0.1:5005:8080'
     networks:
-      - methy-network
+      - methi-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
@@ -414,15 +414,15 @@ services:
       rabbitmq-init:
         condition: service_completed_successfully
 
-  methy-delivery:
+  methi-delivery:
     build:
       context: ../../backend
-      dockerfile: src/Methy.Services.Delivery/Dockerfile
-    image: methy-delivery:local
+      dockerfile: src/Methi.Services.Delivery/Dockerfile
+    image: methi-delivery:local
     ports:
       - '127.0.0.1:5006:8080'
     networks:
-      - methy-network
+      - methi-network
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://jaeger:4317'
@@ -443,7 +443,7 @@ services:
     ports:
       - '127.0.0.1:9090:9090'
     networks:
-      - methy-network
+      - methi-network
     volumes:
       - ../../infra/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
 
@@ -454,7 +454,7 @@ services:
     ports:
       - '127.0.0.1:3000:3000'
     networks:
-      - methy-network
+      - methi-network
     volumes:
       - ../../infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
 
@@ -463,7 +463,7 @@ services:
     profiles:
       - observability
     networks:
-      - methy-network
+      - methi-network
 
   jaeger:
     image: jaegertracing/all-in-one:1.76.0
@@ -473,7 +473,7 @@ services:
       - '127.0.0.1:16686:16686'
       - '127.0.0.1:4317:4317'
     networks:
-      - methy-network
+      - methi-network
 
   # ─── Load test (profile: load) ─────────────────────────────────────────────
 
@@ -482,9 +482,9 @@ services:
     profiles:
       - load
     networks:
-      - methy-network
+      - methi-network
     environment:
-      BASE_URL: https://methy-gateway:8443
+      BASE_URL: https://methi-gateway:8443
     volumes:
       - ../../load:/scripts:ro
     command: run /scripts/gateway.js

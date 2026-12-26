@@ -6,9 +6,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-gateway",
-      "program": "${workspaceFolder}/backend/src/Methy.Gateway/bin/Debug/net10.0/Methy.Gateway.dll",
+      "program": "${workspaceFolder}/backend/src/Methi.Gateway/bin/Debug/net10.0/Methi.Gateway.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Gateway",
+      "cwd": "${workspaceFolder}/backend/src/Methi.Gateway",
       "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -20,9 +20,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-catalog",
-      "program": "${workspaceFolder}/backend/src/Methy.Services.Catalog/bin/Debug/net10.0/Methy.Services.Catalog.dll",
+      "program": "${workspaceFolder}/backend/src/Methi.Services.Catalog/bin/Debug/net10.0/Methi.Services.Catalog.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Catalog",
+      "cwd": "${workspaceFolder}/backend/src/Methi.Services.Catalog",
       "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -34,9 +34,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-ordering",
-      "program": "${workspaceFolder}/backend/src/Methy.Services.Ordering/bin/Debug/net10.0/Methy.Services.Ordering.dll",
+      "program": "${workspaceFolder}/backend/src/Methi.Services.Ordering/bin/Debug/net10.0/Methi.Services.Ordering.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Ordering",
+      "cwd": "${workspaceFolder}/backend/src/Methi.Services.Ordering",
       "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -48,9 +48,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-payment",
-      "program": "${workspaceFolder}/backend/src/Methy.Services.Payment/bin/Debug/net10.0/Methy.Services.Payment.dll",
+      "program": "${workspaceFolder}/backend/src/Methi.Services.Payment/bin/Debug/net10.0/Methi.Services.Payment.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Payment",
+      "cwd": "${workspaceFolder}/backend/src/Methi.Services.Payment",
       "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -62,9 +62,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-notification",
-      "program": "${workspaceFolder}/backend/src/Methy.Services.Notification/bin/Debug/net10.0/Methy.Services.Notification.dll",
+      "program": "${workspaceFolder}/backend/src/Methi.Services.Notification/bin/Debug/net10.0/Methi.Services.Notification.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Notification",
+      "cwd": "${workspaceFolder}/backend/src/Methi.Services.Notification",
       "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -76,9 +76,9 @@
       "type": "coreclr",
       "request": "launch",
       "preLaunchTask": "build-delivery",
-      "program": "${workspaceFolder}/backend/src/Methy.Services.Delivery/bin/Debug/net10.0/Methy.Services.Delivery.dll",
+      "program": "${workspaceFolder}/backend/src/Methi.Services.Delivery/bin/Debug/net10.0/Methi.Services.Delivery.dll",
       "args": [],
-      "cwd": "${workspaceFolder}/backend/src/Methy.Services.Delivery",
+      "cwd": "${workspaceFolder}/backend/src/Methi.Services.Delivery",
       "stopAtEntry": false,
       "env": {
         "ASPNETCORE_ENVIRONMENT": "Development",
@@ -90,7 +90,7 @@
       "type": "chrome",
       "request": "launch",
       "url": "https://localhost:4200",
-      "webRoot": "${workspaceFolder}/frontend/methy-app/src"
+      "webRoot": "${workspaceFolder}/frontend/methi-app/src"
     }
   ]
 }

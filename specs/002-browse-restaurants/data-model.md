@@ -1,6 +1,6 @@
 # Data Model: Browse Restaurants and Menus
 
-Database `methy_catalog`, owned by Catalog. Nothing in this feature changes the data after it is loaded. The reasons are in [research.md](./research.md).
+Database `methi_catalog`, owned by Catalog. Nothing in this feature changes the data after it is loaded. The reasons are in [research.md](./research.md).
 
 ```mermaid
 erDiagram

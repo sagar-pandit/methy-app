@@ -16,8 +16,8 @@ Closes #<!-- issue number -->
 
 ## Checklist
 
-- [ ] Code builds without errors (`dotnet build backend/Methy.slnx`)
-- [ ] All tests pass (`dotnet test backend/Methy.slnx`)
+- [ ] Code builds without errors (`dotnet build backend/Methi.slnx`)
+- [ ] All tests pass (`dotnet test backend/Methi.slnx`)
 - [ ] Frontend builds (`ng build --configuration production`)
 - [ ] Frontend tests pass (`ng test`)
 - [ ] Linting passes (`ng lint`)

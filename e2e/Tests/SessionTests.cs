@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 /// <summary>
 /// Noticing that a session has ended (spec.md, Story 4). Needs the local stack: docker compose up.
@@ -10,7 +10,7 @@ namespace Methy.E2E.Tests;
 /// </summary>
 public class SessionTests : IAsyncLifetime
 {
-    private const string Customer = "customer@methy.local";
+    private const string Customer = "customer@methi.local";
     private const string Gateway = LocalStack.Gateway;
 
     private IPlaywright _playwright = null!;
@@ -36,7 +36,7 @@ public class SessionTests : IAsyncLifetime
         await page.GotoAsync($"{Gateway}/restaurants");
         await LocalStack.SignInFromTheHeaderAsync(page, Customer);
         // To the gateway, a browser without its cookie is one whose session has ended.
-        await page.Context.ClearCookiesAsync(new() { Name = "__Host-methy-session" });
+        await page.Context.ClearCookiesAsync(new() { Name = "__Host-methi-session" });
 
         await page.GetByRole(AriaRole.Link, new() { Name = "Asha Rao" }).ClickAsync();
         // Keycloak still knows who this is, so it asks for the password only. It does ask.

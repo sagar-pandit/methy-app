@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 /// <summary>
 /// Signing in and out (spec.md, Story 1). Needs the local stack: docker compose up.
@@ -10,7 +10,7 @@ namespace Methy.E2E.Tests;
 /// </summary>
 public class SignInTests : IAsyncLifetime
 {
-    private const string Customer = "customer@methy.local";
+    private const string Customer = "customer@methi.local";
     private const string Gateway = LocalStack.Gateway;
 
     private IPlaywright _playwright = null!;
@@ -48,7 +48,7 @@ public class SignInTests : IAsyncLifetime
         await page.GotoAsync($"{Gateway}/restaurants");
         await page.GetByRole(AriaRole.Button, new() { Name = "Sign in", Exact = true }).ClickAsync();
 
-        await LocalStack.FillSignInAsync(page, "nobody@methy.local", "Not-The-Password-1");
+        await LocalStack.FillSignInAsync(page, "nobody@methi.local", "Not-The-Password-1");
 
         await Expect(page.GetByText("Invalid username or password.")).ToBeVisibleAsync();
         Assert.StartsWith(LocalStack.Keycloak, page.Url);

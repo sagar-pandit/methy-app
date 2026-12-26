@@ -1,0 +1,189 @@
+{
+  "realm": "methi",
+  "displayName": "Methi",
+  "enabled": true,
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "editUsernameAllowed": false,
+  "verifyEmail": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "passwordPolicy": "length(12) and notEmail and notUsername",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 2160,
+  "ssoSessionMaxLifespan": 36000,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "bruteForceStrategy": "MULTIPLE",
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+  "quickLoginCheckMilliSeconds": 0,
+  "eventsEnabled": true,
+  "eventsListeners": ["jboss-logging"],
+  "adminEventsEnabled": true,
+  "roles": {
+    "realm": [
+      {
+        "name": "customer"
+      },
+      {
+        "name": "restaurant-staff"
+      },
+      {
+        "name": "driver"
+      },
+      {
+        "name": "admin"
+      },
+      {
+        "name": "default-roles-methi",
+        "composite": true,
+        "composites": {
+          "realm": ["customer"]
+        }
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-methi"
+  },
+  "scopeMappings": [
+    {
+      "client": "methi-gateway",
+      "roles": ["customer", "restaurant-staff", "driver", "admin"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "methi-gateway",
+      "name": "Methi",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${GATEWAY_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": ["https://localhost:5001/signin-oidc", "https://localhost:4200/signin-oidc"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://localhost:5001/signout-callback-oidc##https://localhost:4200/signout-callback-oidc"
+      },
+      "defaultClientScopes": ["basic", "profile", "email"],
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "methi-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "customer@methi.local",
+      "email": "customer@methi.local",
+      "firstName": "Asha",
+      "lastName": "Rao",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["customer"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "staff@methi.local",
+      "email": "staff@methi.local",
+      "firstName": "Vikram",
+      "lastName": "Nair",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["restaurant-staff"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "driver@methi.local",
+      "email": "driver@methi.local",
+      "firstName": "Farid",
+      "lastName": "Khan",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["driver"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "admin@methi.local",
+      "email": "admin@methi.local",
+      "firstName": "Meera",
+      "lastName": "Iyer",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["admin"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "multi@methi.local",
+      "email": "multi@methi.local",
+      "firstName": "Joseph",
+      "lastName": "Dsouza",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": ["customer", "driver"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${SAMPLE_USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

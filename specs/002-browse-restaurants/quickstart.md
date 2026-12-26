@@ -11,7 +11,7 @@ How to check that the finished feature works. Run every command from the reposit
 
 ```powershell
 docker compose --project-directory infra/docker --profile observability up --build -d
-npm --prefix frontend/methy-app start
+npm --prefix frontend/methi-app start
 ```
 
 The stack creates the Catalog database, runs the migrations and loads the sample data before Catalog starts.
@@ -19,9 +19,9 @@ The stack creates the Catalog database, runs the migrations and loads the sample
 ## Automated checks
 
 ```powershell
-dotnet test backend/Methy.slnx                                      # Integration tests need Docker
-npm --prefix frontend/methy-app test -- --watch=false --coverage
-dotnet test e2e/Methy.E2E.csproj                                    # Needs the stack and the app running
+dotnet test backend/Methi.slnx                                      # Integration tests need Docker
+npm --prefix frontend/methi-app test -- --watch=false --coverage
+dotnet test e2e/Methi.E2E.csproj                                    # Needs the stack and the app running
 ```
 
 All pass, and line coverage is at least 70% for the backend and the frontend.
@@ -36,7 +36,7 @@ All pass, and line coverage is at least 70% for the backend and the frontend.
 | 4 | Open `/restaurants/00000000-0000-0000-0000-000000000000` | Not found, with a link to the list | Story 3 |
 | 5 | Open `/restaurants?page=999` | Empty page, with a way back to the first page | Edge case |
 | 6 | Run the request limit check below, then refresh the list | "Too many requests", then the list appears by itself within a minute | Story 3 |
-| 7 | Run `docker compose --project-directory infra/docker stop methy-catalog`, then refresh | A plain error with "Try again" | Story 3 |
+| 7 | Run `docker compose --project-directory infra/docker stop methi-catalog`, then refresh | A plain error with "Try again" | Story 3 |
 | 8 | Run the same command with `start` instead of `stop`, wait until it is healthy, then select "Try again" | The list appears without reloading the app | Story 3 |
 
 ### Request limit
@@ -59,7 +59,7 @@ The list still shows 50 restaurants.
 
 ```powershell
 $query = "SELECT HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'SELECT'), HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'INSERT')"
-docker compose --project-directory infra/docker exec sql-server /opt/mssql-tools18/bin/sqlcmd -S localhost -U methy_catalog -P "<CATALOG_DB_PASSWORD>" -C -d methy_catalog -Q $query
+docker compose --project-directory infra/docker exec sql-server /opt/mssql-tools18/bin/sqlcmd -S localhost -U methi_catalog -P "<CATALOG_DB_PASSWORD>" -C -d methi_catalog -Q $query
 ```
 
 Expect `1` for reading and `0` for adding.
@@ -67,5 +67,5 @@ Expect `1` for reading and `0` for adding.
 ### One request can be traced
 
 1. Open the restaurant list, then open Jaeger at `http://localhost:16686`.
-2. Search for `Methy.Gateway`. The newest trace contains spans from both `Methy.Gateway` and `Methy.Services.Catalog`.
-3. For a failed request, take the `traceId` from the error response, for example `00-90ba…eeee-0d23…acf9-03`. The part between the first and second hyphen (32 characters) is the trace id. In Grafana, search Loki for `{service_name=~"Methy.+"} | trace_id="<trace id>"`. Searching for the whole `traceId` finds nothing.
+2. Search for `Methi.Gateway`. The newest trace contains spans from both `Methi.Gateway` and `Methi.Services.Catalog`.
+3. For a failed request, take the `traceId` from the error response, for example `00-90ba…eeee-0d23…acf9-03`. The part between the first and second hyphen (32 characters) is the trace id. In Grafana, search Loki for `{service_name=~"Methi.+"} | trace_id="<trace id>"`. Searching for the whole `traceId` finds nothing.

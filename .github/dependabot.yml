@@ -15,7 +15,7 @@ updates:
       - dependency-name: 'Microsoft.OpenApi'
         update-types: ['version-update:semver-major']
 
-  # .NET NuGet packages (E2E, not part of Methy.slnx)
+  # .NET NuGet packages (E2E, not part of Methi.slnx)
   - package-ecosystem: nuget
     directory: /e2e
     schedule:
@@ -39,7 +39,7 @@ updates:
 
   # Angular / npm packages (frontend)
   - package-ecosystem: npm
-    directory: /frontend/methy-app
+    directory: /frontend/methi-app
     schedule:
       interval: monthly
       day: monday

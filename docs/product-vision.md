@@ -1,4 +1,4 @@
-# Methy Food Delivery Platform - Product Vision Document
+# Methi Food Delivery Platform - Product Vision Document
 
 **Version**: 1.1  
 **Date**: April 30, 2026  
@@ -34,7 +34,7 @@
 
 ## How to Use This Document
 
-This product vision document serves as the **strategic foundation** for the Methy food delivery platform. It should be:
+This product vision document serves as the **strategic foundation** for the Methi food delivery platform. It should be:
 
 - **Referenced** before starting any development phase
 - **Updated** when scope, technology, or goals change
@@ -57,18 +57,18 @@ This product vision document serves as the **strategic foundation** for the Meth
 
 ## Executive Summary
 
-Methy is an enterprise-grade food delivery platform designed as a comprehensive learning ecosystem for modern software development. While architected as a production-inspired application, its primary purpose is to serve as a hands-on training ground for mastering full-stack development, cloud-native architecture, and DevOps practices using industry-standard technologies.
+Methi is an enterprise-grade food delivery platform designed as a comprehensive learning ecosystem for modern software development. While architected as a production-inspired application, its primary purpose is to serve as a hands-on training ground for mastering full-stack development, cloud-native architecture, and DevOps practices using industry-standard technologies.
 
 This project bridges the gap between theoretical knowledge and practical expertise by implementing real-world patterns and technologies in a controlled, learning-focused environment.
 
-**Key Differentiator**: Methy uses a **100% local development approach**, allowing you to learn enterprise cloud patterns using free tools (Docker Desktop, Minikube, SQL Server Developer Edition, RabbitMQ, GitHub Actions) with **zero cloud costs**.
+**Key Differentiator**: Methi uses a **100% local development approach**, allowing you to learn enterprise cloud patterns using free tools (Docker Desktop, Minikube, SQL Server Developer Edition, RabbitMQ, GitHub Actions) with **zero cloud costs**.
 ---
 
 ## Vision Statement
 
 **"Build production-quality software skills through hands-on implementation of a modern food delivery platform."**
 
-Methy empowers developers to progress from basic to senior-level proficiency across the entire modern software development lifecycle—from frontend and backend engineering to cloud infrastructure, CI/CD automation, and observability—all while creating a functional, well-architected application.
+Methi empowers developers to progress from basic to senior-level proficiency across the entire modern software development lifecycle—from frontend and backend engineering to cloud infrastructure, CI/CD automation, and observability—all while creating a functional, well-architected application.
 
 ---
 
@@ -80,7 +80,7 @@ Developers often struggle to bridge the gap between learning isolated technologi
 
 ### Our Solution
 
-Methy provides a "Goldilocks" learning environment—complex enough to demonstrate industry best practices, simple enough to understand and implement progressively. It offers:
+Methi provides a "Goldilocks" learning environment—complex enough to demonstrate industry best practices, simple enough to understand and implement progressively. It offers:
 
 - **Structured complexity**: Real-world patterns without production overhead
 - **Progressive learning**: Start simple, evolve to advanced
@@ -804,7 +804,7 @@ When AZ-900 is complete and Azure budget becomes available:
 | Purpose                  | Budget Allocation       | Timeline             |
 | ------------------------ | ----------------------- | -------------------- |
 | **AZ-900 Certification** | $50/month Azure         | Current priority     |
-| **Methy Development**    | $0/month (local tools)  | Current project      |
+| **Methi Development**    | $0/month (local tools)  | Current project      |
 | **Azure Integration**    | $10-25/month (optional) | Future consideration |
 
 **Benefits**:
@@ -947,11 +947,11 @@ To maintain focus on learning objectives, the following are explicitly **NOT** i
 
 ## Conclusion
 
-Methy represents more than a food delivery platform—it's a **comprehensive learning journey** through modern software development. By building this application, developers will gain hands-on experience with the technologies, patterns, and practices used in today's enterprise environments.
+Methi represents more than a food delivery platform—it's a **comprehensive learning journey** through modern software development. By building this application, developers will gain hands-on experience with the technologies, patterns, and practices used in today's enterprise environments.
 
 ### Why This Matters
 
-In an industry where practical experience is valued above all, Methy provides:
+In an industry where practical experience is valued above all, Methi provides:
 
 - 🎯 **Portfolio-Ready Project**: Demonstrate real-world capabilities to employers
 - 🎯 **Full-Stack Expertise**: Master the complete development lifecycle
@@ -963,7 +963,7 @@ In an industry where practical experience is valued above all, Methy provides:
 
 The project balances real-world complexity with learning accessibility, ensuring each component serves both as functional code and educational reference. Through structured phases and progressive skill building, you will emerge with production-quality development capabilities across the entire stack.
 
-**Remember**: Every expert was once a beginner. The journey of building Methy is as valuable as the destination. Embrace challenges, celebrate small wins, and enjoy the process of becoming a better developer.
+**Remember**: Every expert was once a beginner. The journey of building Methi is as valuable as the destination. Embrace challenges, celebrate small wins, and enjoy the process of becoming a better developer.
 
 ### Next Steps
 

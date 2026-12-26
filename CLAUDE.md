@@ -1,4 +1,4 @@
-# Methy
+# Methi
 
 Learning project: .NET 10 microservices backend, Angular frontend. Project rules:
 
@@ -14,9 +14,9 @@ the Phase 1 scaffold. Where older docs or specs disagree with the design, the de
 ## Build
 
 ```sh
-dotnet build backend/Methy.slnx
-dotnet build e2e/Methy.E2E.csproj   # not part of Methy.slnx, build it separately
-cd frontend/methy-app && npm run build
+dotnet build backend/Methi.slnx
+dotnet build e2e/Methi.E2E.csproj   # not part of Methi.slnx, build it separately
+cd frontend/methi-app && npm run build
 ```
 
 ## Spec Kit

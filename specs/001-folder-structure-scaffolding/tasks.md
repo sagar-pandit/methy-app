@@ -34,31 +34,31 @@
 
 **⚠️ CRITICAL**: No user story work can begin until T015–T037 are complete.
 
-- [x] T015 Create `backend/Methy.slnx` using `dotnet new sln --name Methy` from `backend/` (FR-001)
-- [x] T016 [P] Create `backend/src/Methy.Gateway/` ASP.NET Core Web API project via `dotnet new webapi --name Methy.Gateway` (FR-002)
-- [x] T017 [P] Create `backend/src/Methy.Services.User/` ASP.NET Core Web API project via `dotnet new webapi --name Methy.Services.User` (FR-002)
-- [x] T018 [P] Create `backend/src/Methy.Services.Restaurant/` ASP.NET Core Web API project via `dotnet new webapi --name Methy.Services.Restaurant` (FR-002)
-- [x] T019 [P] Create `backend/src/Methy.Services.Order/` ASP.NET Core Web API project via `dotnet new webapi --name Methy.Services.Order` (FR-002)
-- [x] T020 [P] Create `backend/src/Methy.Services.Payment/` ASP.NET Core Web API project via `dotnet new webapi --name Methy.Services.Payment` (FR-002)
-- [x] T021 [P] Create `backend/src/Methy.Services.Notification/` ASP.NET Core Web API project via `dotnet new webapi --name Methy.Services.Notification` (FR-002)
-- [x] T022 [P] Create `backend/src/Methy.Services.Delivery/` ASP.NET Core Web API project via `dotnet new webapi --name Methy.Services.Delivery` (FR-002)
-- [x] T023 Create `backend/src/Methy.Shared/` class library via `dotnet new classlib --name Methy.Shared` (FR-004)
-- [x] T024 Add all 8 source projects to `backend/Methy.slnx` with `dotnet sln add` under solution folder `src` (FR-001)
-- [x] T025 [P] Create `backend/tests/Methy.Gateway.Tests/` XUnit project via `dotnet new xunit --name Methy.Gateway.Tests` (FR-003)
-- [x] T026 [P] Create `backend/tests/Methy.Services.User.Tests/` XUnit project via `dotnet new xunit --name Methy.Services.User.Tests` (FR-003)
-- [x] T027 [P] Create `backend/tests/Methy.Services.Restaurant.Tests/` XUnit project via `dotnet new xunit --name Methy.Services.Restaurant.Tests` (FR-003)
-- [x] T028 [P] Create `backend/tests/Methy.Services.Order.Tests/` XUnit project via `dotnet new xunit --name Methy.Services.Order.Tests` (FR-003)
-- [x] T029 [P] Create `backend/tests/Methy.Services.Payment.Tests/` XUnit project via `dotnet new xunit --name Methy.Services.Payment.Tests` (FR-003)
-- [x] T030 [P] Create `backend/tests/Methy.Services.Notification.Tests/` XUnit project via `dotnet new xunit --name Methy.Services.Notification.Tests` (FR-003)
-- [x] T031 [P] Create `backend/tests/Methy.Services.Delivery.Tests/` XUnit project via `dotnet new xunit --name Methy.Services.Delivery.Tests` (FR-003)
-- [x] T032 Create `backend/tests/Methy.Shared.Tests/` XUnit project via `dotnet new xunit --name Methy.Shared.Tests` (FR-003)
-- [x] T033 Add all 8 test projects to `backend/Methy.slnx` with `dotnet sln add` under solution folder `tests` (FR-001)
-- [x] T034 Add `<ProjectReference>` to `Methy.Shared` in each of the 7 Web API `.csproj` files; add `<ProjectReference>` to each source project in its corresponding test `.csproj` (FR-003, FR-004)
+- [x] T015 Create `backend/Methi.slnx` using `dotnet new sln --name Methi` from `backend/` (FR-001)
+- [x] T016 [P] Create `backend/src/Methi.Gateway/` ASP.NET Core Web API project via `dotnet new webapi --name Methi.Gateway` (FR-002)
+- [x] T017 [P] Create `backend/src/Methi.Services.User/` ASP.NET Core Web API project via `dotnet new webapi --name Methi.Services.User` (FR-002)
+- [x] T018 [P] Create `backend/src/Methi.Services.Restaurant/` ASP.NET Core Web API project via `dotnet new webapi --name Methi.Services.Restaurant` (FR-002)
+- [x] T019 [P] Create `backend/src/Methi.Services.Order/` ASP.NET Core Web API project via `dotnet new webapi --name Methi.Services.Order` (FR-002)
+- [x] T020 [P] Create `backend/src/Methi.Services.Payment/` ASP.NET Core Web API project via `dotnet new webapi --name Methi.Services.Payment` (FR-002)
+- [x] T021 [P] Create `backend/src/Methi.Services.Notification/` ASP.NET Core Web API project via `dotnet new webapi --name Methi.Services.Notification` (FR-002)
+- [x] T022 [P] Create `backend/src/Methi.Services.Delivery/` ASP.NET Core Web API project via `dotnet new webapi --name Methi.Services.Delivery` (FR-002)
+- [x] T023 Create `backend/src/Methi.Shared/` class library via `dotnet new classlib --name Methi.Shared` (FR-004)
+- [x] T024 Add all 8 source projects to `backend/Methi.slnx` with `dotnet sln add` under solution folder `src` (FR-001)
+- [x] T025 [P] Create `backend/tests/Methi.Gateway.Tests/` XUnit project via `dotnet new xunit --name Methi.Gateway.Tests` (FR-003)
+- [x] T026 [P] Create `backend/tests/Methi.Services.User.Tests/` XUnit project via `dotnet new xunit --name Methi.Services.User.Tests` (FR-003)
+- [x] T027 [P] Create `backend/tests/Methi.Services.Restaurant.Tests/` XUnit project via `dotnet new xunit --name Methi.Services.Restaurant.Tests` (FR-003)
+- [x] T028 [P] Create `backend/tests/Methi.Services.Order.Tests/` XUnit project via `dotnet new xunit --name Methi.Services.Order.Tests` (FR-003)
+- [x] T029 [P] Create `backend/tests/Methi.Services.Payment.Tests/` XUnit project via `dotnet new xunit --name Methi.Services.Payment.Tests` (FR-003)
+- [x] T030 [P] Create `backend/tests/Methi.Services.Notification.Tests/` XUnit project via `dotnet new xunit --name Methi.Services.Notification.Tests` (FR-003)
+- [x] T031 [P] Create `backend/tests/Methi.Services.Delivery.Tests/` XUnit project via `dotnet new xunit --name Methi.Services.Delivery.Tests` (FR-003)
+- [x] T032 Create `backend/tests/Methi.Shared.Tests/` XUnit project via `dotnet new xunit --name Methi.Shared.Tests` (FR-003)
+- [x] T033 Add all 8 test projects to `backend/Methi.slnx` with `dotnet sln add` under solution folder `tests` (FR-001)
+- [x] T034 Add `<ProjectReference>` to `Methi.Shared` in each of the 7 Web API `.csproj` files; add `<ProjectReference>` to each source project in its corresponding test `.csproj` (FR-003, FR-004)
 - [x] T035 Implement `GET /health` endpoint returning HTTP 200 `{"status":"Healthy"}` in `Program.cs` for all 7 Web API projects (use `builder.Services.AddHealthChecks()` + `app.MapHealthChecks("/health")` with inline JSON writer) (FR-007)
 - [x] T036 [P] Create `appsettings.json` with placeholder `ConnectionStrings`, `Logging`, and `RabbitMQ` sections in each of 7 service source project directories (FR-008)
 - [x] T037 [P] Create `appsettings.Development.json` with port-specific `Kestrel:Endpoints` URLs per FR-032 in each of 7 service source project directories (Gateway=5000, User=5001, Restaurant=5002, Order=5003, Payment=5004, Notification=5005, Delivery=5006) (FR-008, FR-032)
 
-**Checkpoint**: `dotnet build Methy.slnx` and `dotnet test` from `backend/` both succeed with 0 errors, 0 warnings.
+**Checkpoint**: `dotnet build Methi.slnx` and `dotnet test` from `backend/` both succeed with 0 errors, 0 warnings.
 
 ---
 
@@ -66,33 +66,33 @@
 
 **Goal**: A developer with prerequisites installed can clone the repo and bring up the full local environment — `dotnet build`, `docker compose up`, and `ng serve` all succeed with zero configuration.
 
-**Independent Test**: On a clean machine with prerequisites installed — `dotnet build Methy.slnx` succeeds (0 errors), `docker compose up -d` from `infra/docker/` brings all containers to healthy state within 60 seconds, `ng serve` from `frontend/methy-app/` serves the app at http://localhost:4200, `dotnet test` discovers and runs all 8 test projects.
+**Independent Test**: On a clean machine with prerequisites installed — `dotnet build Methi.slnx` succeeds (0 errors), `docker compose up -d` from `infra/docker/` brings all containers to healthy state within 60 seconds, `ng serve` from `frontend/methi-app/` serves the app at http://localhost:4200, `dotnet test` discovers and runs all 8 test projects.
 
 ### Implementation for User Story 1
 
-- [x] T038 [P] [US1] Create multi-stage `Dockerfile` (sdk:10.0 build stage → aspnet:10.0 runtime) and `.dockerignore` (excluding bin/, obj/, node_modules/, *.md, .git/, IDE folders) for `Methy.Gateway` in `backend/src/Methy.Gateway/` (FR-009)
-- [x] T039 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methy.Services.User` in `backend/src/Methy.Services.User/` — same pattern as T038 (FR-009)
-- [x] T040 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methy.Services.Restaurant` in `backend/src/Methy.Services.Restaurant/` (FR-009)
-- [x] T041 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methy.Services.Order` in `backend/src/Methy.Services.Order/` (FR-009)
-- [x] T042 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methy.Services.Payment` in `backend/src/Methy.Services.Payment/` (FR-009)
-- [x] T043 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methy.Services.Notification` in `backend/src/Methy.Services.Notification/` (FR-009)
-- [x] T044 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methy.Services.Delivery` in `backend/src/Methy.Services.Delivery/` (FR-009)
-- [x] T045 [US1] Create `infra/docker/docker-compose.yml` (Compose V2, no `version:` key): core services without profile — SQL Server 2022 + RabbitMQ (with management plugin) with health checks (FR-011), 7 microservices; observability services under `observability` profile — Prometheus (9090), Grafana (3000), Jaeger (16686); all on `methy-network` bridge (FR-010, FR-011, FR-035, FR-040)
+- [x] T038 [P] [US1] Create multi-stage `Dockerfile` (sdk:10.0 build stage → aspnet:10.0 runtime) and `.dockerignore` (excluding bin/, obj/, node_modules/, *.md, .git/, IDE folders) for `Methi.Gateway` in `backend/src/Methi.Gateway/` (FR-009)
+- [x] T039 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methi.Services.User` in `backend/src/Methi.Services.User/` — same pattern as T038 (FR-009)
+- [x] T040 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methi.Services.Restaurant` in `backend/src/Methi.Services.Restaurant/` (FR-009)
+- [x] T041 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methi.Services.Order` in `backend/src/Methi.Services.Order/` (FR-009)
+- [x] T042 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methi.Services.Payment` in `backend/src/Methi.Services.Payment/` (FR-009)
+- [x] T043 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methi.Services.Notification` in `backend/src/Methi.Services.Notification/` (FR-009)
+- [x] T044 [P] [US1] Create multi-stage `Dockerfile` and `.dockerignore` for `Methi.Services.Delivery` in `backend/src/Methi.Services.Delivery/` (FR-009)
+- [x] T045 [US1] Create `infra/docker/docker-compose.yml` (Compose V2, no `version:` key): core services without profile — SQL Server 2022 + RabbitMQ (with management plugin) with health checks (FR-011), 7 microservices; observability services under `observability` profile — Prometheus (9090), Grafana (3000), Jaeger (16686); all on `methi-network` bridge (FR-010, FR-011, FR-035, FR-040)
 - [x] T046 [US1] Create `infra/docker/docker-compose.override.yml` with development port mappings, environment variable overrides (SA_PASSWORD, RABBITMQ credentials), and volume mounts for hot reload (FR-012)
-- [x] T047 [P] [US1] Create `infra/docker/rabbitmq/definitions.json` defining `methy` virtual host, one topic exchange (`methy.events`), and one queue (`methy.orders`) with binding — valid RabbitMQ definitions JSON (FR-036)
-- [x] T048 [P] [US1] Create `infra/docker/sql/init.sql` with `CREATE DATABASE methy;` + comment block listing future tables (FR-037)
-- [x] T049 [US1] Scaffold Angular 21 workspace via `ng new methy-app --routing --style=scss` in `frontend/` (produces `frontend/methy-app/`) — `--standalone` omitted: Angular 21 default is standalone-first (FR-013)
-- [x] T050 [US1] Add Angular Material 3 via `ng add @angular/material` in `frontend/methy-app/` — when prompted for theme, select **Custom**; enable typography and animations — T051 owns all theme definitions via `mat.define-theme()` (FR-013)
-- [x] T051 [US1] Create `frontend/methy-app/src/styles/_theme.scss` using M3 theming API: `mat.define-theme()` with `mat.$orange-palette` (primary) and `mat.$violet-palette` (tertiary); apply `mat.theme()` for light; add `@media (prefers-color-scheme: dark)` block for dark variant; reference from `styles.scss` (FR-014)
-- [x] T052 [US1] Configure standalone-first architecture: **update** `frontend/methy-app/src/app/app.config.ts` (generated by `ng new`) to add `provideHttpClient(withInterceptors([authInterceptor]))` if not already present; **create** stub `auth.interceptor.ts` as `HttpInterceptorFn` in `frontend/methy-app/src/app/core/interceptors/`; **create** stub `auth.guard.ts` as `CanActivateFn`+`CanMatchFn` in `frontend/methy-app/src/app/core/guards/` (FR-015)
-- [x] T053 [P] [US1] Create `frontend/methy-app/src/environments/environment.ts` (production, placeholder API URL) and `environment.development.ts` (apiGatewayUrl: 'http://localhost:5000') (FR-017)
-- [x] T054 [P] [US1] Create placeholder `README.md` in each of `frontend/methy-app/src/app/features/restaurants/`, `orders/`, `delivery/`, `admin/`, `profile/` — each with feature title, one-sentence domain description, and "Implementation: Phase X" note (FR-016)
-- [x] T055 [US1] Create standalone E2E project at `e2e/Methy.E2E.csproj` targeting net10.0 with `Microsoft.Playwright` NuGet reference + XUnit; create `e2e/playwright.config.ts` (Chromium, baseURL: http://localhost:4200); create `e2e/Tests/OrderFlowTests.cs` and `e2e/PageObjects/` placeholder directory — NOT added to `backend/Methy.slnx` (FR-041)
-- [x] T056 [P] [US1] Create `scripts/setup.ps1` with comment header; checks dotnet/node/docker/ng prerequisites, runs `npm install` at root, runs `dotnet restore backend/Methy.slnx`, runs `npm install` in `frontend/methy-app/`, runs `playwright install chromium` from `e2e/` (FR-045)
+- [x] T047 [P] [US1] Create `infra/docker/rabbitmq/definitions.json` defining `methi` virtual host, one topic exchange (`methi.events`), and one queue (`methi.orders`) with binding — valid RabbitMQ definitions JSON (FR-036)
+- [x] T048 [P] [US1] Create `infra/docker/sql/init.sql` with `CREATE DATABASE methi;` + comment block listing future tables (FR-037)
+- [x] T049 [US1] Scaffold Angular 21 workspace via `ng new methi-app --routing --style=scss` in `frontend/` (produces `frontend/methi-app/`) — `--standalone` omitted: Angular 21 default is standalone-first (FR-013)
+- [x] T050 [US1] Add Angular Material 3 via `ng add @angular/material` in `frontend/methi-app/` — when prompted for theme, select **Custom**; enable typography and animations — T051 owns all theme definitions via `mat.define-theme()` (FR-013)
+- [x] T051 [US1] Create `frontend/methi-app/src/styles/_theme.scss` using M3 theming API: `mat.define-theme()` with `mat.$orange-palette` (primary) and `mat.$violet-palette` (tertiary); apply `mat.theme()` for light; add `@media (prefers-color-scheme: dark)` block for dark variant; reference from `styles.scss` (FR-014)
+- [x] T052 [US1] Configure standalone-first architecture: **update** `frontend/methi-app/src/app/app.config.ts` (generated by `ng new`) to add `provideHttpClient(withInterceptors([authInterceptor]))` if not already present; **create** stub `auth.interceptor.ts` as `HttpInterceptorFn` in `frontend/methi-app/src/app/core/interceptors/`; **create** stub `auth.guard.ts` as `CanActivateFn`+`CanMatchFn` in `frontend/methi-app/src/app/core/guards/` (FR-015)
+- [x] T053 [P] [US1] Create `frontend/methi-app/src/environments/environment.ts` (production, placeholder API URL) and `environment.development.ts` (apiGatewayUrl: 'http://localhost:5000') (FR-017)
+- [x] T054 [P] [US1] Create placeholder `README.md` in each of `frontend/methi-app/src/app/features/restaurants/`, `orders/`, `delivery/`, `admin/`, `profile/` — each with feature title, one-sentence domain description, and "Implementation: Phase X" note (FR-016)
+- [x] T055 [US1] Create standalone E2E project at `e2e/Methi.E2E.csproj` targeting net10.0 with `Microsoft.Playwright` NuGet reference + XUnit; create `e2e/playwright.config.ts` (Chromium, baseURL: http://localhost:4200); create `e2e/Tests/OrderFlowTests.cs` and `e2e/PageObjects/` placeholder directory — NOT added to `backend/Methi.slnx` (FR-041)
+- [x] T056 [P] [US1] Create `scripts/setup.ps1` with comment header; checks dotnet/node/docker/ng prerequisites, runs `npm install` at root, runs `dotnet restore backend/Methi.slnx`, runs `npm install` in `frontend/methi-app/`, runs `playwright install chromium` from `e2e/` (FR-045)
 - [x] T057 [P] [US1] Create `scripts/seed-db.ps1` (comment header + placeholder sqlcmd stub) and `scripts/reset.ps1` (stops containers, removes volumes, rebuilds images) — each with purpose/usage comment header (FR-045)
 - [x] T058 [US1] Create `README.md` at repo root: project overview, prerequisites table with install links, quick-start commands (`docker compose up`, `dotnet run`, `ng serve`), folder structure diagram matching canonical spec tree, Troubleshooting section covering Docker not running / port conflicts / SDK mismatch / Angular CLI mismatch (FR-031)
 
-**Checkpoint**: `dotnet build Methy.slnx` ✅ · `docker compose up -d` (core) ✅ · `ng serve` ✅ · `dotnet test` ✅ — User Story 1 acceptance scenarios all pass.
+**Checkpoint**: `dotnet build Methi.slnx` ✅ · `docker compose up -d` (core) ✅ · `ng serve` ✅ · `dotnet test` ✅ — User Story 1 acceptance scenarios all pass.
 
 ---
 
@@ -100,20 +100,20 @@
 
 **Goal**: Every component (microservice source, test, Dockerfile, K8s manifest) is locatable purely from the folder structure in under 30 seconds without opening any file.
 
-**Independent Test**: Given the scaffolded folder tree, locate Methy.Services.User source (`backend/src/Methy.Services.User/`), its tests (`backend/tests/Methy.Services.User.Tests/`), its Dockerfile (`backend/src/Methy.Services.User/Dockerfile`), and its K8s deployment (`methy-user` in `infra/k8s/deployments.yaml`) without reading any file.
+**Independent Test**: Given the scaffolded folder tree, locate Methi.Services.User source (`backend/src/Methi.Services.User/`), its tests (`backend/tests/Methi.Services.User.Tests/`), its Dockerfile (`backend/src/Methi.Services.User/Dockerfile`), and its K8s deployment (`methi-user` in `infra/k8s/deployments.yaml`) without reading any file.
 
 ### Implementation for User Story 2
 
-- [x] T059 [P] [US2] Create `infra/k8s/namespace.yaml` defining `apiVersion: v1, kind: Namespace, metadata.name: methy` (FR-018)
-- [x] T060 [P] [US2] Create `infra/k8s/deployments.yaml` (multi-document YAML) with one Deployment for each of the 7 services — `namespace: methy`, 1 replica, image referencing the service name with `:latest` tag, containerPort 8080 (FR-019)
-- [x] T061 [P] [US2] Create `infra/k8s/services.yaml` (multi-document YAML) with one ClusterIP Service for each of the 7 services — `namespace: methy`, port 80 → targetPort 8080 (FR-020)
-- [x] T062 [P] [US2] Create `infra/k8s/ingress.yaml` — valid Nginx Ingress YAML in `methy` namespace routing `/api/<domain>` to each service and everything else to `methy-gateway` on port 80 (FR-021)
+- [x] T059 [P] [US2] Create `infra/k8s/namespace.yaml` defining `apiVersion: v1, kind: Namespace, metadata.name: methi` (FR-018)
+- [x] T060 [P] [US2] Create `infra/k8s/deployments.yaml` (multi-document YAML) with one Deployment for each of the 7 services — `namespace: methi`, 1 replica, image referencing the service name with `:latest` tag, containerPort 8080 (FR-019)
+- [x] T061 [P] [US2] Create `infra/k8s/services.yaml` (multi-document YAML) with one ClusterIP Service for each of the 7 services — `namespace: methi`, port 80 → targetPort 8080 (FR-020)
+- [x] T062 [P] [US2] Create `infra/k8s/ingress.yaml` — valid Nginx Ingress YAML in `methi` namespace routing `/api/<domain>` to each service and everything else to `methi-gateway` on port 80 (FR-021)
 - [x] T063 [P] [US2] Create `infra/observability/prometheus/prometheus.yml` with global scrape interval and scrape_configs targeting each of 7 services' `/metrics` endpoint at their FR-032 port (FR-022)
 - [x] T064 [P] [US2] Create Grafana provisioning structure: `infra/observability/grafana/provisioning/datasources/prometheus.yml` (datasource pointing to Prometheus container) and `infra/observability/grafana/provisioning/dashboards/dashboards.yml` (folder provider config) (FR-023)
 - [x] T065 [P] [US2] Create `infra/observability/jaeger/README.md` documenting the Jaeger all-in-one container configuration; the Jaeger service is defined directly in `infra/docker/docker-compose.yml` (T045) using `jaegertracing/all-in-one:latest` — no additional Jaeger-specific config file is required (FR-024)
 - [x] T066 [P] [US2] Create OpenAPI 3.0 stubs at `api/`: `README.md` (describes contract-first approach) + 7 service YAML files (`gateway.openapi.yml`, `user-service.openapi.yml`, `restaurant-service.openapi.yml`, `order-service.openapi.yml`, `payment-service.openapi.yml`, `notification-service.openapi.yml`, `delivery-service.openapi.yml`) — each with `info`, `servers` (localhost port per FR-032), and `GET /health` path returning HealthResponse schema (FR-033); use contracts/ in this spec as source
 - [x] T067 [P] [US2] Create `docs/architecture/README.md` ("Architecture Decision Records and system diagrams — Phase 2+") and `docs/guides/README.md` ("Setup and contribution guides — see root README.md and CONTRIBUTING.md") (FR-033)
-- [x] T068 [P] [US2] Create Postman collections under `postman/`: `methy-gateway.postman_collection.json`, `methy-user.postman_collection.json`, `methy-restaurant.postman_collection.json`, `methy-order.postman_collection.json`, `methy-payment.postman_collection.json`, `methy-notification.postman_collection.json`, `methy-delivery.postman_collection.json` — each with a `Health Check` folder containing `GET /health` request; plus `methy-local.postman_environment.json` with base URL variables per FR-032 port table (FR-043)
+- [x] T068 [P] [US2] Create Postman collections under `postman/`: `methi-gateway.postman_collection.json`, `methi-user.postman_collection.json`, `methi-restaurant.postman_collection.json`, `methi-order.postman_collection.json`, `methi-payment.postman_collection.json`, `methi-notification.postman_collection.json`, `methi-delivery.postman_collection.json` — each with a `Health Check` folder containing `GET /health` request; plus `methi-local.postman_environment.json` with base URL variables per FR-032 port table (FR-043)
 - [x] T069 [P] [US2] Create `.vscode/extensions.json` (recommended: C# Dev Kit, Angular Language Service, ESLint, Prettier, Docker, YAML, EditorConfig, REST Client, GitLens), `.vscode/settings.json` (editor.formatOnSave: true, defaultFormatter per language, rulers at 100, files.eol: \n), and `.vscode/launch.json` (debug configs for each .NET microservice + Angular Chrome attach) (FR-048)
 
 **Checkpoint**: Any named component (source, test, Dockerfile, K8s manifest) is findable purely by navigating the folder tree — no file contents needed. User Story 2 acceptance scenarios all pass.
@@ -128,8 +128,8 @@
 
 ### Implementation for User Story 3
 
-- [x] T070 [US3] Create `.github/workflows/build.yml`: trigger on `push` to any branch (`branches: ['**']`), `ubuntu-latest` runner, steps: checkout → setup .NET 10 → `dotnet restore backend/Methy.slnx` → `dotnet build backend/Methy.slnx --no-restore -c Release` → `dotnet test backend/Methy.slnx --no-build -c Release` (FR-025)
-- [x] T071 [US3] Create `.github/workflows/docker.yml`: trigger on `push` to any branch, `ubuntu-latest` runner; use a matrix strategy `service: [Methy.Gateway, Methy.Services.User, Methy.Services.Restaurant, Methy.Services.Order, Methy.Services.Payment, Methy.Services.Notification, Methy.Services.Delivery]`; each matrix step runs `docker build backend/ -f backend/src/${{ matrix.service }}/Dockerfile -t methy-${{ matrix.service }}:local` — build context MUST be `backend/` (not the service subdirectory) to resolve `Methy.Shared` cross-project references during the multi-stage build; images built, not pushed (FR-026)
+- [x] T070 [US3] Create `.github/workflows/build.yml`: trigger on `push` to any branch (`branches: ['**']`), `ubuntu-latest` runner, steps: checkout → setup .NET 10 → `dotnet restore backend/Methi.slnx` → `dotnet build backend/Methi.slnx --no-restore -c Release` → `dotnet test backend/Methi.slnx --no-build -c Release` (FR-025)
+- [x] T071 [US3] Create `.github/workflows/docker.yml`: trigger on `push` to any branch, `ubuntu-latest` runner; use a matrix strategy `service: [Methi.Gateway, Methi.Services.User, Methi.Services.Restaurant, Methi.Services.Order, Methi.Services.Payment, Methi.Services.Notification, Methi.Services.Delivery]`; each matrix step runs `docker build backend/ -f backend/src/${{ matrix.service }}/Dockerfile -t methi-${{ matrix.service }}:local` — build context MUST be `backend/` (not the service subdirectory) to resolve `Methi.Shared` cross-project references during the multi-stage build; images built, not pushed (FR-026)
 - [x] T072 [US3] Create `.github/workflows/deploy.yml`: valid YAML with `on: workflow_dispatch` trigger, one placeholder job with all steps commented out and marked `# TODO: Add deploy steps` — passes actionlint syntax check (FR-027)
 
 **Checkpoint**: Green CI check on push to feature branch — `build.yml` and `docker.yml` jobs all pass. User Story 3 acceptance scenarios all pass.
@@ -141,10 +141,10 @@
 **Purpose**: GitHub repository configuration and final validation — does not block any user story.
 
 - [x] T073 [P] Create `.github/PULL_REQUEST_TEMPLATE.md` with checklist: description of changes, related FR/issue number, tests added/updated, `dotnet build` passes, lint clean, no unlinked TODOs, documentation updated (FR-046)
-- [x] T074 [P] Create `.github/dependabot.yml` with monthly update checks for: `nuget` (directory: `/backend`), `npm` (directory: `/`), `npm` (directory: `/frontend/methy-app`), `github-actions` (directory: `/`) — each with `open-pull-requests-limit: 5` and `commit-message.prefix: chore(deps):` (FR-047)
-- [x] T075 Validate full repository: confirm all folders/files from the canonical spec.md tree exist (`dotnet build Methy.slnx` ✅, `docker compose build` from `infra/docker/` ✅, `ng build` from `frontend/methy-app/` ✅, `dotnet test` ✅); verify zero secrets in any committed file (SC-001 through SC-007). The `/metrics` gap noted at scaffold time (C1) is closed by T076. **Post-CI check (SC-004)**: After first push to the feature branch, verify `.github/workflows/build.yml` completes in under 5 minutes.
-- [x] T076 Add `backend/src/Methy.Shared/ObservabilityExtensions.cs` (Serilog JSON logs, OpenTelemetry tracing with OTLP export, Prometheus `/metrics`) and call it from `Program.cs` in all 7 Web API projects; set the Jaeger endpoint in `docker-compose.yml` and the container port in `docker-compose.override.yml` (FR-050)
-- [x] T077 Add `ServiceEndpointTests.cs` covering `/health` and `/metrics` to all 7 service test projects, and `ObservabilityExtensionsTests.cs` to `Methy.Shared.Tests` (FR-051)
+- [x] T074 [P] Create `.github/dependabot.yml` with monthly update checks for: `nuget` (directory: `/backend`), `npm` (directory: `/`), `npm` (directory: `/frontend/methi-app`), `github-actions` (directory: `/`) — each with `open-pull-requests-limit: 5` and `commit-message.prefix: chore(deps):` (FR-047)
+- [x] T075 Validate full repository: confirm all folders/files from the canonical spec.md tree exist (`dotnet build Methi.slnx` ✅, `docker compose build` from `infra/docker/` ✅, `ng build` from `frontend/methi-app/` ✅, `dotnet test` ✅); verify zero secrets in any committed file (SC-001 through SC-007). The `/metrics` gap noted at scaffold time (C1) is closed by T076. **Post-CI check (SC-004)**: After first push to the feature branch, verify `.github/workflows/build.yml` completes in under 5 minutes.
+- [x] T076 Add `backend/src/Methi.Shared/ObservabilityExtensions.cs` (Serilog JSON logs, OpenTelemetry tracing with OTLP export, Prometheus `/metrics`) and call it from `Program.cs` in all 7 Web API projects; set the Jaeger endpoint in `docker-compose.yml` and the container port in `docker-compose.override.yml` (FR-050)
+- [x] T077 Add `ServiceEndpointTests.cs` covering `/health` and `/metrics` to all 7 service test projects, and `ObservabilityExtensionsTests.cs` to `Methi.Shared.Tests` (FR-051)
 
 ---
 
@@ -183,25 +183,25 @@ Phase 6: Polish         → Requires Phases 3, 4, 5 complete
 ### Phase 2: Create all 7 Web API projects simultaneously
 
 ```
-T016: dotnet new webapi --name Methy.Gateway         → backend/src/Methy.Gateway/
-T017: dotnet new webapi --name Methy.Services.User   → backend/src/Methy.Services.User/
-T018: dotnet new webapi --name Methy.Services.Restaurant
-T019: dotnet new webapi --name Methy.Services.Order
-T020: dotnet new webapi --name Methy.Services.Payment
-T021: dotnet new webapi --name Methy.Services.Notification
-T022: dotnet new webapi --name Methy.Services.Delivery
+T016: dotnet new webapi --name Methi.Gateway         → backend/src/Methi.Gateway/
+T017: dotnet new webapi --name Methi.Services.User   → backend/src/Methi.Services.User/
+T018: dotnet new webapi --name Methi.Services.Restaurant
+T019: dotnet new webapi --name Methi.Services.Order
+T020: dotnet new webapi --name Methi.Services.Payment
+T021: dotnet new webapi --name Methi.Services.Notification
+T022: dotnet new webapi --name Methi.Services.Delivery
 ```
 
 ### Phase 3 (US1): Create all 7 Dockerfiles simultaneously
 
 ```
-T038: Dockerfile for Methy.Gateway
-T039: Dockerfile for Methy.Services.User
-T040: Dockerfile for Methy.Services.Restaurant
-T041: Dockerfile for Methy.Services.Order
-T042: Dockerfile for Methy.Services.Payment
-T043: Dockerfile for Methy.Services.Notification
-T044: Dockerfile for Methy.Services.Delivery
+T038: Dockerfile for Methi.Gateway
+T039: Dockerfile for Methi.Services.User
+T040: Dockerfile for Methi.Services.Restaurant
+T041: Dockerfile for Methi.Services.Order
+T042: Dockerfile for Methi.Services.Payment
+T043: Dockerfile for Methi.Services.Notification
+T044: Dockerfile for Methi.Services.Delivery
 ```
 
 ### Phase 4 (US2): All 11 tasks parallelizable
@@ -228,7 +228,7 @@ T069: .vscode/ config files
 
 1. Complete **Phase 1** (Setup) — ~14 config files, most parallelizable
 2. Complete **Phase 2** (Foundational) — 16 .NET projects, health checks, appsettings
-3. **Validate Phase 2**: `dotnet build Methy.slnx && dotnet test` → must pass with 0 errors
+3. **Validate Phase 2**: `dotnet build Methi.slnx && dotnet test` → must pass with 0 errors
 4. Complete **Phase 3** (US1) — Dockerfiles, Docker Compose, Angular workspace, scripts, README
 5. **Validate US1**: `docker compose up -d` + `ng serve` + all health checks return 200
 6. **STOP and DEMO**: US1 acceptance scenarios SC-001 through SC-007 all verified

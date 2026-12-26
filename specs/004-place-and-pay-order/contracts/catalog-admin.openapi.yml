@@ -1,6 +1,6 @@
 openapi: '3.0.3'
 info:
-  title: Methy Catalog administration
+  title: Methi Catalog administration
   description: Added to the Catalog contract. Every request needs an access token with the admin role.
   version: '0.3.0'
   contact:
@@ -10,7 +10,7 @@ servers:
     description: Local development
 tags:
   - name: Administration
-    description: Changing menus while Methy runs
+    description: Changing menus while Methi runs
 security:
   - bearer: []
 paths:
