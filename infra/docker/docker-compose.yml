@@ -345,6 +345,10 @@ services:
     depends_on:
       catalog-seed:
         condition: service_completed_successfully
+      # Catalog sends what this queues. Without a service that waits for it, "up --wait" reports the
+      # finished job as a failure.
+      catalog-republish:
+        condition: service_completed_successfully
       rabbitmq-init:
         condition: service_completed_successfully
 

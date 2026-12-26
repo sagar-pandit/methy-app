@@ -77,7 +77,11 @@
         }
       </mat-radio-group>
 
-      <button mat-flat-button type="submit" [disabled]="busy() || !canOrder(contents)">
+      <button
+        mat-flat-button
+        type="submit"
+        [disabled]="busy() || basket.isLoading() || !canOrder(contents)"
+      >
         Place order
       </button>
     </form>

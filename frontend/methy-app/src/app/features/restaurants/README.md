@@ -12,3 +12,5 @@ Browse restaurants and read their menus, without signing in.
 The shapes of the API answers are in `restaurant.models.ts`. Loading, not-found, "too many requests" and
 error states come from [`shared/request-status`](../../shared/request-status/), which also handles the one
 automatic retry.
+
+Customers see "Add to basket" beside each available item; it comes from [`basket`](../basket/).

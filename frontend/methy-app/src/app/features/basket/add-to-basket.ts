@@ -19,7 +19,7 @@ import { ReplaceBasketDialog } from './replace-basket.dialog';
       <button
         mat-stroked-button
         type="button"
-        [attr.aria-label]="'Add ' + name() + ' to basket'"
+        [attr.aria-label]="'Add to basket: ' + name()"
         [disabled]="busy()"
         (click)="add()"
       >

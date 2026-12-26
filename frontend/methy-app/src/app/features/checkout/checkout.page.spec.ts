@@ -158,6 +158,8 @@ describe('CheckoutPage', () => {
       items: [{ itemId: 'i1', name: 'Dosa', oldPrice: 120, newPrice: 130 }],
     });
     expect(alert()).toContain('₹120.00 → ₹130.00');
+    // Until the new total is shown, nothing can be ordered at the old one.
+    expect(button().disabled).toBe(true);
     http.expectOne('/api/v1/basket').flush(basket(130));
     await fixture.whenStable();
     expect(element.textContent).toContain('₹260.00');
