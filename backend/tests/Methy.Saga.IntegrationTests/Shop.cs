@@ -209,7 +209,8 @@ public sealed class Shop : IAsyncDisposable
     {
         await using (database)
         {
-            await database.Database.MigrateAsync(TestContext.Current.CancellationToken);
+            await ContainerStack.CreateDatabaseAsync(
+                () => database.Database.MigrateAsync(TestContext.Current.CancellationToken));
         }
     }
 

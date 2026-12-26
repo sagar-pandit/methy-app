@@ -25,7 +25,8 @@ public class ReadinessTests(WebApplicationFactory<Program> factory)
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
         Assert.Equal("{\"status\":\"Unhealthy\"}", await response.Content.ReadAsStringAsync(cancellationToken));
-        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"Took {watch.Elapsed}");
+        // Retrying would take half a minute. The limit leaves room for a busy build machine.
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(10), $"Took {watch.Elapsed}");
     }
 
     [Fact]

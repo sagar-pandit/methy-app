@@ -91,6 +91,7 @@ public sealed class PaymentApp : IAsyncDisposable
     {
         var options = new DbContextOptionsBuilder<PaymentDbContext>().UseSqlServer(connectionString).Options;
         await using var database = new PaymentDbContext(options);
-        await database.Database.MigrateAsync(TestContext.Current.CancellationToken);
+        await ContainerStack.CreateDatabaseAsync(
+            () => database.Database.MigrateAsync(TestContext.Current.CancellationToken));
     }
 }

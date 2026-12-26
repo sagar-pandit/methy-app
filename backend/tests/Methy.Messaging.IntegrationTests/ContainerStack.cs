@@ -30,6 +30,25 @@ public sealed class ContainerStack : IAsyncLifetime
         await _rabbit.DisposeAsync();
     }
 
+    private static readonly SemaphoreSlim CreatingDatabase = new(1, 1);
+
+    /// <summary>
+    /// Runs one database creation at a time. SQL Server refuses to create two at once, and test classes
+    /// run side by side.
+    /// </summary>
+    public static async Task CreateDatabaseAsync(Func<Task> create)
+    {
+        await CreatingDatabase.WaitAsync();
+        try
+        {
+            await create();
+        }
+        finally
+        {
+            CreatingDatabase.Release();
+        }
+    }
+
     /// <summary>A connection string for a database that does not exist yet.</summary>
     public string NewDatabase() => new SqlConnectionStringBuilder(_sql.GetConnectionString())
     {

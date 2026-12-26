@@ -91,8 +91,9 @@ public sealed class TestService : IAsyncDisposable
         var host = builder.Build();
         await using (var scope = host.Services.CreateAsyncScope())
         {
-            await scope.ServiceProvider.GetRequiredService<TestDbContext>()
-                .Database.EnsureCreatedAsync(TestContext.Current.CancellationToken);
+            var schema = scope.ServiceProvider.GetRequiredService<TestDbContext>().Database;
+            await ContainerStack.CreateDatabaseAsync(
+                () => schema.EnsureCreatedAsync(TestContext.Current.CancellationToken));
         }
 
         await host.StartAsync(TestContext.Current.CancellationToken);

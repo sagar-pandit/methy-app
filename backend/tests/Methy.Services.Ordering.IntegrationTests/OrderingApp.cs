@@ -88,6 +88,7 @@ public sealed class OrderingApp : IAsyncDisposable
     {
         var options = new DbContextOptionsBuilder<OrderingDbContext>().UseSqlServer(connectionString).Options;
         await using var database = new OrderingDbContext(options);
-        await database.Database.MigrateAsync(TestContext.Current.CancellationToken);
+        await ContainerStack.CreateDatabaseAsync(
+            () => database.Database.MigrateAsync(TestContext.Current.CancellationToken));
     }
 }

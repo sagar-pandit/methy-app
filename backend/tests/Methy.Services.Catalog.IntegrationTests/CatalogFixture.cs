@@ -14,6 +14,8 @@ using Testcontainers.MsSql;
 using Testcontainers.RabbitMq;
 
 [assembly: AssemblyFixture(typeof(Methy.Services.Catalog.IntegrationTests.CatalogFixture))]
+// All classes share one database, and some tests change it for a moment before putting it back.
+[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
 
 namespace Methy.Services.Catalog.IntegrationTests;
 
