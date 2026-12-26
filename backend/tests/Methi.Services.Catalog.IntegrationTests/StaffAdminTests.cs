@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Methi.Services.Catalog.IntegrationTests;
 
 /// <summary>Every test uses an account id of its own, and removes it afterwards.</summary>
-public class StaffAdminTests(CatalogFixture catalog) : IAsyncLifetime
+public sealed class StaffAdminTests(CatalogFixture catalog) : IAsyncLifetime
 {
     private static readonly Guid Restaurant = new("10000000-0000-0000-0000-000000000001");
     private static readonly Guid Other = new("10000000-0000-0000-0000-000000000003");
