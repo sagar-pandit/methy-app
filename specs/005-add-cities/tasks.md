@@ -64,8 +64,8 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 
 **Independent test**: add a city, see it listed, deactivate it, see it gone.
 
-- [ ] T026 [P] [US3] Add `tests/Methi.Services.Catalog.IntegrationTests/CityAdminTests.cs`: the story's scenarios, blank and overlong names, more than 5 alternatives, two simultaneous adds, repeated activation, 401 and 403
-- [ ] T027 [US3] Add `GET` and `POST /api/v1/admin/cities` and `PATCH /api/v1/admin/cities/{cityId}` in `Catalog/Administration/ManageCities.cs` and map them in `Administration/Admin.cs` (`data-model.md` `CityName.Name`, `CityName.IsPrimary`, `City.IsActive`); a unique-index violation answers 409
+- [X] T026 [P] [US3] Add `tests/Methi.Services.Catalog.IntegrationTests/CityAdminTests.cs`: the story's scenarios, blank and overlong names, more than 5 alternatives, two simultaneous adds, repeated activation, 401 and 403
+- [X] T027 [US3] Add `GET` and `POST /api/v1/admin/cities` and `PATCH /api/v1/admin/cities/{cityId}` in `Catalog/Administration/ManageCities.cs` and map them in `Administration/Admin.cs` (`data-model.md` `CityName.Name`, `CityName.IsPrimary`, `City.IsActive`); a unique-index violation answers 409
 
 **Checkpoint**: all stories work.
 
