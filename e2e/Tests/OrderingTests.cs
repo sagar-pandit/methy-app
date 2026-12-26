@@ -80,7 +80,7 @@ public class OrderingTests : IAsyncLifetime
         await Expect(newest).ToContainTextAsync("Waiting for restaurant");
         await newest.ClickAsync();
         await Expect(page).ToHaveURLAsync(order);
-        await Expect(page.GetByText("12 Lake Road, Chennai 600002")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"12 Lake Road, {kitchen.City} {kitchen.Pincode}")).ToBeVisibleAsync();
     }
 
     [Fact]
