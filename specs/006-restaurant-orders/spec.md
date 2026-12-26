@@ -134,7 +134,7 @@ taken, and check the order's state and what was charged.
 
 - **FR-001**: Administrators MUST be able to add, list and remove the staff of a restaurant, identifying each person by their account identifier and a name
 - **FR-002**: A person MUST be linked to at most one restaurant at a time; a restaurant MAY have several staff
-- **FR-003**: Removing a link MUST keep its history, and rebuilding the system's copies of restaurant data MUST include staff links, removed ones too
+- **FR-003**: Removing a link MUST mark it inactive instead of deleting it, and rebuilding the system's copies of restaurant data MUST include staff links, removed ones too
 - **FR-004**: A person MUST be able to use staff requests only when they have the restaurant staff role and an active link
 
 **Seeing orders**

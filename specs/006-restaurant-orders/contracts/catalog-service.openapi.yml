@@ -1,0 +1,57 @@
+# Additions to api/catalog-service.openapi.yml (0.5.0). Admin role required.
+openapi: '3.0.3'
+info:
+  title: Catalog staff additions
+  version: '0.5.0'
+paths:
+  /api/v1/admin/restaurants/{restaurantId}/staff:
+    parameters:
+      - { name: restaurantId, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: List the active staff of a restaurant
+      responses:
+        '200':
+          description: Active staff, by name
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/StaffMember' } }
+        '401': { description: Not signed in }
+        '403': { description: Not an admin }
+        '404': { description: No such restaurant }
+    post:
+      summary: Add a person as staff
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StaffMember' }
+      responses:
+        '201': { description: Added }
+        '400': { description: Missing or too long id or name }
+        '401': { description: Not signed in }
+        '403': { description: Not an admin }
+        '404': { description: No such active restaurant }
+        '409': { description: The person is already staff somewhere }
+  /api/v1/admin/restaurants/{restaurantId}/staff/{userId}:
+    delete:
+      summary: Remove a person from the restaurant's staff
+      parameters:
+        - { name: restaurantId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: userId, in: path, required: true, schema: { type: string, maxLength: 100 } }
+      responses:
+        '204': { description: Removed, or already removed }
+        '401': { description: Not signed in }
+        '403': { description: Not an admin }
+        '404': { description: This person was never staff of this restaurant }
+components:
+  schemas:
+    StaffMember:
+      type: object
+      required: [userId, name]
+      properties:
+        userId: { type: string, maxLength: 100 }
+        name: { type: string, maxLength: 100 }
