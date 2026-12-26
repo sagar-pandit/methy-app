@@ -60,10 +60,10 @@ specs/007-restaurant-menu-management/
 ```text
 api/                                    catalog and gateway OpenAPI
 backend/src/Methi.Services.Catalog/
-├── Administration/                     admin routes, restaurants, shared saving and conflicts
+├── Administration/                     admin routes, restaurants
 ├── Editing/                            who may edit what; menu sections, dishes, hours; the managed view
 ├── Staffing/                           staff routes and access
-├── Restaurants/, Cities/, Data/        settable fields, indexes, row versions, migration
+├── Restaurants/, Cities/, Data/        settable fields, indexes, row versions, migration, shared saving
 backend/src/Methi.Gateway/              appsettings.json: route /api/v1/staff/restaurant
 backend/tests/                          Catalog unit and integration, gateway and saga tests
 docs/, README.md, postman/              flow 03, build status, how to use it
