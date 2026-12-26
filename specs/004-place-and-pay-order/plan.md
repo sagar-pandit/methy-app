@@ -18,14 +18,14 @@ The reasons for each choice are in [research.md](./research.md).
 **Primary Dependencies**: New: `RabbitMQ.Client` 7.3.1, `Testcontainers.RabbitMq` 4.17.0. Existing:
 EF Core 10.0.16, YARP 2.3.0, Angular Material 22.3, prometheus-net, OpenTelemetry
 
-**Storage**: SQL Server 2022. New databases `methy_ordering` and `methy_payment`, each with its own
-login. `methy_catalog` gains version numbers and an outbox
+**Storage**: SQL Server 2022. New databases `methi_ordering` and `methi_payment`, each with its own
+login. `methi_catalog` gains version numbers and an outbox
 
 **Testing**: xUnit v3, Testcontainers (SQL Server, RabbitMQ), TimeProvider.Testing, Vitest,
 Playwright with axe
 
 **Target Platform**: Linux containers in Docker Compose, and current desktop and mobile browsers.
-Kubernetes is out of scope until [issue #86](https://github.com/sagar-pandit/methy-app/issues/86)
+Kubernetes is out of scope until [issue #86](https://github.com/sagar-pandit/methi-app/issues/86)
 
 **Project Type**: Web application with microservices
 
@@ -79,22 +79,22 @@ api/
 
 backend/
 ├── src/
-│   ├── Methy.Messaging/            # New: contracts, outbox, inbox, consumers, topology
-│   ├── Methy.Services.Catalog/     # Changed: versions, outbox, admin requests, republish
-│   ├── Methy.Services.Ordering/    # Changed: MenuCopy/, Baskets/, Orders/, Data/
-│   ├── Methy.Services.Payment/     # Changed: Payments/, Provider/, Data/
-│   ├── Methy.Shared/               # Changed: traces messaging
-│   └── Methy.Gateway/              # Changed: routes only
+│   ├── Methi.Messaging/            # New: contracts, outbox, inbox, consumers, topology
+│   ├── Methi.Services.Catalog/     # Changed: versions, outbox, admin requests, republish
+│   ├── Methi.Services.Ordering/    # Changed: MenuCopy/, Baskets/, Orders/, Data/
+│   ├── Methi.Services.Payment/     # Changed: Payments/, Provider/, Data/
+│   ├── Methi.Shared/               # Changed: traces messaging
+│   └── Methi.Gateway/              # Changed: routes only
 └── tests/
-    ├── Methy.Messaging.IntegrationTests/          # New
-    ├── Methy.Services.Ordering.Tests/             # Changed: rules without containers
-    ├── Methy.Services.Ordering.IntegrationTests/  # New
-    ├── Methy.Services.Payment.Tests/              # Changed
-    ├── Methy.Services.Payment.IntegrationTests/   # New
-    ├── Methy.Services.Catalog.IntegrationTests/   # Changed
-    └── Methy.Saga.IntegrationTests/               # New: Ordering and Payment together
+    ├── Methi.Messaging.IntegrationTests/          # New
+    ├── Methi.Services.Ordering.Tests/             # Changed: rules without containers
+    ├── Methi.Services.Ordering.IntegrationTests/  # New
+    ├── Methi.Services.Payment.Tests/              # Changed
+    ├── Methi.Services.Payment.IntegrationTests/   # New
+    ├── Methi.Services.Catalog.IntegrationTests/   # Changed
+    └── Methi.Saga.IntegrationTests/               # New: Ordering and Payment together
 
-frontend/methy-app/src/app/
+frontend/methi-app/src/app/
 ├── features/basket/, features/checkout/   # New pages
 ├── features/orders/                       # Changed: list and one order
 ├── features/restaurants/                  # Changed: add to basket
@@ -105,8 +105,8 @@ infra/docker/                              # Changed: databases, migrations, rep
 ```
 
 **Structure Decision**: Keep the existing layout. Messaging code that three services need goes into
-one new library, `Methy.Messaging`, so that the gateway does not take on RabbitMQ and EF Core through
-`Methy.Shared`.
+one new library, `Methi.Messaging`, so that the gateway does not take on RabbitMQ and EF Core through
+`Methi.Shared`.
 
 ## Build Order
 

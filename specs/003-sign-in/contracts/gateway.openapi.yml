@@ -1,8 +1,8 @@
 openapi: '3.0.3'
 info:
-  title: Methy API Gateway
+  title: Methi API Gateway
   description: |
-    Entry point for all Methy platform client requests. Serves the app, signs
+    Entry point for all Methi platform client requests. Serves the app, signs
     browsers in, keeps their tokens, and routes requests to the services.
     Browsers hold only session cookies. A state-changing request with a session
     needs the X-XSRF-TOKEN header, or a __RequestVerificationToken form field.
@@ -228,7 +228,7 @@ components:
     session:
       type: apiKey
       in: cookie
-      name: __Host-methy-session
+      name: __Host-methi-session
   parameters:
     ReturnUrl:
       name: returnUrl
@@ -322,7 +322,7 @@ components:
         email:
           type: string
           format: email
-          example: customer@methy.local
+          example: customer@methi.local
         roles:
           type: array
           items:

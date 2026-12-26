@@ -1,14 +1,14 @@
 asyncapi: '3.0.0'
 info:
-  title: Methy messages
+  title: Methi messages
   version: '0.1.0'
   description: |
     Messages between services over RabbitMQ. Each has a unique `messageId` property, its name in the
     `type` property and a `traceparent` header. Delivery is at least once, so consumers keep an inbox.
   contact:
-    name: Methy
-    url: https://github.com/sagar-pandit/methy-app
-    email: noreply@methy.local
+    name: Methi
+    url: https://github.com/sagar-pandit/methi-app
+    email: noreply@methi.local
   tags:
     - name: orders
       description: Ordering, payment and menu copies
@@ -18,61 +18,61 @@ defaultContentType: application/json
 servers:
   local:
     host: localhost:5672
-    pathname: /methy
+    pathname: /methi
     protocol: amqp
     description: Local RabbitMQ
 channels:
   restaurantChanged:
     address: catalog.restaurant-changed
-    description: Topic exchange methy.events, to the ordering queue
+    description: Topic exchange methi.events, to the ordering queue
     messages:
       RestaurantChanged:
         $ref: '#/components/messages/RestaurantChanged'
   menuChanged:
     address: catalog.menu-changed
-    description: Topic exchange methy.events, to the ordering queue
+    description: Topic exchange methi.events, to the ordering queue
     messages:
       MenuChanged:
         $ref: '#/components/messages/MenuChanged'
   authorisePayment:
     address: payment.authorise
-    description: Command. Direct exchange methy.commands, to the payment queue
+    description: Command. Direct exchange methi.commands, to the payment queue
     messages:
       AuthorisePayment:
         $ref: '#/components/messages/AuthorisePayment'
   voidPayment:
     address: payment.void
-    description: Command. Direct exchange methy.commands, to the payment queue
+    description: Command. Direct exchange methi.commands, to the payment queue
     messages:
       VoidPayment:
         $ref: '#/components/messages/VoidPayment'
   paymentAuthorised:
     address: payment.authorised
-    description: Topic exchange methy.events, to the ordering queue
+    description: Topic exchange methi.events, to the ordering queue
     messages:
       PaymentAuthorised:
         $ref: '#/components/messages/PaymentAuthorised'
   paymentDeclined:
     address: payment.declined
-    description: Topic exchange methy.events, to the ordering queue
+    description: Topic exchange methi.events, to the ordering queue
     messages:
       PaymentDeclined:
         $ref: '#/components/messages/PaymentDeclined'
   paymentVoided:
     address: payment.voided
-    description: Topic exchange methy.events, to the ordering queue
+    description: Topic exchange methi.events, to the ordering queue
     messages:
       PaymentVoided:
         $ref: '#/components/messages/PaymentVoided'
   orderAwaitingRestaurant:
     address: order.awaiting-restaurant
-    description: Topic exchange methy.events, to the notification queue
+    description: Topic exchange methi.events, to the notification queue
     messages:
       OrderAwaitingRestaurant:
         $ref: '#/components/messages/OrderAwaitingRestaurant'
   orderCancelled:
     address: order.cancelled
-    description: Topic exchange methy.events, to the notification and delivery queues
+    description: Topic exchange methi.events, to the notification and delivery queues
     messages:
       OrderCancelled:
         $ref: '#/components/messages/OrderCancelled'

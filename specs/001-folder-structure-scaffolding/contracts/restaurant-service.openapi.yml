@@ -1,8 +1,8 @@
 openapi: "3.0.3"
 info:
-  title: Methy Restaurant Service
+  title: Methi Restaurant Service
   description: |
-    Manages restaurant listings, menus, categories, and availability for the Methy platform.
+    Manages restaurant listings, menus, categories, and availability for the Methi platform.
     Handles restaurant search, menu browsing, and item management.
     Full API contract will be defined in Phase 3 (Restaurant Browsing & Menu Display).
   version: "0.1.0"

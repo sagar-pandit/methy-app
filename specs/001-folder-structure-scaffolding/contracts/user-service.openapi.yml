@@ -1,8 +1,8 @@
 openapi: "3.0.3"
 info:
-  title: Methy User Service
+  title: Methi User Service
   description: |
-    Manages user accounts, authentication, and profiles for the Methy platform.
+    Manages user accounts, authentication, and profiles for the Methi platform.
     Handles registration, login, profile updates, and address management.
     Full API contract will be defined in Phase 2 (Authentication & User Management).
   version: "0.1.0"

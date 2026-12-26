@@ -1,8 +1,8 @@
 openapi: '3.0.3'
 info:
-  title: Methy Ordering Service
+  title: Methi Ordering Service
   description: |
-    Manages the full order lifecycle for the Methy platform: cart management,
+    Manages the full order lifecycle for the Methi platform: cart management,
     order placement, order status tracking, and order history.
     Full API contract will be defined in Phase 4 (Order Placement & Tracking).
   version: '0.2.0'
@@ -70,7 +70,7 @@ components:
         email:
           type: string
           format: email
-          example: customer@methy.local
+          example: customer@methi.local
         roles:
           type: array
           items:

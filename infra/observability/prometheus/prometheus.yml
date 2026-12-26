@@ -2,34 +2,34 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
-# /metrics is served by prometheus-net, wired up in Methy.Shared/ObservabilityExtensions.cs.
+# /metrics is served by prometheus-net, wired up in Methi.Shared/ObservabilityExtensions.cs.
 scrape_configs:
-  - job_name: 'methy-gateway'
+  - job_name: 'methi-gateway'
     static_configs:
-      - targets: ['methy-gateway:8080']
+      - targets: ['methi-gateway:8080']
     metrics_path: /metrics
 
-  - job_name: 'methy-catalog'
+  - job_name: 'methi-catalog'
     static_configs:
-      - targets: ['methy-catalog:8080']
+      - targets: ['methi-catalog:8080']
     metrics_path: /metrics
 
-  - job_name: 'methy-ordering'
+  - job_name: 'methi-ordering'
     static_configs:
-      - targets: ['methy-ordering:8080']
+      - targets: ['methi-ordering:8080']
     metrics_path: /metrics
 
-  - job_name: 'methy-payment'
+  - job_name: 'methi-payment'
     static_configs:
-      - targets: ['methy-payment:8080']
+      - targets: ['methi-payment:8080']
     metrics_path: /metrics
 
-  - job_name: 'methy-notification'
+  - job_name: 'methi-notification'
     static_configs:
-      - targets: ['methy-notification:8080']
+      - targets: ['methi-notification:8080']
     metrics_path: /metrics
 
-  - job_name: 'methy-delivery'
+  - job_name: 'methi-delivery'
     static_configs:
-      - targets: ['methy-delivery:8080']
+      - targets: ['methi-delivery:8080']
     metrics_path: /metrics

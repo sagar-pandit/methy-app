@@ -42,7 +42,7 @@ A period runs past midnight when its closing time is not later than its opening 
 
 ## 4. Validation and error format
 
-**Decision**: Use the validation built into .NET 10 minimal APIs, and return every error as Problem Details (`application/problem+json`). Set this up in `Methy.Shared` so every service behaves the same.
+**Decision**: Use the validation built into .NET 10 minimal APIs, and return every error as Problem Details (`application/problem+json`). Set this up in `Methi.Shared` so every service behaves the same.
 
 - `page` must be 1 to 10,000 and `pageSize` 1 to 50.
 - The restaurant reference is a GUID. The endpoint reads it as text and checks it, so that a malformed one returns 400 with a message for `restaurantId`. A route constraint would answer 404, and automatic conversion returns a 400 without a reason.
@@ -76,11 +76,11 @@ A period runs past midnight when its closing time is not later than its opening 
 
 ## 7. Database and access
 
-**Decision**: EF Core `10.0.16` with SQL Server. Catalog gets its own database, `methy_catalog`, and its own login. The login can only read, because this feature only reads.
+**Decision**: EF Core `10.0.16` with SQL Server. Catalog gets its own database, `methi_catalog`, and its own login. The login can only read, because this feature only reads.
 
 **Rationale**: Follows ADR-005. EF Core 10 matches .NET 10; EF Core 11 is available but does not match the LTS runtime. Endpoints use the `DbContext` directly, because a repository layer would only repeat it.
 
-**Alternatives considered**: Keeping the shared `methy` database and `sa` login goes against the approved design.
+**Alternatives considered**: Keeping the shared `methi` database and `sa` login goes against the approved design.
 
 ## 8. Migrations
 
@@ -137,7 +137,7 @@ It holds 50 active restaurants, which is three pages. Some are open 24 hours and
 **Decision**:
 
 - **Unit tests**: the opening rule, validation, and the gateway against a small fake Catalog. No Docker.
-- **Integration tests**: a new `Methy.Services.Catalog.IntegrationTests` project using `Testcontainers.MsSql` `4.17.0`. It runs the real migrations and the real sample data script.
+- **Integration tests**: a new `Methi.Services.Catalog.IntegrationTests` project using `Testcontainers.MsSql` `4.17.0`. It runs the real migrations and the real sample data script.
 - **App tests**: Vitest for pages, states and the retry.
 - **End-to-end tests**: Playwright against the local stack. The accessibility tests fake the API responses, because their CI job runs only the frontend.
 

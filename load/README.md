@@ -12,7 +12,7 @@ address. Raise the limit first, or most requests fail with 429:
 
 ```powershell
 $env:RateLimit__PermitLimit = 1000000
-docker compose --project-directory infra/docker up -d methy-gateway
+docker compose --project-directory infra/docker up -d methi-gateway
 docker compose --project-directory infra/docker --profile load run --rm k6
 ```
 
@@ -20,7 +20,7 @@ Afterwards, put the normal limit back:
 
 ```powershell
 Remove-Item Env:RateLimit__PermitLimit
-docker compose --project-directory infra/docker up -d methy-gateway
+docker compose --project-directory infra/docker up -d methi-gateway
 ```
 
 | Variable   | Default | Meaning                                         |

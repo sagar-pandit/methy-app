@@ -4,49 +4,49 @@
 # NOTE: Port mappings are defined in docker-compose.yml only (no duplicates).
 
 services:
-  methy-gateway:
+  methi-gateway:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
       RabbitMQ__Host: rabbitmq
 
-  methy-catalog:
+  methi-catalog:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Kestrel__Endpoints__Http__Url: 'http://+:8080'
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_catalog;User Id=methy_catalog;Password=${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd};TrustServerCertificate=true'
-      RabbitMQ__Host: rabbitmq
-      RabbitMQ__Username: '${RABBITMQ_DEFAULT_USER:-guest}'
-      RabbitMQ__Password: '${RABBITMQ_DEFAULT_PASS:-guest}'
-
-  methy-ordering:
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      Kestrel__Endpoints__Http__Url: 'http://+:8080'
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_ordering;User Id=methy_ordering;Password=${ORDERING_DB_PASSWORD:-OrderingStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_catalog;User Id=methi_catalog;Password=${CATALOG_DB_PASSWORD:-CatalogStrong!Passw0rd};TrustServerCertificate=true'
       RabbitMQ__Host: rabbitmq
       RabbitMQ__Username: '${RABBITMQ_DEFAULT_USER:-guest}'
       RabbitMQ__Password: '${RABBITMQ_DEFAULT_PASS:-guest}'
 
-  methy-payment:
+  methi-ordering:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Kestrel__Endpoints__Http__Url: 'http://+:8080'
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy_payment;User Id=methy_payment;Password=${PAYMENT_DB_PASSWORD:-PaymentStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_ordering;User Id=methi_ordering;Password=${ORDERING_DB_PASSWORD:-OrderingStrong!Passw0rd};TrustServerCertificate=true'
       RabbitMQ__Host: rabbitmq
       RabbitMQ__Username: '${RABBITMQ_DEFAULT_USER:-guest}'
       RabbitMQ__Password: '${RABBITMQ_DEFAULT_PASS:-guest}'
 
-  methy-notification:
+  methi-payment:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Kestrel__Endpoints__Http__Url: 'http://+:8080'
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi_payment;User Id=methi_payment;Password=${PAYMENT_DB_PASSWORD:-PaymentStrong!Passw0rd};TrustServerCertificate=true'
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: '${RABBITMQ_DEFAULT_USER:-guest}'
+      RabbitMQ__Password: '${RABBITMQ_DEFAULT_PASS:-guest}'
+
+  methi-notification:
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Kestrel__Endpoints__Http__Url: 'http://+:8080'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
       RabbitMQ__Host: rabbitmq
 
-  methy-delivery:
+  methi-delivery:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       Kestrel__Endpoints__Http__Url: 'http://+:8080'
-      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methy;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
+      ConnectionStrings__Default: 'Server=sql-server,1433;Database=methi;User Id=sa;Password=${SA_PASSWORD:-YourStrong!Passw0rd};TrustServerCertificate=true'
       RabbitMQ__Host: rabbitmq

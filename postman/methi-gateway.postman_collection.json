@@ -1,0 +1,77 @@
+{
+  "info": {
+    "_postman_id": "methi-gateway",
+    "name": "Methi - Gateway",
+    "description": "The gateway uses this machine's development certificate, so turn off Settings > General > SSL certificate verification, or add infra/docker/certs/localhost.pem as a CA certificate. Signing in happens in a browser. To call an endpoint as a signed-in user, copy the __Host-methi-session cookie from the browser's developer tools into Postman's cookies for localhost.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/health",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "List Restaurants",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/restaurants?page=1&pageSize=20",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "restaurants"],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "pageSize",
+              "value": "20"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Restaurant and Menu",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/restaurants/{{restaurantId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "restaurants", "{{restaurantId}}"]
+        }
+      }
+    },
+    {
+      "name": "Get Session",
+      "request": {
+        "method": "GET",
+        "description": "Whether this cookie has a session, and if so the name and roles.",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/session",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "session"]
+        }
+      }
+    },
+    {
+      "name": "Get My Account",
+      "request": {
+        "method": "GET",
+        "description": "Answers 401 without a session cookie. Ordering answers it, with the token the gateway adds.",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/me",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "me"]
+        }
+      }
+    }
+  ]
+}

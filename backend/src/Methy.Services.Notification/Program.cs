@@ -1,9 +1,0 @@
-using Methy.Shared;
-
-var builder = WebApplication.CreateBuilder(args);
-builder.AddServiceDefaults();
-
-var app = builder.Build();
-app.UseServiceDefaults();
-
-await app.RunAsync();

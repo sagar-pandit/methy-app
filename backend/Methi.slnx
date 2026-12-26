@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Methi.Gateway/Methi.Gateway.csproj" />
+    <Project Path="src/Methi.Messaging/Methi.Messaging.csproj" />
+    <Project Path="src/Methi.Services.Catalog/Methi.Services.Catalog.csproj" />
+    <Project Path="src/Methi.Services.Delivery/Methi.Services.Delivery.csproj" />
+    <Project Path="src/Methi.Services.Notification/Methi.Services.Notification.csproj" />
+    <Project Path="src/Methi.Services.Ordering/Methi.Services.Ordering.csproj" />
+    <Project Path="src/Methi.Services.Payment/Methi.Services.Payment.csproj" />
+    <Project Path="src/Methi.Shared/Methi.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Methi.Gateway.IntegrationTests/Methi.Gateway.IntegrationTests.csproj" />
+    <Project Path="tests/Methi.Gateway.Tests/Methi.Gateway.Tests.csproj" />
+    <Project Path="tests/Methi.Messaging.IntegrationTests/Methi.Messaging.IntegrationTests.csproj" />
+    <Project Path="tests/Methi.Saga.IntegrationTests/Methi.Saga.IntegrationTests.csproj" />
+    <Project Path="tests/Methi.Services.Catalog.IntegrationTests/Methi.Services.Catalog.IntegrationTests.csproj" />
+    <Project Path="tests/Methi.Services.Catalog.Tests/Methi.Services.Catalog.Tests.csproj" />
+    <Project Path="tests/Methi.Services.Delivery.Tests/Methi.Services.Delivery.Tests.csproj" />
+    <Project Path="tests/Methi.Services.Notification.Tests/Methi.Services.Notification.Tests.csproj" />
+    <Project Path="tests/Methi.Services.Ordering.IntegrationTests/Methi.Services.Ordering.IntegrationTests.csproj" />
+    <Project Path="tests/Methi.Services.Ordering.Tests/Methi.Services.Ordering.Tests.csproj" />
+    <Project Path="tests/Methi.Services.Payment.IntegrationTests/Methi.Services.Payment.IntegrationTests.csproj" />
+    <Project Path="tests/Methi.Services.Payment.Tests/Methi.Services.Payment.Tests.csproj" />
+    <Project Path="tests/Methi.Shared.Tests/Methi.Shared.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -17,18 +17,18 @@ jobs:
     strategy:
       matrix:
         include:
-          - service: Methy.Gateway
-            image: methy-gateway
-          - service: Methy.Services.Catalog
-            image: methy-catalog
-          - service: Methy.Services.Ordering
-            image: methy-ordering
-          - service: Methy.Services.Payment
-            image: methy-payment
-          - service: Methy.Services.Notification
-            image: methy-notification
-          - service: Methy.Services.Delivery
-            image: methy-delivery
+          - service: Methi.Gateway
+            image: methi-gateway
+          - service: Methi.Services.Catalog
+            image: methi-catalog
+          - service: Methi.Services.Ordering
+            image: methi-ordering
+          - service: Methi.Services.Payment
+            image: methi-payment
+          - service: Methi.Services.Notification
+            image: methi-notification
+          - service: Methi.Services.Delivery
+            image: methi-delivery
 
     steps:
       - name: Checkout
@@ -42,7 +42,7 @@ jobs:
         with:
           context: backend
           # The gateway image also builds the Angular app. The other images ignore this.
-          build-contexts: frontend=frontend/methy-app
+          build-contexts: frontend=frontend/methi-app
           file: backend/src/${{ matrix.service }}/Dockerfile
           push: false
           load: true # the scan below needs the image in the local Docker

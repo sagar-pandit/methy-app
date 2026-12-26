@@ -4,7 +4,7 @@ using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 /// <summary>
 /// Placing and paying for an order (spec 004, Stories 1 to 4). Needs the local stack with its sample
@@ -14,8 +14,8 @@ namespace Methy.E2E.Tests;
 public class OrderingTests : IAsyncLifetime
 {
     private const string Gateway = LocalStack.Gateway;
-    private const string Customer = "customer@methy.local";
-    private const string Admin = "admin@methy.local";
+    private const string Customer = "customer@methi.local";
+    private const string Admin = "admin@methi.local";
 
     private IPlaywright _playwright = null!;
     private IBrowser _browser = null!;

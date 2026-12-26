@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 /// <summary>What a visitor without a mouse does: tab to a control, then type or press Enter.</summary>
 public static class KeyboardActions

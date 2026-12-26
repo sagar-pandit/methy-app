@@ -5,7 +5,7 @@ Each entry gives the decision, the reason and what else was considered. Keycloak
 ## R1. Gateway sign-in
 
 - **Decision**: ASP.NET Core cookie and OpenID Connect handlers in the gateway: authorization code with PKCE, a confidential client, and `prompt=login` on every sign-in.
-- **Reason**: ADR-002 and flow 01. `prompt=login` means an ended Methy session is never restored silently by a Keycloak session that is still alive.
+- **Reason**: ADR-002 and flow 01. `prompt=login` means an ended Methi session is never restored silently by a Keycloak session that is still alive.
 - **Alternatives**: Duende.BFF (needs a commercial licence). oauth2-proxy (hides what this feature is meant to teach). Tokens in Angular (rejected in ADR-002).
 
 ## R2. Session storage
@@ -49,12 +49,12 @@ Each entry gives the decision, the reason and what else was considered. Keycloak
 
 ## R8. Token validation in services
 
-- **Decision**: `JwtBearer` set up once in `Methy.Shared`: check signature, issuer, audience `methy-api` and expiry, with 30 seconds of clock skew. Keycloak mappers add the audience and a flat `roles` claim.
+- **Decision**: `JwtBearer` set up once in `Methi.Shared`: check signature, issuer, audience `methi-api` and expiry, with 30 seconds of clock skew. Keycloak mappers add the audience and a flat `roles` claim.
 - **Reason**: The default 5 minutes of skew would double the time a removed role keeps working. Flat claims need no parsing code.
 
 ## R9. One Keycloak, two addresses
 
-- **Decision**: `KC_HOSTNAME=https://localhost:8443` with `KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true`. The gateway and services fetch metadata and keys from `http://keycloak:8080`, and expect the issuer `https://localhost:8443/realms/methy`.
+- **Decision**: `KC_HOSTNAME=https://localhost:8443` with `KC_HOSTNAME_BACKCHANNEL_DYNAMIC=true`. The gateway and services fetch metadata and keys from `http://keycloak:8080`, and expect the issuer `https://localhost:8443/realms/methi`.
 - **Reason**: The browser needs HTTPS on this machine, and containers cannot use `localhost` to reach Keycloak. Internal traffic may be plain (FR-016).
 - **Alternatives**: Proxying Keycloak through the gateway (puts its pages on the app's origin, and differs from the design diagram). A hosts file entry (extra setup step).
 
@@ -85,7 +85,7 @@ Each entry gives the decision, the reason and what else was considered. Keycloak
 
 ## R13. Keycloak settings
 
-- **Database**: SQL Server, database `methy_keycloak`, its own login, `READ_COMMITTED_SNAPSHOT ON`.
+- **Database**: SQL Server, database `methi_keycloak`, its own login, `READ_COMMITTED_SNAPSHOT ON`.
 - **Realm**: imported from a committed file at startup. Secrets are `${VARIABLE}` placeholders filled from the environment. An existing realm is left unchanged, so a change to the file needs a reset.
 - **Lockout**: temporary, 5 failures, "multiples" strategy, 60-second step, 900-second maximum. The quick-login check is set to 0, because by default two fast attempts lock the account. A locked user sees the usual "Invalid username or password".
 - **Registration**: opened by the app with `prompt=create`.

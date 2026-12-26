@@ -7,7 +7,7 @@
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/backend/src/Methy.Gateway/Methy.Gateway.csproj",
+        "${workspaceFolder}/backend/src/Methi.Gateway/Methi.Gateway.csproj",
         "/property:GenerateFullPaths=true"
       ],
       "problemMatcher": "$msCompile",
@@ -19,7 +19,7 @@
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/backend/src/Methy.Services.Catalog/Methy.Services.Catalog.csproj",
+        "${workspaceFolder}/backend/src/Methi.Services.Catalog/Methi.Services.Catalog.csproj",
         "/property:GenerateFullPaths=true"
       ],
       "problemMatcher": "$msCompile",
@@ -31,7 +31,7 @@
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/backend/src/Methy.Services.Ordering/Methy.Services.Ordering.csproj",
+        "${workspaceFolder}/backend/src/Methi.Services.Ordering/Methi.Services.Ordering.csproj",
         "/property:GenerateFullPaths=true"
       ],
       "problemMatcher": "$msCompile",
@@ -43,7 +43,7 @@
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/backend/src/Methy.Services.Payment/Methy.Services.Payment.csproj",
+        "${workspaceFolder}/backend/src/Methi.Services.Payment/Methi.Services.Payment.csproj",
         "/property:GenerateFullPaths=true"
       ],
       "problemMatcher": "$msCompile",
@@ -55,7 +55,7 @@
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/backend/src/Methy.Services.Notification/Methy.Services.Notification.csproj",
+        "${workspaceFolder}/backend/src/Methi.Services.Notification/Methi.Services.Notification.csproj",
         "/property:GenerateFullPaths=true"
       ],
       "problemMatcher": "$msCompile",
@@ -67,7 +67,7 @@
       "type": "process",
       "args": [
         "build",
-        "${workspaceFolder}/backend/src/Methy.Services.Delivery/Methy.Services.Delivery.csproj",
+        "${workspaceFolder}/backend/src/Methi.Services.Delivery/Methi.Services.Delivery.csproj",
         "/property:GenerateFullPaths=true"
       ],
       "problemMatcher": "$msCompile",

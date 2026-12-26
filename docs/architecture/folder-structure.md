@@ -1,11 +1,11 @@
-# Methy Platform — Folder Structure
+# Methi Platform — Folder Structure
 
 > The repository layout **as it is today** (scaffold, plus browsing restaurants, signing in, and placing and
 > paying for an order). The approved design it is moving towards is in
 > [target-architecture.md](target-architecture.md).
 
 ```
-methy-app/                               ← repository root
+methi-app/                               ← repository root
 ├── .editorconfig
 ├── .env.example
 ├── .gitattributes
@@ -48,52 +48,52 @@ methy-app/                               ← repository root
 │
 ├── backend/                             ← .NET 10 solution
 │   ├── .dockerignore                    ← used by every image build (context is backend/)
-│   ├── Methy.slnx
+│   ├── Methi.slnx
 │   ├── Directory.Build.props
 │   ├── Directory.Packages.props
 │   ├── coverage.runsettings             ← leaves generated code out of coverage
 │   ├── dotnet-tools.json                ← EF Core, ReportGenerator and the SonarQube scanner
 │   │
 │   ├── src/
-│   │   ├── Methy.Gateway/               ← API Gateway (HTTPS port 5001; 5000 redirects)
-│   │   │   ├── Methy.Gateway.csproj
+│   │   ├── Methi.Gateway/               ← API Gateway (HTTPS port 5001; 5000 redirects)
+│   │   │   ├── Methi.Gateway.csproj
 │   │   │   ├── Program.cs
 │   │   │   ├── Auth/                    ← sign-in, sessions, tokens and CSRF protection
 │   │   │   ├── Dockerfile
 │   │   │   ├── Properties/launchSettings.json
 │   │   │   ├── appsettings.json
 │   │   │   └── appsettings.Development.json
-│   │   ├── Methy.Services.Catalog/      ← port 5002
+│   │   ├── Methi.Services.Catalog/      ← port 5002
 │   │   │   ├── Data/                    ← DbContext, table setup and migrations
 │   │   │   ├── Restaurants/             ← entities, opening rule and endpoints
 │   │   │   ├── Administration/          ← the administrator's changes
 │   │   │   └── Publishing/              ← sends the whole catalog again
-│   │   ├── Methy.Services.Ordering/     ← port 5003
+│   │   ├── Methi.Services.Ordering/     ← port 5003
 │   │   │   ├── Baskets/  Orders/        ← endpoints, checkout, handlers and time limits
 │   │   │   ├── MenuCopy/                ← Ordering's copy of menus and prices
 │   │   │   ├── Customers/               ← who may order
 │   │   │   └── Data/                    ← DbContext and migrations
-│   │   ├── Methy.Services.Payment/      ← port 5004
+│   │   ├── Methi.Services.Payment/      ← port 5004
 │   │   │   ├── Payments/  Provider/     ← holds and releases money; the pretend provider
 │   │   │   └── Data/                    ← DbContext and migrations
-│   │   ├── Methy.Services.Notification/ ← port 5005
-│   │   ├── Methy.Services.Delivery/     ← port 5006
-│   │   ├── Methy.Messaging/             ← messages, outbox, inbox, retries and dead letters
-│   │   └── Methy.Shared/                ← class library for technical code (no Dockerfile)
+│   │   ├── Methi.Services.Notification/ ← port 5005
+│   │   ├── Methi.Services.Delivery/     ← port 5006
+│   │   ├── Methi.Messaging/             ← messages, outbox, inbox, retries and dead letters
+│   │   └── Methi.Shared/                ← class library for technical code (no Dockerfile)
 │   │
 │   └── tests/
-│       ├── Methy.<name>.Tests/                       ← unit tests, without Docker
-│       ├── Methy.Gateway.IntegrationTests/           ← uses real Keycloak and Redis containers
-│       ├── Methy.<name>.IntegrationTests/            ← use real SQL Server and RabbitMQ containers
-│       └── Methy.Saga.IntegrationTests/              ← Ordering and Payment together, with failures
+│       ├── Methi.<name>.Tests/                       ← unit tests, without Docker
+│       ├── Methi.Gateway.IntegrationTests/           ← uses real Keycloak and Redis containers
+│       ├── Methi.<name>.IntegrationTests/            ← use real SQL Server and RabbitMQ containers
+│       └── Methi.Saga.IntegrationTests/              ← Ordering and Payment together, with failures
 │
-├── e2e/                                 ← Playwright E2E tests in C# (not part of Methy.slnx)
-│   ├── Methy.E2E.csproj
+├── e2e/                                 ← Playwright E2E tests in C# (not part of Methi.slnx)
+│   ├── Methi.E2E.csproj
 │   ├── Tests/                           ← one file per user journey
 │   └── PageObjects/                     ← page object models
 │
 ├── frontend/                            ← Angular 22 + Material Design 3
-│   └── methy-app/
+│   └── methi-app/
 │       ├── angular.json
 │       ├── eslint.config.js
 │       ├── package.json
@@ -129,7 +129,7 @@ methy-app/                               ← repository root
 │   │   ├── docker-compose.yml           ← all services; observability is a profile
 │   │   ├── docker-compose.override.yml  ← dev overrides
 │   │   ├── rabbitmq/definitions.json
-│   │   ├── keycloak/methy-realm.json    ← realm, client, roles and sample accounts
+│   │   ├── keycloak/methi-realm.json    ← realm, client, roles and sample accounts
 │   │   ├── certs/                       ← this machine's certificate (not in Git)
 │   │   └── sql/                         ← creates the databases, and the Catalog sample data
 │   ├── k8s/                             ← namespace, deployments, services, ingress
@@ -182,13 +182,13 @@ methy-app/                               ← repository root
 
 ```powershell
 # Build all backend projects
-cd backend && dotnet build Methy.slnx
+cd backend && dotnet build Methi.slnx
 
 # Run all backend tests
-cd backend && dotnet test Methy.slnx
+cd backend && dotnet test Methi.slnx
 
 # Build the E2E tests
-dotnet build e2e/Methy.E2E.csproj
+dotnet build e2e/Methi.E2E.csproj
 
 # Once per machine: the HTTPS certificate and local secrets
 ./scripts/setup-sign-in.ps1
@@ -200,5 +200,5 @@ cd infra/docker && docker compose up -d
 cd infra/docker && docker compose --profile observability up -d
 
 # Start the Angular dev server
-cd frontend/methy-app && npm start
+cd frontend/methi-app && npm start
 ```

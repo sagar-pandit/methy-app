@@ -98,7 +98,7 @@ If a part of the system stops while orders are being processed, orders are compl
 
 **Acceptance Scenarios**:
 
-1. **Given** message delivery between parts of Methy is down, **When** a customer places an order, **Then** it is still accepted, and it is processed after delivery returns
+1. **Given** message delivery between parts of Methi is down, **When** a customer places an order, **Then** it is still accepted, and it is processed after delivery returns
 2. **Given** the payment part is down, **When** it returns within the time limit, **Then** waiting orders are paid and move on
 3. **Given** the same message arrives twice or late, **When** it is handled, **Then** nothing happens a second time and no order moves backwards
 4. **Given** a message keeps failing, **When** the retries run out, **Then** it is set aside with enough detail to find and fix it, and other orders carry on
@@ -158,7 +158,7 @@ If a part of the system stops while orders are being processed, orders are compl
 
 - **FR-012**: Payment MUST only hold (authorise) the money. Nothing is taken in this feature
 - **FR-013**: The mock payment provider MUST offer repeatable test methods that approve, decline, answer late and never answer
-- **FR-014**: Methy MUST NOT ask for, receive or store card numbers. The payment reference from the provider MUST be passed only to the payment part and MUST NOT appear in logs
+- **FR-014**: Methi MUST NOT ask for, receive or store card numbers. The payment reference from the provider MUST be passed only to the payment part and MUST NOT appear in logs
 - **FR-015**: A provider call with no answer MUST be treated as unknown, not failed, and retried or checked in a way that cannot hold money twice
 - **FR-016**: Held money for a cancelled order MUST be released, including when the approval arrives after the cancellation
 
@@ -178,7 +178,7 @@ If a part of the system stops while orders are being processed, orders are compl
 
 **Reliability and quality**
 
-- **FR-025**: An accepted order, and every step that follows it, MUST NOT be lost when any one part of Methy stops and restarts
+- **FR-025**: An accepted order, and every step that follows it, MUST NOT be lost when any one part of Methi stops and restarts
 - **FR-026**: Handling a repeated, late or early message MUST NOT repeat an action or move an order backwards. Early messages MUST be kept and tried again
 - **FR-027**: A message that keeps failing MUST be set aside without blocking others, kept until handled, logged and counted, and able to be replayed by hand
 - **FR-028**: All input MUST be validated, and errors MUST NOT reveal internal details

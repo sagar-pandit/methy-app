@@ -4,7 +4,7 @@
 
 ## Context
 
-The scaffold points every service at one `methy` database as `sa`.
+The scaffold points every service at one `methi` database as `sa`.
 
 ## Decision
 

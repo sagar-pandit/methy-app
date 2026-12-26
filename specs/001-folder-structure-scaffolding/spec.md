@@ -3,7 +3,7 @@
 **Feature Branch**: `feature/001-folder-structure-scaffolding`
 **Created**: 2026-04-30
 **Status**: Clarified
-**Input**: User description: "Scaffold the complete Methy food delivery platform folder structure including all microservice projects, Angular frontend, shared libraries, infrastructure configuration, CI/CD workflows, documentation structure, and observability setup — ready for Phase 1 development to begin."
+**Input**: User description: "Scaffold the complete Methi food delivery platform folder structure including all microservice projects, Angular frontend, shared libraries, infrastructure configuration, CI/CD workflows, documentation structure, and observability setup — ready for Phase 1 development to begin."
 
 ---
 
@@ -11,17 +11,17 @@
 
 ### User Story 1 - Developer Clones Repo and Runs Locally (Priority: P1)
 
-A new developer (Sagar) clones the Methy repository and wants to verify the project skeleton is intact and ready to work on. They should be able to build all .NET projects, start the Angular dev server, and bring up all local infrastructure in a single command — with zero configuration beyond what is documented in the README.
+A new developer (Sagar) clones the Methi repository and wants to verify the project skeleton is intact and ready to work on. They should be able to build all .NET projects, start the Angular dev server, and bring up all local infrastructure in a single command — with zero configuration beyond what is documented in the README.
 
 **Why this priority**: All subsequent development depends on a working, consistent local environment. Nothing else can proceed without this foundation.
 
-**Independent Test**: Clone the repo on a clean machine with the prerequisites installed. Run `dotnet build` from `backend/`, `ng serve` from `frontend/methy-app/`, and `docker-compose up` from `infra/docker/`. All three commands succeed without errors.
+**Independent Test**: Clone the repo on a clean machine with the prerequisites installed. Run `dotnet build` from `backend/`, `ng serve` from `frontend/methi-app/`, and `docker-compose up` from `infra/docker/`. All three commands succeed without errors.
 
 **Acceptance Scenarios**:
 
-1. **Given** a clean clone of the repository, **When** `dotnet build Methy.slnx` is run from `backend/`, **Then** all 16 projects (8 source + 8 test) compile with zero errors and zero warnings
+1. **Given** a clean clone of the repository, **When** `dotnet build Methi.slnx` is run from `backend/`, **Then** all 16 projects (8 source + 8 test) compile with zero errors and zero warnings
 2. **Given** the cloned repository, **When** `docker-compose up -d` is run from `infra/docker/`, **Then** SQL Server, RabbitMQ, and supporting containers start and pass health checks within 60 seconds
-3. **Given** the cloned repository, **When** `ng serve` is run from `frontend/methy-app/`, **Then** the Angular development server starts and serves the application at `http://localhost:4200`
+3. **Given** the cloned repository, **When** `ng serve` is run from `frontend/methi-app/`, **Then** the Angular development server starts and serves the application at `http://localhost:4200`
 4. **Given** the cloned repository, **When** `dotnet test` is run from `backend/`, **Then** all 8 test projects are discovered and execute (passing, even if empty)
 
 ---
@@ -53,7 +53,7 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 **Acceptance Scenarios**:
 
 1. **Given** a commit is pushed to GitHub, **When** the build workflow triggers, **Then** `dotnet build` and `dotnet test` succeed for all projects in the solution
-2. **Given** a commit is pushed to GitHub, **When** the Docker build workflow triggers, **Then** all 7 service Dockerfiles build successfully (images don't need to be pushed; `Methy.Shared` is a library and has no Dockerfile)
+2. **Given** a commit is pushed to GitHub, **When** the Docker build workflow triggers, **Then** all 7 service Dockerfiles build successfully (images don't need to be pushed; `Methi.Shared` is a library and has no Dockerfile)
 3. **Given** a malformed Dockerfile or workflow YAML is introduced, **When** CI runs, **Then** the pipeline fails and blocks the merge
 
 ---
@@ -73,35 +73,35 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 
 **Backend Solution Structure**
 
-- **FR-001**: The scaffold MUST create a `.NET 10` solution file `Methy.slnx` under `backend/` containing all 16 projects (8 source, 8 test)
-- **FR-002**: Each of the 7 runnable service source projects (API Gateway + 6 domain services) MUST be an ASP.NET Core Web API project targeting `.NET 10`; `Methy.Shared` is a class library (see FR-004)
-- **FR-003**: Each source project (including `Methy.Shared`) MUST have a corresponding XUnit test project (e.g., `Methy.Services.User.Tests`, `Methy.Shared.Tests`) referencing it
-- **FR-004**: `Methy.Shared` MUST be a class library (not a Web API) referenced by all service projects
+- **FR-001**: The scaffold MUST create a `.NET 10` solution file `Methi.slnx` under `backend/` containing all 16 projects (8 source, 8 test)
+- **FR-002**: Each of the 7 runnable service source projects (API Gateway + 6 domain services) MUST be an ASP.NET Core Web API project targeting `.NET 10`; `Methi.Shared` is a class library (see FR-004)
+- **FR-003**: Each source project (including `Methi.Shared`) MUST have a corresponding XUnit test project (e.g., `Methi.Services.User.Tests`, `Methi.Shared.Tests`) referencing it
+- **FR-004**: `Methi.Shared` MUST be a class library (not a Web API) referenced by all service projects
 - **FR-005**: `Directory.Build.props` MUST define shared build properties (target framework, nullable, implicit usings, treat-warnings-as-errors)
 - **FR-006**: `Directory.Packages.props` MUST enable centralized NuGet package version management
-- **FR-007**: Every Web API project (all source projects except `Methy.Shared`) MUST include a health check endpoint (`/health`) registered in `Program.cs` that returns HTTP 200 with a JSON body `{"status": "Healthy"}` — ensuring Docker and Kubernetes health checks pass on the scaffold
-- **FR-008**: Every Web API project (all source projects except `Methy.Shared`) MUST have `appsettings.json` and `appsettings.Development.json` with placeholder configuration sections (ConnectionStrings, Logging, RabbitMQ)
+- **FR-007**: Every Web API project (all source projects except `Methi.Shared`) MUST include a health check endpoint (`/health`) registered in `Program.cs` that returns HTTP 200 with a JSON body `{"status": "Healthy"}` — ensuring Docker and Kubernetes health checks pass on the scaffold
+- **FR-008**: Every Web API project (all source projects except `Methi.Shared`) MUST have `appsettings.json` and `appsettings.Development.json` with placeholder configuration sections (ConnectionStrings, Logging, RabbitMQ)
 
 **Container Configuration**
 
-- **FR-009**: Every runnable service project (all source projects except `Methy.Shared` class library) MUST include a `Dockerfile` using multi-stage build (build stage + runtime stage); total of 7 Dockerfiles. Each service MUST also have a `.dockerignore` file excluding `bin/`, `obj/`, `node_modules/`, `*.md`, `.git/`, and IDE-specific folders to minimize build context and prevent secret leakage
-- **FR-010**: `infra/docker/docker-compose.yml` MUST use Docker Compose V2 specification (no top-level `version:` key). It MUST define services for: SQL Server 2022, RabbitMQ (with management plugin), and each of the 7 runnable microservices (API Gateway + 6 domain services); all containers MUST share a single `methy-network` bridge network. _(See also FR-035 for observability services, FR-040 for profile assignment, FR-011 for health checks, FR-012 for dev overrides)_
+- **FR-009**: Every runnable service project (all source projects except `Methi.Shared` class library) MUST include a `Dockerfile` using multi-stage build (build stage + runtime stage); total of 7 Dockerfiles. Each service MUST also have a `.dockerignore` file excluding `bin/`, `obj/`, `node_modules/`, `*.md`, `.git/`, and IDE-specific folders to minimize build context and prevent secret leakage
+- **FR-010**: `infra/docker/docker-compose.yml` MUST use Docker Compose V2 specification (no top-level `version:` key). It MUST define services for: SQL Server 2022, RabbitMQ (with management plugin), and each of the 7 runnable microservices (API Gateway + 6 domain services); all containers MUST share a single `methi-network` bridge network. _(See also FR-035 for observability services, FR-040 for profile assignment, FR-011 for health checks, FR-012 for dev overrides)_
 - **FR-011**: `docker-compose.yml` MUST define health checks for SQL Server and RabbitMQ containers
 - **FR-012**: `docker-compose.override.yml` MUST provide development overrides (port mappings, environment variables, volume mounts for hot reload)
-- **FR-036**: `infra/docker/rabbitmq/` MUST contain a placeholder `definitions.json` defining a `methy` virtual host with stub exchange and queue definitions for message topology reference
-- **FR-037**: `infra/docker/sql/` MUST contain a placeholder `init.sql` script that creates the `methy` database
+- **FR-036**: `infra/docker/rabbitmq/` MUST contain a placeholder `definitions.json` defining a `methi` virtual host with stub exchange and queue definitions for message topology reference
+- **FR-037**: `infra/docker/sql/` MUST contain a placeholder `init.sql` script that creates the `methi` database
 
 **Frontend Structure**
 
-- **FR-013**: The scaffold MUST create an Angular 21 workspace under `frontend/methy-app/` with Angular Material 3 installed and configured
+- **FR-013**: The scaffold MUST create an Angular 21 workspace under `frontend/methi-app/` with Angular Material 3 installed and configured
 - **FR-014**: A custom Angular Material 3 theme MUST be defined in `_theme.scss` using the M3 theming API (`mat.define-theme()` with `mat.theme()` mixin) with Orange as the primary palette, Violet as the tertiary palette, and system-default error/neutral palettes; both light and dark color schemes MUST be configured via `prefers-color-scheme` media query or class-based toggle
 - **FR-015**: The Angular app MUST use standalone-first architecture (Angular 21 default): no `AppModule`, `CoreModule`, or `SharedModule`; providers configured via `app.config.ts`; authentication interceptor stubbed as a functional `HttpInterceptorFn` and route guards stubbed as functional `CanActivateFn`/`CanMatchFn`; shared Material components declared as standalone components in a `shared/` folder
-- **FR-016**: Feature area placeholder folders MUST exist under `frontend/methy-app/src/app/features/` for: `restaurants`, `orders`, `delivery`, `admin`, `profile`; each folder MUST contain a placeholder `README.md` naming the feature area's domain responsibility (no NgModules — standalone-first architecture)
+- **FR-016**: Feature area placeholder folders MUST exist under `frontend/methi-app/src/app/features/` for: `restaurants`, `orders`, `delivery`, `admin`, `profile`; each folder MUST contain a placeholder `README.md` naming the feature area's domain responsibility (no NgModules — standalone-first architecture)
 - **FR-017**: Angular environments MUST be configured for `development` (local API gateway URL) and `production` (placeholder)
 
 **Kubernetes Manifests**
 
-- **FR-018**: `infra/k8s/` MUST contain a `namespace.yaml` defining the `methy` namespace
+- **FR-018**: `infra/k8s/` MUST contain a `namespace.yaml` defining the `methi` namespace
 - **FR-019**: `infra/k8s/deployments.yaml` MUST contain placeholder deployment manifests for all microservices (multi-document YAML)
 - **FR-020**: `infra/k8s/services.yaml` MUST contain placeholder ClusterIP service manifests for all microservices (multi-document YAML)
 - **FR-021**: `infra/k8s/ingress.yaml` MUST contain a placeholder Nginx ingress manifest routing to the API Gateway
@@ -111,7 +111,7 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 - **FR-022**: `infra/observability/prometheus/prometheus.yml` MUST define scrape configs targeting each microservice's `/metrics` endpoint
 - **FR-023**: `infra/observability/grafana/` MUST contain provisioning configuration (datasources, dashboard folders)
 - **FR-024**: `infra/observability/jaeger/` MUST contain a Jaeger all-in-one Docker configuration
-- **FR-035**: `infra/docker/docker-compose.yml` MUST include service definitions for Prometheus (port 9090), Grafana (port 3000), and Jaeger all-in-one (port 16686) on the `methy-network`, referencing the configuration files defined in `infra/observability/`; these services MUST be assigned to the `observability` compose profile _(see FR-040 for profile semantics, FR-010 for core services)_
+- **FR-035**: `infra/docker/docker-compose.yml` MUST include service definitions for Prometheus (port 9090), Grafana (port 3000), and Jaeger all-in-one (port 16686) on the `methi-network`, referencing the configuration files defined in `infra/observability/`; these services MUST be assigned to the `observability` compose profile _(see FR-040 for profile semantics, FR-010 for core services)_
 
 **CI/CD Workflows**
 
@@ -125,7 +125,7 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 - **FR-029**: `.env.example` MUST document all required environment variables with placeholder values and comments — no real secrets
 - **FR-030**: `global.json` MUST pin the .NET SDK to version `10.0.x` with `rollForward: latestPatch`
 - **FR-031**: `README.md` MUST include: project overview, prerequisites list with install links, quick start commands (`docker-compose up`, `dotnet run`, `ng serve`), folder structure diagram, and a "Troubleshooting" section documenting common setup errors (Docker Desktop not running, port conflicts, SDK version mismatch)
-- **FR-032**: Each service MUST use a fixed, documented port assignment across `appsettings.Development.json`, `docker-compose.yml`, and Prometheus scrape config: API Gateway=5000, User Service=5001, Restaurant Service=5002, Order Service=5003, Payment Service=5004, Notification Service=5005, Delivery Service=5006; `Methy.Shared` is a library with no port
+- **FR-032**: Each service MUST use a fixed, documented port assignment across `appsettings.Development.json`, `docker-compose.yml`, and Prometheus scrape config: API Gateway=5000, User Service=5001, Restaurant Service=5002, Order Service=5003, Payment Service=5004, Notification Service=5005, Delivery Service=5006; `Methi.Shared` is a library with no port
 - **FR-033**: The repository MUST contain the following top-level structural directories: `docs/` with subdirectories `architecture/` (for ADRs and diagrams) and `guides/` (for setup and contribution guides); `api/` at the repository root (for hand-written, contract-first OpenAPI 3.0 YAML stubs per service — defined before implementation per Constitution Principle IV). Each subdirectory MUST contain a placeholder `README.md` describing its purpose
 - **FR-034**: A `.editorconfig` file MUST exist at the repository root defining: indent style (spaces), indent size (2 for JSON/YAML/HTML, 4 for C#/TypeScript), end-of-line (LF), charset (utf-8), and trim trailing whitespace
 - **FR-038**: A `.nvmrc` file MUST exist at the repository root pinning the Node.js version to `26` (LTS) for consistent frontend tooling across environments; Angular 21 supports Node 24 and later
@@ -134,15 +134,15 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 
 **End-to-End Tests**
 
-- **FR-041**: A top-level `e2e/` folder MUST contain a .NET XUnit project (`Methy.E2E.csproj`) with `Microsoft.Playwright` NuGet package configured for browser-based end-to-end testing. The project MUST include a `Tests/` folder for test classes (organized by user journey) and a `PageObjects/` folder for page object models. A `playwright.config.ts` MUST exist for Playwright browser configuration. This project is NOT included in `Methy.slnx` — it runs independently against the full running stack
+- **FR-041**: A top-level `e2e/` folder MUST contain a .NET XUnit project (`Methi.E2E.csproj`) with `Microsoft.Playwright` NuGet package configured for browser-based end-to-end testing. The project MUST include a `Tests/` folder for test classes (organized by user journey) and a `PageObjects/` folder for page object models. A `playwright.config.ts` MUST exist for Playwright browser configuration. This project is NOT included in `Methi.slnx` — it runs independently against the full running stack
 
 **Git Hooks & Code Quality Automation**
 
-- **FR-042**: A root-level `package.json` MUST exist (workspace-level, separate from `frontend/methy-app/package.json`) declaring `husky`, `lint-staged`, and `@commitlint/cli` + `@commitlint/config-conventional` as `devDependencies`. A `.husky/` folder MUST contain: a `pre-commit` hook running `npx lint-staged`, and a `commit-msg` hook running `npx commitlint --edit $1`. A `.lintstagedrc.json` MUST define: `*.cs` files → `dotnet format --include <files> --verify-no-changes`; `*.{ts,html,scss}` files → `eslint --fix` + `prettier --write`. A `commitlint.config.js` MUST extend `@commitlint/config-conventional` enforcing conventional commit format (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`)
+- **FR-042**: A root-level `package.json` MUST exist (workspace-level, separate from `frontend/methi-app/package.json`) declaring `husky`, `lint-staged`, and `@commitlint/cli` + `@commitlint/config-conventional` as `devDependencies`. A `.husky/` folder MUST contain: a `pre-commit` hook running `npx lint-staged`, and a `commit-msg` hook running `npx commitlint --edit $1`. A `.lintstagedrc.json` MUST define: `*.cs` files → `dotnet format --include <files> --verify-no-changes`; `*.{ts,html,scss}` files → `eslint --fix` + `prettier --write`. A `commitlint.config.js` MUST extend `@commitlint/config-conventional` enforcing conventional commit format (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`)
 
 **API Testing Collections**
 
-- **FR-043**: A top-level `postman/` folder MUST exist containing Postman collection JSON files (one per microservice) and a shared environment file. Collections MUST be organized as: `methy-gateway.postman_collection.json`, `methy-user.postman_collection.json`, `methy-restaurant.postman_collection.json`, `methy-order.postman_collection.json`, `methy-payment.postman_collection.json`, `methy-notification.postman_collection.json`, `methy-delivery.postman_collection.json`, and `methy-local.postman_environment.json` (containing base URLs and placeholder variables). Each collection MUST include at minimum a `Health Check` request (`GET /health`) for the respective service
+- **FR-043**: A top-level `postman/` folder MUST exist containing Postman collection JSON files (one per microservice) and a shared environment file. Collections MUST be organized as: `methi-gateway.postman_collection.json`, `methi-user.postman_collection.json`, `methi-restaurant.postman_collection.json`, `methi-order.postman_collection.json`, `methi-payment.postman_collection.json`, `methi-notification.postman_collection.json`, `methi-delivery.postman_collection.json`, and `methi-local.postman_environment.json` (containing base URLs and placeholder variables). Each collection MUST include at minimum a `Health Check` request (`GET /health`) for the respective service
 
 **Code Formatting**
 
@@ -155,7 +155,7 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 **GitHub Repository Configuration**
 
 - **FR-046**: `.github/PULL_REQUEST_TEMPLATE.md` MUST exist with a checklist including: description of changes, related issue/FR number, tests added/updated, `dotnet build` passes, lint clean, no TODOs without linked issue, and documentation updated if applicable
-- **FR-047**: `.github/dependabot.yml` MUST exist configuring monthly dependency update checks for: `nuget` (directory: `/backend`), `npm` (directory: `/`), `npm` (directory: `/frontend/methy-app`), and `github-actions` (directory: `/`). Each ecosystem MUST have a limit of 5 open PRs and use conventional commit prefixes (`chore(deps):`)
+- **FR-047**: `.github/dependabot.yml` MUST exist configuring monthly dependency update checks for: `nuget` (directory: `/backend`), `npm` (directory: `/`), `npm` (directory: `/frontend/methi-app`), and `github-actions` (directory: `/`). Each ecosystem MUST have a limit of 5 open PRs and use conventional commit prefixes (`chore(deps):`)
 
 **IDE Configuration**
 
@@ -167,7 +167,7 @@ Every commit pushed to any branch triggers the GitHub Actions build pipeline, wh
 
 **Service Observability & Tests**
 
-- **FR-050**: Every Web API project MUST write structured JSON logs through `ILogger` with Serilog, expose Prometheus metrics at `/metrics`, and create OpenTelemetry traces, exported over OTLP to Jaeger when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. The shared setup MUST live in `Methy.Shared`
+- **FR-050**: Every Web API project MUST write structured JSON logs through `ILogger` with Serilog, expose Prometheus metrics at `/metrics`, and create OpenTelemetry traces, exported over OTLP to Jaeger when `OTEL_EXPORTER_OTLP_ENDPOINT` is set. The shared setup MUST live in `Methi.Shared`
 - **FR-051**: Every Web API project MUST have automated tests for its `/health` and `/metrics` endpoints that run without external services
 
 ### Placeholder Definitions
@@ -177,10 +177,10 @@ The word "placeholder" in the requirements above has specific meaning per artifa
 | Artifact Type                              | "Placeholder" means                                                                                                                                                                                                   | Example                                                                                                      |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | **README.md** (FR-016, FR-033)             | A Markdown file with a title, one-sentence purpose description, and a "Coming in Phase X" note                                                                                                                        | `# Restaurants Feature\nHandles restaurant browsing, search, and menu display.\n\n> Implementation: Phase 3` |
-| **K8s manifests** (FR-019, FR-020, FR-021) | A syntactically valid YAML file with correct apiVersion, kind, metadata, and spec structure using the service's image name and port — deployable to Minikube but the pod will CrashLoopBackOff until real code exists | Valid `Deployment` YAML referencing `methy-gateway:latest` on port 5000                                      |
+| **K8s manifests** (FR-019, FR-020, FR-021) | A syntactically valid YAML file with correct apiVersion, kind, metadata, and spec structure using the service's image name and port — deployable to Minikube but the pod will CrashLoopBackOff until real code exists | Valid `Deployment` YAML referencing `methi-gateway:latest` on port 5000                                      |
 | **OpenAPI stubs** (FR-033)                 | A valid OpenAPI 3.0 YAML file with `info`, `servers`, and a single `GET /health` path returning 200 — one file per service                                                                                            | Parseable by any OpenAPI validator                                                                           |
-| **RabbitMQ definitions.json** (FR-036)     | A valid JSON file defining the `methy` vhost, one topic exchange (`methy.events`), and one queue (`methy.orders`) with a binding — loadable by RabbitMQ's definition import                                           | JSON matching RabbitMQ definitions schema                                                                    |
-| **SQL init.sql** (FR-037)                  | A single `CREATE DATABASE` statement plus a comment block listing future tables                                                                                                                                       | `CREATE DATABASE methy;\nGO\n-- Tables will be created by EF Core migrations`                                |
+| **RabbitMQ definitions.json** (FR-036)     | A valid JSON file defining the `methi` vhost, one topic exchange (`methi.events`), and one queue (`methi.orders`) with a binding — loadable by RabbitMQ's definition import                                           | JSON matching RabbitMQ definitions schema                                                                    |
+| **SQL init.sql** (FR-037)                  | A single `CREATE DATABASE` statement plus a comment block listing future tables                                                                                                                                       | `CREATE DATABASE methi;\nGO\n-- Tables will be created by EF Core migrations`                                |
 | **Deploy workflow** (FR-027)               | A valid YAML workflow file with trigger and jobs keys, all job steps commented out with TODO markers                                                                                                                  | Passes `actionlint` syntax check                                                                             |
 
 ### Key Entities
@@ -199,7 +199,7 @@ The word "placeholder" in the requirements above has specific meaning per artifa
 All functional requirements reference paths from this tree. This is the single source of truth for the scaffolded output.
 
 ```
-Methy/                                   ← repository root
+Methi/                                   ← repository root
 ├── .editorconfig                        ← FR-034
 ├── .env.example                         ← FR-029
 ├── .gitignore                           ← FR-028
@@ -240,47 +240,47 @@ Methy/                                   ← repository root
 │   └── delivery-service.openapi.yml
 │
 ├── backend/                             ← FR-001
-│   ├── Methy.slnx
+│   ├── Methi.slnx
 │   ├── Directory.Build.props            ← FR-005
 │   ├── Directory.Packages.props         ← FR-006
 │   │
 │   ├── src/
-│   │   ├── Methy.Gateway/              ← API Gateway (port 5000)
-│   │   │   ├── Methy.Gateway.csproj
+│   │   ├── Methi.Gateway/              ← API Gateway (port 5000)
+│   │   │   ├── Methi.Gateway.csproj
 │   │   │   ├── Program.cs
 │   │   │   ├── Dockerfile              ← FR-009
 │   │   │   ├── .dockerignore           ← FR-009
 │   │   │   ├── appsettings.json        ← FR-008
 │   │   │   └── appsettings.Development.json
-│   │   ├── Methy.Services.User/        ← User Service (port 5001)
+│   │   ├── Methi.Services.User/        ← User Service (port 5001)
 │   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Restaurant/  ← Restaurant Service (port 5002)
+│   │   ├── Methi.Services.Restaurant/  ← Restaurant Service (port 5002)
 │   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Order/       ← Order Service (port 5003)
+│   │   ├── Methi.Services.Order/       ← Order Service (port 5003)
 │   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Payment/     ← Payment Service (port 5004)
+│   │   ├── Methi.Services.Payment/     ← Payment Service (port 5004)
 │   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Notification/ ← Notification Service (port 5005)
+│   │   ├── Methi.Services.Notification/ ← Notification Service (port 5005)
 │   │   │   └── (same structure as Gateway)
-│   │   ├── Methy.Services.Delivery/    ← Delivery Service (port 5006)
+│   │   ├── Methi.Services.Delivery/    ← Delivery Service (port 5006)
 │   │   │   └── (same structure as Gateway)
-│   │   └── Methy.Shared/              ← Class library (no Dockerfile, no port)
-│   │       ├── Methy.Shared.csproj
+│   │   └── Methi.Shared/              ← Class library (no Dockerfile, no port)
+│   │       ├── Methi.Shared.csproj
 │   │       └── (shared models, extensions, constants)
 │   │
 │   └── tests/
-│       ├── Methy.Gateway.Tests/
-│       │   └── Methy.Gateway.Tests.csproj
-│       ├── Methy.Services.User.Tests/
-│       ├── Methy.Services.Restaurant.Tests/
-│       ├── Methy.Services.Order.Tests/
-│       ├── Methy.Services.Payment.Tests/
-│       ├── Methy.Services.Notification.Tests/
-│       ├── Methy.Services.Delivery.Tests/
-│       └── Methy.Shared.Tests/
+│       ├── Methi.Gateway.Tests/
+│       │   └── Methi.Gateway.Tests.csproj
+│       ├── Methi.Services.User.Tests/
+│       ├── Methi.Services.Restaurant.Tests/
+│       ├── Methi.Services.Order.Tests/
+│       ├── Methi.Services.Payment.Tests/
+│       ├── Methi.Services.Notification.Tests/
+│       ├── Methi.Services.Delivery.Tests/
+│       └── Methi.Shared.Tests/
 │
 ├── e2e/                                 ← FR-041 (Playwright E2E tests)
-│   ├── Methy.E2E.csproj
+│   ├── Methi.E2E.csproj
 │   ├── playwright.config.ts
 │   ├── Tests/
 │   │   ├── OrderFlowTests.cs
@@ -289,7 +289,7 @@ Methy/                                   ← repository root
 │       └── (page object models)
 │
 ├── frontend/                            ← FR-013
-│   └── methy-app/                      ← Angular 21 workspace
+│   └── methi-app/                      ← Angular 21 workspace
 │       ├── angular.json
 │       ├── package.json
 │       ├── tsconfig.json
@@ -337,14 +337,14 @@ Methy/                                   ← repository root
 │       └── jaeger/                    ← FR-024
 │
 ├── postman/                             ← FR-043 (API testing collections)
-│   ├── methy-gateway.postman_collection.json
-│   ├── methy-user.postman_collection.json
-│   ├── methy-restaurant.postman_collection.json
-│   ├── methy-order.postman_collection.json
-│   ├── methy-payment.postman_collection.json
-│   ├── methy-notification.postman_collection.json
-│   ├── methy-delivery.postman_collection.json
-│   └── methy-local.postman_environment.json
+│   ├── methi-gateway.postman_collection.json
+│   ├── methi-user.postman_collection.json
+│   ├── methi-restaurant.postman_collection.json
+│   ├── methi-order.postman_collection.json
+│   ├── methi-payment.postman_collection.json
+│   ├── methi-notification.postman_collection.json
+│   ├── methi-delivery.postman_collection.json
+│   └── methi-local.postman_environment.json
 │
 ├── scripts/                             ← FR-045 (dev automation)
 │   ├── setup.ps1                        ← First-time environment setup
@@ -370,16 +370,16 @@ Methy/                                   ← repository root
 
 All backend project names follow this convention:
 
-- **Gateway**: `Methy.Gateway`
-- **Domain services**: `Methy.Services.<Domain>` (e.g., `Methy.Services.User`, `Methy.Services.Restaurant`)
-- **Shared library**: `Methy.Shared`
-- **Test projects**: `<SourceProjectName>.Tests` (e.g., `Methy.Services.User.Tests`)
+- **Gateway**: `Methi.Gateway`
+- **Domain services**: `Methi.Services.<Domain>` (e.g., `Methi.Services.User`, `Methi.Services.Restaurant`)
+- **Shared library**: `Methi.Shared`
+- **Test projects**: `<SourceProjectName>.Tests` (e.g., `Methi.Services.User.Tests`)
 
 Physical layout under `backend/`:
 
 - Source projects live under `backend/src/<ProjectName>/`
 - Test projects live under `backend/tests/<ProjectName>.Tests/`
-- `Methy.slnx` at `backend/` root references all 16 projects with solution folders `src` and `tests`
+- `Methi.slnx` at `backend/` root references all 16 projects with solution folders `src` and `tests`
 
 ---
 
@@ -393,7 +393,7 @@ Physical layout under `backend/`:
 - **SC-004**: GitHub Actions build workflow completes in under 5 minutes on a standard push
 - **SC-005**: 100% of the defined folder structure exists and matches the specification — verifiable by running a directory listing
 - **SC-006**: Zero secrets or credentials appear in any committed file (verified by `git grep` or secret scanning)
-- **SC-007**: All 7 Dockerfiles (one per runnable microservice; `Methy.Shared` is a library) build successfully to a runnable image (services may return 503 but must start)
+- **SC-007**: All 7 Dockerfiles (one per runnable microservice; `Methi.Shared` is a library) build successfully to a runnable image (services may return 503 but must start)
 
 ---
 
@@ -415,7 +415,7 @@ Physical layout under `backend/`:
 ### Session 2026-04-30
 
 - Q: Should the Angular 21 scaffold use NgModule-based architecture (CoreModule/SharedModule) or standalone-first architecture? → A: Standalone-first (Angular 21 default) — no AppModule/CoreModule/SharedModule; providers via app.config.ts; standalone components throughout
-- Q: Should Docker Compose use a single shared network or segmented networks (backend/monitoring)? → A: Single network — all containers on one `methy-network` bridge network (simplicity for Phase 1)
+- Q: Should Docker Compose use a single shared network or segmented networks (backend/monitoring)? → A: Single network — all containers on one `methi-network` bridge network (simplicity for Phase 1)
 - Q: Which OS runner should GitHub Actions workflows use? → A: `ubuntu-latest` — 1:1 free-tier minute consumption, faster Docker builds, .NET 10 and Angular build cross-platform
 - Q: What color palette should the Angular Material theme use? → A: Orange primary, Violet accent — food delivery brand association, accessible contrast, both native Material Design 3 palettes; light and dark mode variants
 - Q: Should microservice port assignments be fixed in the spec or deferred to planning? → A: Fixed — Gateway=5000, User=5001, Restaurant=5002, Order=5003, Payment=5004, Notification=5005, Delivery=5006

@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 using Xunit;
 using static Microsoft.Playwright.Assertions;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 /// <summary>
 /// Only the right people get in (spec.md, Story 3 and FR-012). Needs the local stack:
@@ -40,11 +40,11 @@ public class AccessTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("customer@methy.local", "customer")]
-    [InlineData("staff@methy.local", "restaurant-staff")]
-    [InlineData("driver@methy.local", "driver")]
-    [InlineData("admin@methy.local", "admin")]
-    [InlineData("multi@methy.local", "customer,driver")]
+    [InlineData("customer@methi.local", "customer")]
+    [InlineData("staff@methi.local", "restaurant-staff")]
+    [InlineData("driver@methi.local", "driver")]
+    [InlineData("admin@methi.local", "admin")]
+    [InlineData("multi@methi.local", "customer,driver")]
     public async Task A_signed_in_user_opens_only_what_their_roles_allow(string email, string roles)
     {
         var page = await LocalStack.OpenPageAsync(_browser);
@@ -84,7 +84,7 @@ public class AccessTests : IAsyncLifetime
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{Gateway}/orders");
 
-        await LocalStack.FillSignInAsync(page, "customer@methy.local", LocalStack.SamplePassword);
+        await LocalStack.FillSignInAsync(page, "customer@methi.local", LocalStack.SamplePassword);
 
         await ExpectHeadingAsync(page, "Orders");
         await Expect(page).ToHaveURLAsync($"{Gateway}/orders");
@@ -92,7 +92,7 @@ public class AccessTests : IAsyncLifetime
 
     [Theory]
     [InlineData(Gateway, null, null)]
-    [InlineData(Gateway, "Cookie", "__Host-methy-session=forged")]
+    [InlineData(Gateway, "Cookie", "__Host-methi-session=forged")]
     [InlineData(Gateway, "Authorization", "Bearer forged.proof.of-identity")]
     [InlineData(Ordering, null, null)]
     [InlineData(Ordering, "Authorization", "Bearer forged.proof.of-identity")]
@@ -117,7 +117,7 @@ public class AccessTests : IAsyncLifetime
     {
         var page = await LocalStack.OpenPageAsync(_browser);
         await page.GotoAsync($"{Gateway}/restaurants");
-        await LocalStack.SignInFromTheHeaderAsync(page, "customer@methy.local");
+        await LocalStack.SignInFromTheHeaderAsync(page, "customer@methi.local");
         await page.RouteAsync($"{origin}/**", route => route.FulfillAsync(new()
         {
             ContentType = "text/html",

@@ -34,10 +34,10 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-          cache-dependency-path: frontend/methy-app/package-lock.json
+          cache-dependency-path: frontend/methi-app/package-lock.json
 
       - name: Test the frontend with coverage
-        working-directory: frontend/methy-app
+        working-directory: frontend/methi-app
         run: |
           npm ci --ignore-scripts
           npm test -- --watch=false --coverage
@@ -50,7 +50,7 @@ jobs:
           dotnet tool restore
           dotnet sonarscanner begin \
             /o:"sagar-pandit" \
-            /k:"sagar-pandit_methy-app" \
+            /k:"sagar-pandit_methi-app" \
             /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.projectBaseDir="$GITHUB_WORKSPACE" \
             /d:sonar.exclusions="**/*.spec.ts,.claude/**,.specify/**,docs/**,specs/**" \
@@ -58,13 +58,13 @@ jobs:
             /d:sonar.tsql.file.suffixes=".sql,.tsql" \
             /d:sonar.plsql.file.suffixes=".pks,.pkb" \
             /d:sonar.coverage.exclusions="**/*.js,**/*.ps1,**/main.ts,**/Migrations/**" \
-            /d:sonar.javascript.lcov.reportPaths="frontend/methy-app/coverage/methy-app/lcov.info"
+            /d:sonar.javascript.lcov.reportPaths="frontend/methi-app/coverage/methi-app/lcov.info"
 
       - name: Build and test the backend with coverage
         working-directory: backend
         run: |
-          dotnet build Methy.slnx --no-incremental
-          dotnet test Methy.slnx \
+          dotnet build Methi.slnx --no-incremental
+          dotnet test Methi.slnx \
             --no-build \
             --settings coverage.runsettings \
             --collect:"XPlat Code Coverage" \

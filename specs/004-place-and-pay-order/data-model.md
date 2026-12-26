@@ -25,12 +25,12 @@ These apply to requests and are enforced again by column sizes.
 A message is refused, and set aside at once, if a required value is missing, an id is empty, an amount
 or price is not above zero, a version is below 1 or a text is longer than its column.
 
-## Catalog (`methy_catalog`)
+## Catalog (`methi_catalog`)
 
 `Restaurants` and `MenuItems` gain `Version` (number, starts at 1, raised on every change, and used to
 refuse two changes at once). New table: `OutboxMessages`.
 
-## Ordering (`methy_ordering`)
+## Ordering (`methi_ordering`)
 
 | Table                  | Fields                                                                                             |
 | ---------------------- | -------------------------------------------------------------------------------------------------- |
@@ -72,7 +72,7 @@ stateDiagram-v2
 Cancellation reasons: `PaymentDeclined`, `PaymentTimedOut`, `RestaurantDidNotRespond`. The basket is
 restored only if the customer has none.
 
-## Payment (`methy_payment`)
+## Payment (`methi_payment`)
 
 | Table                    | Fields                                                                                        |
 | ------------------------ | --------------------------------------------------------------------------------------------- |

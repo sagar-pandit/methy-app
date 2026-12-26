@@ -24,9 +24,9 @@ The end-to-end tests all come from one address. Before starting the stack for th
 If another SQL Server uses port 1433, set `SQL_HOST_PORT` in `infra/docker/.env` to a free one before starting.
 
 ```powershell
-dotnet test backend/Methy.slnx                        # integration tests need Docker
-npm --prefix frontend/methy-app test -- --watch=false
-dotnet test e2e/Methy.E2E.csproj                      # needs the stack and `npm start`
+dotnet test backend/Methi.slnx                        # integration tests need Docker
+npm --prefix frontend/methi-app test -- --watch=false
+dotnet test e2e/Methi.E2E.csproj                      # needs the stack and `npm start`
 docker compose --project-directory infra/docker run --rm k6
 ```
 
@@ -44,7 +44,7 @@ docker compose --project-directory infra/docker run --rm k6
 | Register the same email again                                            | Refused, with a way back to sign-in                     |
 | Close and reopen the browser (session restore off)                       | Signed out                                              |
 | Enter a wrong password 5 times, then the right one                       | Refused for 1 minute, same message as a wrong password  |
-| Sign in, then `docker compose restart methy-gateway`                     | Still signed in                                         |
+| Sign in, then `docker compose restart methi-gateway`                     | Still signed in                                         |
 | End the user's sessions in the console (`https://localhost:8443/admin`)  | Asked to sign in within 5 minutes                       |
 | `docker compose stop redis-session`                                      | Restaurants still load. Header says sign-in unavailable |
 | `docker compose stop keycloak`, then choose "Sign in"                    | Sign-in problem page. Restaurants still load            |
@@ -52,6 +52,6 @@ docker compose --project-directory infra/docker run --rm k6
 | `curl -i -H "Authorization: Bearer abc" http://localhost:5003/api/v1/me` | 401 from Ordering itself                                |
 | `POST https://localhost:5001/auth/logout` with a session but no token    | 403, still signed in                                    |
 
-To check the time limits without waiting, set `$env:SignIn__IdleTimeout` or `$env:SignIn__Lifetime` to a short value, such as `00:00:30`, and start the gateway again with `docker compose up -d methy-gateway`. Remove the variable and repeat to restore the limit.
+To check the time limits without waiting, set `$env:SignIn__IdleTimeout` or `$env:SignIn__Lifetime` to a short value, such as `00:00:30`, and start the gateway again with `docker compose up -d methi-gateway`. Remove the variable and repeat to restore the limit.
 
 Run the `docker compose` commands above from `infra/docker`.

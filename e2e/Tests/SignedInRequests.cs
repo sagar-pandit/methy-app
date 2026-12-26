@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.Playwright;
 
-namespace Methy.E2E.Tests;
+namespace Methi.E2E.Tests;
 
 public record Answer(int Status, JsonElement Body);
 

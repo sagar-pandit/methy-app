@@ -2,11 +2,11 @@
 
 ## R1. Where the messaging code lives
 
-**Decision**: A new library, `Methy.Messaging`, holds the message records, the outbox and inbox
+**Decision**: A new library, `Methi.Messaging`, holds the message records, the outbox and inbox
 entities, the publisher and consumer workers, the queue declarations and the replay command.
 Catalog, Ordering and Payment reference it.
 
-**Reason**: Three services need exactly the same delivery rules. Putting it in `Methy.Shared` would
+**Reason**: Three services need exactly the same delivery rules. Putting it in `Methi.Shared` would
 give the gateway RabbitMQ and EF Core. The message records are the code form of the AsyncAPI file, so
 sharing them stops the two ends drifting apart.
 
@@ -14,9 +14,9 @@ sharing them stops the two ends drifting apart.
 
 ## R2. Exchanges and queues
 
-**Decision**: One topic exchange, `methy.events`, and one direct exchange, `methy.commands`. One
-durable queue per consuming service: `methy.ordering`, `methy.payment`, `methy.notification` and
-`methy.delivery`. Every service declares the whole topology when it connects, from one class, before
+**Decision**: One topic exchange, `methi.events`, and one direct exchange, `methi.commands`. One
+durable queue per consuming service: `methi.ordering`, `methi.payment`, `methi.notification` and
+`methi.delivery`. Every service declares the whole topology when it connects, from one class, before
 it publishes. `definitions.json` keeps only the virtual host.
 
 **Reason**: A message must always have a queue, whichever service starts first, and tests use the same
@@ -93,7 +93,7 @@ see. The unique index settles two requests that arrive together.
 `RestaurantChanged` (details and opening hours) or `MenuChanged` (the changed items, each with its
 version). Ordering applies a part if its version is not older than the copy's. A republish sends every
 restaurant and all its items. It runs as a Compose step after the sample data
-(`methy-catalog --republish`) and as an administrator request.
+(`methi-catalog --republish`) and as an administrator request.
 
 **Reason**: Each message is complete on its own, so order of arrival does not matter. The sample data is
 inserted by script, so something has to announce it.
@@ -107,9 +107,9 @@ orders. A `rowversion` column settles a race with a payment result. Time comes f
 
 ## R10. Databases
 
-**Decision**: `methy_ordering` and `methy_payment`, each with a login that may read and write data only.
+**Decision**: `methi_ordering` and `methi_payment`, each with a login that may read and write data only.
 Catalog's login also gets write access. Migrations run as Compose steps with `sa`, like Catalog's. The
-scaffold's `methy` database is no longer used by these services.
+scaffold's `methi` database is no longer used by these services.
 
 ## R11. Gateway and the app
 

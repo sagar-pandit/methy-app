@@ -1,4 +1,4 @@
-# Methy Constitution
+# Methi Constitution
 
 ## Core Principles
 
@@ -132,4 +132,4 @@ This constitution supersedes all ad-hoc decisions. Any development practice, too
 - Complexity MUST be justified against Principle II (Simplicity)
 - Cloud resource usage MUST be justified against Principle VII (Local-First)
 
-**Version**: 2.3.0 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-25
+**Version**: 2.3.1 | **Ratified**: 2026-04-30 | **Last Amended**: 2026-12-26

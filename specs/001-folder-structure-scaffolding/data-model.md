@@ -16,10 +16,10 @@ The top-level .NET build artifact that references all backend projects.
 
 | Field | Value |
 |-------|-------|
-| File | `backend/Methy.slnx` |
+| File | `backend/Methi.slnx` |
 | Format | XML solution (`.slnx`) |
 | Solution folders | `src` (8 projects), `tests` (8 projects) |
-| Build command | `dotnet build Methy.slnx` from `backend/` |
+| Build command | `dotnet build Methi.slnx` from `backend/` |
 | Test command | `dotnet test` from `backend/` |
 
 **Invariants**:
@@ -43,7 +43,7 @@ An ASP.NET Core Web API project representing one bounded domain context.
 **Per-service file inventory**:
 ```
 <ProjectName>/
-├── <ProjectName>.csproj    ← project file; references Methy.Shared
+├── <ProjectName>.csproj    ← project file; references Methi.Shared
 ├── Program.cs              ← minimal API setup + health check (FR-007)
 ├── Dockerfile              ← multi-stage build (FR-009)
 ├── .dockerignore           ← FR-009
@@ -55,16 +55,16 @@ An ASP.NET Core Web API project representing one bounded domain context.
 
 | Project | Port |
 |---------|------|
-| `Methy.Gateway` | 5000 |
-| `Methy.Services.User` | 5001 |
-| `Methy.Services.Restaurant` | 5002 |
-| `Methy.Services.Order` | 5003 |
-| `Methy.Services.Payment` | 5004 |
-| `Methy.Services.Notification` | 5005 |
-| `Methy.Services.Delivery` | 5006 |
+| `Methi.Gateway` | 5000 |
+| `Methi.Services.User` | 5001 |
+| `Methi.Services.Restaurant` | 5002 |
+| `Methi.Services.Order` | 5003 |
+| `Methi.Services.Payment` | 5004 |
+| `Methi.Services.Notification` | 5005 |
+| `Methi.Services.Delivery` | 5006 |
 
 **Invariants**:
-- All 7 projects reference `Methy.Shared` via `<ProjectReference>`
+- All 7 projects reference `Methi.Shared` via `<ProjectReference>`
 - All 7 projects have a `GET /health` endpoint returning HTTP 200 `{"status": "Healthy"}`
 - All 7 projects have a corresponding Dockerfile and `.dockerignore`
 - `appsettings.json` and `appsettings.Development.json` must exist with placeholder sections for `ConnectionStrings`, `Logging`, and `RabbitMQ`
@@ -77,10 +77,10 @@ A .NET class library shared by all service projects.
 
 | Field | Value |
 |-------|-------|
-| Project name | `Methy.Shared` |
+| Project name | `Methi.Shared` |
 | Framework | .NET 10 class library |
 | Project type | `classlib` (`dotnet new classlib`) |
-| Physical path | `backend/src/Methy.Shared/` |
+| Physical path | `backend/src/Methi.Shared/` |
 
 **Contents** (scaffold-level):
 - Empty placeholder files establishing namespace convention
@@ -106,9 +106,9 @@ An XUnit project co-located (logically) with its source project, discovering and
 | Physical path | `backend/tests/<SourceProjectName>.Tests/` |
 
 **Naming convention**: `<SourceProjectName>.Tests`
-- `Methy.Gateway` → `Methy.Gateway.Tests`
-- `Methy.Services.User` → `Methy.Services.User.Tests`
-- `Methy.Shared` → `Methy.Shared.Tests`
+- `Methi.Gateway` → `Methi.Gateway.Tests`
+- `Methi.Services.User` → `Methi.Services.User.Tests`
+- `Methi.Shared` → `Methi.Shared.Tests`
 
 **Per-project file inventory**:
 ```
@@ -120,7 +120,7 @@ An XUnit project co-located (logically) with its source project, discovering and
 
 **Invariants**:
 - Each test project references its corresponding source project via `<ProjectReference>`
-- All 8 test projects are included in `Methy.slnx` under the `tests` solution folder
+- All 8 test projects are included in `Methi.slnx` under the `tests` solution folder
 - `dotnet test` from `backend/` discovers and runs all 8 test projects (even if empty)
 
 ---
@@ -131,15 +131,15 @@ A standalone .NET + Playwright project for browser-based end-to-end testing.
 
 | Field | Value |
 |-------|-------|
-| Project name | `Methy.E2E` |
+| Project name | `Methi.E2E` |
 | Framework | XUnit + Microsoft.Playwright, .NET 10 |
-| Physical path | `e2e/Methy.E2E.csproj` |
-| Relationship to solution | **NOT in `Methy.slnx`** — runs independently |
+| Physical path | `e2e/Methi.E2E.csproj` |
+| Relationship to solution | **NOT in `Methi.slnx`** — runs independently |
 
 **Structure**:
 ```
 e2e/
-├── Methy.E2E.csproj
+├── Methi.E2E.csproj
 ├── playwright.config.ts       ← browser configuration
 ├── Tests/
 │   └── OrderFlowTests.cs      ← placeholder test per user journey
@@ -147,7 +147,7 @@ e2e/
 ```
 
 **Invariants**:
-- NOT referenced by `Methy.slnx`
+- NOT referenced by `Methi.slnx`
 - Requires full running stack (`docker compose up`) before execution
 - `playwright.config.ts` configures Chromium as the default browser
 
@@ -155,19 +155,19 @@ e2e/
 
 ### 6. Angular Workspace
 
-The Angular CLI workspace containing the Methy frontend application.
+The Angular CLI workspace containing the Methi frontend application.
 
 | Field | Value |
 |-------|-------|
 | Angular version | 21 |
 | Angular Material | 3 (MDC-based) |
 | Architecture | Standalone-first (no NgModules) |
-| Physical path | `frontend/methy-app/` |
+| Physical path | `frontend/methi-app/` |
 | Dev server port | 4200 |
 
 **Key files**:
 ```
-frontend/methy-app/
+frontend/methi-app/
 ├── angular.json              ← workspace config
 ├── package.json              ← Angular + Material + dev dependencies
 ├── tsconfig.json             ← TypeScript strict mode
@@ -210,7 +210,7 @@ The complete set of locally-runnable containers representing the full system.
 | Field | Value |
 |-------|-------|
 | Format | Docker Compose V2 (no `version:` key) |
-| Network | `methy-network` (single bridge network) |
+| Network | `methi-network` (single bridge network) |
 | Core services | SQL Server 2022, RabbitMQ, 7 microservices |
 | Observability services | Prometheus, Grafana, Jaeger (profile: `observability`) |
 
@@ -220,22 +220,22 @@ The complete set of locally-runnable containers representing the full system.
 |-----------|-------|---------|---------|-------------|
 | `sql-server` | `mcr.microsoft.com/mssql/server:2022-latest` | 1433 | (core) | ✅ `sqlcmd` query |
 | `rabbitmq` | `rabbitmq:3-management` | 5672, 15672 | (core) | ✅ `rabbitmq-diagnostics` |
-| `methy-gateway` | `methy-gateway:local` | 5000 | (core) | — |
-| `methy-user` | `methy-user:local` | 5001 | (core) | — |
-| `methy-restaurant` | `methy-restaurant:local` | 5002 | (core) | — |
-| `methy-order` | `methy-order:local` | 5003 | (core) | — |
-| `methy-payment` | `methy-payment:local` | 5004 | (core) | — |
-| `methy-notification` | `methy-notification:local` | 5005 | (core) | — |
-| `methy-delivery` | `methy-delivery:local` | 5006 | (core) | — |
+| `methi-gateway` | `methi-gateway:local` | 5000 | (core) | — |
+| `methi-user` | `methi-user:local` | 5001 | (core) | — |
+| `methi-restaurant` | `methi-restaurant:local` | 5002 | (core) | — |
+| `methi-order` | `methi-order:local` | 5003 | (core) | — |
+| `methi-payment` | `methi-payment:local` | 5004 | (core) | — |
+| `methi-notification` | `methi-notification:local` | 5005 | (core) | — |
+| `methi-delivery` | `methi-delivery:local` | 5006 | (core) | — |
 | `prometheus` | `prom/prometheus:latest` | 9090 | observability | — |
 | `grafana` | `grafana/grafana:latest` | 3000 | observability | — |
 | `jaeger` | `jaegertracing/all-in-one:latest` | 16686 | observability | — |
 
 **Invariants**:
-- All containers on `methy-network`
+- All containers on `methi-network`
 - `docker-compose.override.yml` provides dev-only port mappings and volume mounts
-- `definitions.json` defines `methy` vhost, `methy.events` exchange, `methy.orders` queue
-- `init.sql` creates the `methy` database
+- `definitions.json` defines `methi` vhost, `methi.events` exchange, `methi.orders` queue
+- `init.sql` creates the `methi` database
 
 ---
 
@@ -246,7 +246,7 @@ YAML files describing the desired state of the system in a Kubernetes cluster (M
 | Field | Value |
 |-------|-------|
 | Root path | `infra/k8s/` |
-| Namespace | `methy` |
+| Namespace | `methi` |
 
 **File inventory**:
 ```
@@ -258,8 +258,8 @@ infra/k8s/
 ```
 
 **Invariants**:
-- All manifests use `namespace: methy`
-- All Deployment manifests reference the `methy` namespace
+- All manifests use `namespace: methi`
+- All Deployment manifests reference the `methi` namespace
 - Containers listen on 8080 inside the cluster; the FR-032 ports apply to local development only
 - All manifests are syntactically valid YAML (pods will CrashLoopBackOff until real code — acceptable at scaffold)
 
@@ -268,9 +268,9 @@ infra/k8s/
 ## Entity Relationships
 
 ```
-Solution (Methy.slnx)
+Solution (Methi.slnx)
   ├── contains → MicroserviceProject[7]
-  │     └── references → SharedLibrary (Methy.Shared)
+  │     └── references → SharedLibrary (Methi.Shared)
   ├── contains → TestProject[8]
   │     └── references → MicroserviceProject | SharedLibrary (1:1)
   └── does NOT contain → E2ETestProject

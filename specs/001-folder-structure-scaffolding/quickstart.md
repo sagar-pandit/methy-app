@@ -1,9 +1,9 @@
-# Quickstart: Methy Platform Local Development
+# Quickstart: Methi Platform Local Development
 
 **Feature**: 001-folder-structure-scaffolding
 **Date**: 2026-05-01
 
-This guide gets a developer from a fresh clone to a fully running local Methy stack.
+This guide gets a developer from a fresh clone to a fully running local Methi stack.
 
 ---
 
@@ -44,7 +44,7 @@ The script will:
 1. Check all prerequisites are installed
 2. Run `npm install` at the repository root (installs Husky, lint-staged, commitlint)
 3. Run `dotnet restore` for the backend solution
-4. Run `npm install` in `frontend/methy-app/`
+4. Run `npm install` in `frontend/methi-app/`
 5. Install Playwright browsers (`playwright install chromium`)
 6. Initialize Husky git hooks
 
@@ -86,7 +86,7 @@ Each endpoint returns:
 ### Step 3: Start the Angular frontend
 
 ```powershell
-cd frontend/methy-app
+cd frontend/methi-app
 ng serve
 ```
 
@@ -116,7 +116,7 @@ docker compose --profile observability up -d
 
 ```powershell
 cd backend
-dotnet build Methy.slnx
+dotnet build Methi.slnx
 # Expected: Build succeeded. 0 Warning(s). 0 Error(s).
 
 dotnet test
@@ -130,8 +130,8 @@ dotnet test
 Each microservice image can be built individually (from the `backend/src/<ProjectName>/` directory):
 
 ```powershell
-docker build -t methy-gateway:local backend/src/Methy.Gateway/
-docker build -t methy-user:local backend/src/Methy.Services.User/
+docker build -t methi-gateway:local backend/src/Methi.Gateway/
+docker build -t methi-user:local backend/src/Methi.Services.User/
 # ... repeat for each service
 ```
 
@@ -148,15 +148,15 @@ docker compose build
 
 | Task | Command |
 |------|---------|
-| Build backend | `cd backend && dotnet build Methy.slnx` |
+| Build backend | `cd backend && dotnet build Methi.slnx` |
 | Run tests | `cd backend && dotnet test` |
 | Start core stack | `cd infra/docker && docker compose up -d` |
 | Start full stack | `cd infra/docker && docker compose --profile observability up -d` |
 | Stop all containers | `cd infra/docker && docker compose down` |
-| Start Angular dev server | `cd frontend/methy-app && ng serve` |
+| Start Angular dev server | `cd frontend/methi-app && ng serve` |
 | Reset environment | `.\scripts\reset.ps1` |
 | Seed local database | `.\scripts\seed-db.ps1` |
-| Format .NET code | `cd backend && dotnet format Methy.slnx` |
+| Format .NET code | `cd backend && dotnet format Methi.slnx` |
 
 ---
 
@@ -195,9 +195,9 @@ Check `docker-compose.override.yml` for the alternate port mappings.
 
 **Symptom**: `ng serve` warns "Your global Angular CLI version (X) is greater than your local version (Y)"
 
-**Fix**: Use the local version pinned in `frontend/methy-app/package.json`:
+**Fix**: Use the local version pinned in `frontend/methi-app/package.json`:
 ```powershell
-cd frontend/methy-app
+cd frontend/methi-app
 npx ng serve
 ```
 

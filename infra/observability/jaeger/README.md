@@ -1,6 +1,6 @@
 # Jaeger Configuration
 
-Jaeger all-in-one tracing backend for the Methy platform.
+Jaeger all-in-one tracing backend for the Methi platform.
 
 Services send traces to it over OTLP (port 4317) when `OTEL_EXPORTER_OTLP_ENDPOINT` is set, which
 `docker-compose.yml` does for all six services.

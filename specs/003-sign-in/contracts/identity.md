@@ -1,12 +1,12 @@
 # Identity Contract
 
-The settings `infra/docker/keycloak/methy-realm.json` must contain. The gateway and services depend on them.
+The settings `infra/docker/keycloak/methi-realm.json` must contain. The gateway and services depend on them.
 
-## Realm `methy`
+## Realm `methi`
 
 | Setting                     | Value                                              |
 | --------------------------- | -------------------------------------------------- |
-| Display name                | `Methy`                                            |
+| Display name                | `Methi`                                            |
 | Theme                       | Keycloak default                                   |
 | User registration           | On                                                 |
 | Email as username           | On                                                 |
@@ -33,7 +33,7 @@ The settings `infra/docker/keycloak/methy-realm.json` must contain. The gateway 
 | Failure reset time           | 43200 s   |
 | Quick login check            | 0 ms      |
 
-## Client `methy-gateway`
+## Client `methi-gateway`
 
 | Setting                  | Value                                                                      |
 | ------------------------ | -------------------------------------------------------------------------- |
@@ -48,7 +48,7 @@ The settings `infra/docker/keycloak/methy-realm.json` must contain. The gateway 
 
 | Mapper           | Adds                                   | To                        |
 | ---------------- | -------------------------------------- | ------------------------- |
-| Audience         | `methy-api` in `aud`                   | Access token              |
+| Audience         | `methi-api` in `aud`                   | Access token              |
 | Realm roles      | `roles`, a list                        | Access token and ID token |
 
 ## Secrets, from `infra/docker/.env`

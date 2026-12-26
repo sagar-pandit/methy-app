@@ -1,4 +1,4 @@
-# Methy Documentation
+# Methi Documentation
 
 Architecture decisions, technical guides, and product context.
 

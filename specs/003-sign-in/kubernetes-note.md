@@ -1,7 +1,7 @@
 # Note for issue #86
 
 Posted on 2026-12-26 as a
-[comment on issue #86](https://github.com/sagar-pandit/methy-app/issues/86#issuecomment-8075648907).
+[comment on issue #86](https://github.com/sagar-pandit/methi-app/issues/86#issuecomment-8075648907).
 
 ---
 
@@ -11,8 +11,8 @@ The values Compose uses are in `infra/docker/docker-compose.yml`.
 
 ## New parts
 
-- **Keycloak**: a deployment and service, its database and login (`methy_keycloak`), the realm import
-  (`infra/docker/keycloak/methy-realm.json`) and one public HTTPS address that browsers use.
+- **Keycloak**: a deployment and service, its database and login (`methi_keycloak`), the realm import
+  (`infra/docker/keycloak/methi-realm.json`) and one public HTTPS address that browsers use.
 - **Session Redis**: a deployment and service with a password, reachable only by the gateway. It holds
   the sessions and the gateway's cookie encryption keys.
 

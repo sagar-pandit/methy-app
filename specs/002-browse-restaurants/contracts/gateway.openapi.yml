@@ -1,8 +1,8 @@
 openapi: '3.0.3'
 info:
-  title: Methy API Gateway
+  title: Methi API Gateway
   description: |
-    Entry point for all Methy platform client requests. Routes traffic to
+    Entry point for all Methi platform client requests. Routes traffic to
     downstream domain microservices and limits how many requests each
     visitor can make. Authentication will be added here in a future phase.
   version: '0.2.0'

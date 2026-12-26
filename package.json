@@ -1,7 +1,7 @@
 {
-  "name": "methy-workspace",
+  "name": "methi-workspace",
   "version": "1.0.0",
-  "description": "Methy platform workspace — git hooks, linting, and commit enforcement",
+  "description": "Methi platform workspace — git hooks, linting, and commit enforcement",
   "private": true,
   "scripts": {
     "prepare": "husky",
