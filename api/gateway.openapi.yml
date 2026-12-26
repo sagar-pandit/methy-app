@@ -7,7 +7,7 @@ info:
     Browsers hold only session cookies. A state-changing request with a session
     needs the X-XSRF-TOKEN header, or a __RequestVerificationToken form field.
     Each visitor can make a limited number of requests.
-  version: '0.4.0'
+  version: '0.5.0'
   contact:
     name: Sagar Pandit
 servers:
