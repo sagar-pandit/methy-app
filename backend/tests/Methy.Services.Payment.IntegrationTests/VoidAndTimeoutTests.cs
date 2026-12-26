@@ -18,7 +18,7 @@ public class VoidAndTimeoutTests(ContainerStack stack)
     {
         await using var app = await PaymentApp.StartAsync(stack);
         var order = await AskAsync(app, MockPaymentProvider.AnswersLate);
-        await WaitForNoAnswerAsync(app);
+        await WaitForNoAnswerAsync(app, order);
         Assert.Empty(await app.PublishedAsync(order));
 
         app.Clock.Advance(AMinute);
@@ -32,7 +32,7 @@ public class VoidAndTimeoutTests(ContainerStack stack)
     {
         await using var app = await PaymentApp.StartAsync(stack);
         var order = await AskAsync(app, MockPaymentProvider.NeverAnswers);
-        await WaitForNoAnswerAsync(app);
+        await WaitForNoAnswerAsync(app, order);
 
         app.Clock.Advance(TimeSpan.FromMinutes(6));
 
@@ -67,7 +67,7 @@ public class VoidAndTimeoutTests(ContainerStack stack)
     {
         await using var app = await PaymentApp.StartAsync(stack);
         var order = await AskAsync(app, token);
-        await WaitForNoAnswerAsync(app);
+        await WaitForNoAnswerAsync(app, order);
 
         await app.PublishAsync(new VoidPayment(order));
         await ContainerStack.EventuallyAsync(
@@ -166,10 +166,11 @@ public class VoidAndTimeoutTests(ContainerStack stack)
         return order;
     }
 
-    // The wait for the answer is over once this is logged, so the clock can be moved.
-    private static Task WaitForNoAnswerAsync(PaymentApp app) => ContainerStack.EventuallyAsync(
-        () => Task.FromResult(app.Logs.Entries.Any(entry => entry.Text.Contains("No answer"))),
-        "the missing answer is logged");
+    // Waits until the next try is saved, a minute on, so that moving the clock cannot move that too. A
+    // payment being asked about is only held for half a minute.
+    private static Task WaitForNoAnswerAsync(PaymentApp app, Guid order) => ContainerStack.EventuallyAsync(
+        async () => (await app.FindAsync(order))?.NextAttemptAt > PaymentApp.Now.AddSeconds(30),
+        "the next try is saved");
 
     private static Task<ProviderStatus?> ProviderStatusAsync(PaymentApp app, Guid order) =>
         app.Services.GetRequiredService<IPaymentProvider>()
