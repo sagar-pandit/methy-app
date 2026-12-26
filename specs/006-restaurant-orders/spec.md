@@ -14,6 +14,7 @@
 
 - Q: If staff send the same answer again for an order, should the repeat succeed? → A: Yes. It returns the order's current state and does nothing more; a different answer is still refused.
 - Q: Must staff give a reason when rejecting an order? → A: No. The order shows that the restaurant declined it.
+- Q: Can one staff member work at more than one restaurant? → A: No. One restaurant per person; a restaurant can have several staff.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -197,7 +198,6 @@ taken, and check the order's state and what was charged.
 
 - **Approved design**: `docs/architecture/target-architecture.md`, flows 03 and 06 and ADR-001, 003, 004 and 005 apply. If they conflict with this spec, the design wins.
 - **Staff accounts**: the account and its restaurant staff role already exist; an administrator knows the account identifier.
-- **One restaurant per person**: enough for this project; chains are not handled.
 - **Ready orders**: they stay ready until delivery is built.
 - **Payment**: the pretend payment provider is extended to take money, to fail and to answer late.
 - **Announcements**: until delivery exists, who receives the confirmed and ready announcements is decided in planning.
