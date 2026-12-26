@@ -1,5 +1,6 @@
 using Methi.Messaging;
 using Methi.Services.Catalog.Administration;
+using Methi.Services.Catalog.Cities;
 using Methi.Services.Catalog.Data;
 using Methi.Services.Catalog.Publishing;
 using Methi.Services.Catalog.Restaurants;
@@ -36,6 +37,7 @@ app.UseAuthorization();
 app.MapReadinessCheck();
 app.MapListRestaurants();
 app.MapGetRestaurant();
+app.MapListCities();
 app.MapAdministration();
 
 await app.RunAsync();

@@ -34,6 +34,16 @@ public class RateLimitTests(GatewayFactory factory)
     }
 
     [Fact]
+    public async Task The_list_of_a_citys_restaurants_is_limited_too()
+    {
+        await using var catalog = await FakeService.StartAsync();
+        using var client = CreateApp(catalog.Address, permitLimit: 1).CreateClient();
+        Assert.Equal(HttpStatusCode.OK, await GetStatusAsync(client, "/api/v2/restaurants"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await GetStatusAsync(client, "/api/v2/restaurants"));
+    }
+
+    [Fact]
     public async Task The_limit_and_window_follow_configuration()
     {
         await using var catalog = await FakeService.StartAsync();

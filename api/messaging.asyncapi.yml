@@ -1,7 +1,7 @@
 asyncapi: '3.0.0'
 info:
   title: Methi messages
-  version: '0.1.0'
+  version: '0.2.0'
   description: |
     Messages between services over RabbitMQ. Each has a unique `messageId` property, its name in the
     `type` property and a `traceparent` header. Delivery is at least once, so consumers keep an inbox.
@@ -152,6 +152,14 @@ components:
             type: string
           city:
             type: string
+          cityAliases:
+            type: array
+            description: Other names of the city
+            maxItems: 5
+            items:
+              type: string
+              minLength: 1
+              maxLength: 100
           pincode:
             type: string
           isActive:

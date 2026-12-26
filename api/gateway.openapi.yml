@@ -7,7 +7,7 @@ info:
     Browsers hold only session cookies. A state-changing request with a session
     needs the X-XSRF-TOKEN header, or a __RequestVerificationToken form field.
     Each visitor can make a limited number of requests.
-  version: '0.5.0'
+  version: '0.6.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -215,6 +215,92 @@ paths:
           $ref: '#/components/responses/ServiceUnreachable'
         '504':
           $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/cities:
+    get:
+      summary: List cities
+      description: The active cities, sorted by name.
+      operationId: listCities
+      tags:
+        - Restaurants
+      responses:
+        '200':
+          description: The cities
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/City'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v2/restaurants:
+    get:
+      summary: List a city's restaurants
+      description: |
+        Returns one page of the city's active restaurants, open ones first, then by name.
+        A page beyond the end returns 200 with no items.
+      operationId: listCityRestaurants
+      tags:
+        - Restaurants
+      parameters:
+        - name: cityId
+          in: query
+          required: true
+          description: City id
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          description: Page number, starting at 1
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 10000
+            default: 1
+        - name: pageSize
+          in: query
+          description: Restaurants per page
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: One page of restaurants
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RestaurantPage'
+        '400':
+          $ref: '#/components/responses/InvalidRequest'
+        '404':
+          description: No active city has this id
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
   /api/v1/basket:
     get:
       summary: The caller's basket
@@ -377,7 +463,8 @@ paths:
         '409':
           description: |
             Nothing was ordered. `code` is `basket-empty`, `basket-changed`, `restaurant-closed`,
-            `restaurant-unavailable`, `item-unavailable`, `price-changed` or `menu-not-ready`.
+            `restaurant-unavailable`, `item-unavailable`, `price-changed`, `menu-not-ready` or `delivery-city-mismatch`. The last one also gives `city`,
+            the city the restaurant delivers in.
           content:
             application/problem+json:
               schema:
@@ -690,6 +777,147 @@ paths:
           $ref: '#/components/responses/SignInUnavailable'
         '504':
           $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/admin/cities:
+    get:
+      summary: List all cities, inactive ones included
+      description: List all cities, inactive ones included.
+      operationId: listAllCities
+      tags:
+        - Administration
+      security:
+        - session: []
+      responses:
+        '200':
+          description: The cities
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminCity'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+    post:
+      summary: Add a city
+      description: Add a city.
+      operationId: addCity
+      tags:
+        - Administration
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 100
+                alternativeNames:
+                  type: array
+                  maxItems: 5
+                  items:
+                    type: string
+                    minLength: 1
+                    maxLength: 100
+      responses:
+        '201':
+          description: The new city
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+        '400':
+          description: Invalid name, or a name repeated in the request
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '409':
+          description: A name already belongs to a city
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
+  /api/v1/admin/cities/{cityId}:
+    patch:
+      summary: Activate or deactivate a city
+      description: Activate or deactivate a city.
+      operationId: changeCity
+      tags:
+        - Administration
+      security:
+        - session: []
+      parameters:
+        - name: cityId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              properties:
+                isActive:
+                  type: boolean
+      responses:
+        '200':
+          description: The city after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+        '400':
+          description: isActive is missing
+        '401':
+          description: Not signed in
+        '403':
+          description: Not an administrator
+        '404':
+          description: No such city
+        '409':
+          description: The city still has active restaurants
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '500':
+          $ref: '#/components/responses/UnexpectedError'
+        '502':
+          $ref: '#/components/responses/ServiceUnreachable'
+        '503':
+          $ref: '#/components/responses/SignInUnavailable'
+        '504':
+          $ref: '#/components/responses/ServiceTimeout'
   /health:
     get:
       summary: Health check
@@ -796,6 +1024,31 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    City:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Pune
+    AdminCity:
+      type: object
+      required: [id, name, alternativeNames, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        alternativeNames:
+          type: array
+          items:
+            type: string
+        isActive:
+          type: boolean
     Session:
       type: object
       required: [isSignedIn]
@@ -971,6 +1224,9 @@ components:
       properties:
         code:
           type: string
+        city:
+          type: string
+          description: The city a `delivery-city-mismatch` refusal names
         items:
           type: array
           description: The items a `price-changed` or `item-unavailable` refusal is about

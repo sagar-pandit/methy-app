@@ -120,9 +120,38 @@ INSERT INTO @items VALUES
     ('italian', 2, N'Pasta and Desserts', 4, N'Penne Arrabbiata', N'Pasta in a spicy tomato sauce', 260, 1, 1, 1),
     ('italian', 2, N'Pasta and Desserts', 5, N'Tiramisu', N'Contains egg', 220, 0, 0, 1);
 
-INSERT INTO Restaurants (Id, Name, Cuisine, AddressLine, City, Pincode, IsActive)
-SELECT sample.Id, sample.Name, sample.Cuisine, sample.AddressLine, sample.City, sample.Pincode, sample.IsActive
+-- Each city with its other common spelling, if it has one.
+DECLARE @cities TABLE (
+    Number int PRIMARY KEY, Name nvarchar(100), Alternative nvarchar(100) NULL,
+    Id AS CAST(CONCAT('40000000-0000-0000-0000-', RIGHT(CONCAT('000000000000', Number), 12)) AS uniqueidentifier));
+
+INSERT INTO @cities (Number, Name, Alternative) VALUES
+    (1, N'Ahmedabad', NULL), (2, N'Bengaluru', N'Bangalore'), (3, N'Chennai', N'Madras'),
+    (4, N'Delhi', N'New Delhi'), (5, N'Hyderabad', NULL), (6, N'Jaipur', NULL), (7, N'Kochi', N'Cochin'),
+    (8, N'Kolkata', N'Calcutta'), (9, N'Lucknow', NULL), (10, N'Mumbai', N'Bombay'), (11, N'Pune', N'Poona');
+
+INSERT INTO Cities (Id, IsActive)
+SELECT sample.Id, 1
+FROM @cities AS sample
+WHERE NOT EXISTS (SELECT 1 FROM CityNames AS saved WHERE saved.Name = sample.Name)
+    AND NOT EXISTS (SELECT 1 FROM Cities AS saved WHERE saved.Id = sample.Id);
+
+INSERT INTO CityNames (Name, CityId, IsPrimary)
+SELECT sample.Name, sample.Id, 1
+FROM @cities AS sample
+WHERE NOT EXISTS (SELECT 1 FROM CityNames AS saved WHERE saved.Name = sample.Name);
+
+INSERT INTO CityNames (Name, CityId, IsPrimary)
+SELECT sample.Alternative, saved.CityId, 0
+FROM @cities AS sample
+JOIN CityNames AS saved ON saved.Name = sample.Name AND saved.IsPrimary = 1
+WHERE sample.Alternative IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM CityNames AS taken WHERE taken.Name = sample.Alternative);
+
+INSERT INTO Restaurants (Id, Name, Cuisine, AddressLine, CityId, Pincode, IsActive)
+SELECT sample.Id, sample.Name, sample.Cuisine, sample.AddressLine, city.CityId, sample.Pincode, sample.IsActive
 FROM @restaurants AS sample
+JOIN CityNames AS city ON city.Name = sample.City
 WHERE NOT EXISTS (SELECT 1 FROM Restaurants AS saved WHERE saved.Id = sample.Id);
 
 INSERT INTO OpeningPeriods (RestaurantId, Day, OpensAt, ClosesAt)

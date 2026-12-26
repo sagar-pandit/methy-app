@@ -9,20 +9,20 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 
 ## Phase 1: Setup
 
-- [ ] T001 Install the .NET SDK required by `global.json`, start the Docker daemon, and record that `dotnet test backend/Methi.slnx` and `npm test -- --watch=false` in `frontend/methi-app` pass before any change
-- [ ] T002 [P] Add the four operations from `contracts/catalog-service.openapi.yml` to `api/catalog-service.openapi.yml` (version 0.4.0) and `api/gateway.openapi.yml` (version 0.6.0)
-- [ ] T003 Add the `delivery-city-mismatch` code and its `city` field from `contracts/changes.md` to `POST /api/v1/orders` in `api/ordering-service.openapi.yml` (version 0.4.0) and `api/gateway.openapi.yml` (after T002)
-- [ ] T004 [P] Add optional `cityAliases` to `RestaurantChanged` in `api/messaging.asyncapi.yml` (version 0.2.0)
+- [X] T001 Install the .NET SDK required by `global.json`, start the Docker daemon, and record that `dotnet test backend/Methi.slnx` and `npm test -- --watch=false` in `frontend/methi-app` pass before any change
+- [X] T002 [P] Add the four operations from `contracts/catalog-service.openapi.yml` to `api/catalog-service.openapi.yml` (version 0.4.0) and `api/gateway.openapi.yml` (version 0.6.0)
+- [X] T003 Add the `delivery-city-mismatch` code and its `city` field from `contracts/changes.md` to `POST /api/v1/orders` in `api/ordering-service.openapi.yml` (version 0.4.0) and `api/gateway.openapi.yml` (after T002)
+- [X] T004 [P] Add optional `cityAliases` to `RestaurantChanged` in `api/messaging.asyncapi.yml` (version 0.2.0)
 
 ## Phase 2: Foundational (blocks all stories)
 
-- [ ] T005 Add `City` and `CityName` in `Catalog/Cities/City.cs` and `Catalog/Cities/CityName.cs` (`data-model.md` `City.Id`, `City.IsActive`, `CityName.Name`, `CityName.CityId`, `CityName.IsPrimary`)
-- [ ] T006 Configure them in `Catalog/Data/CityConfiguration.cs`, with a unique index on `CityName.Name` and one primary name per city (`data-model.md` `CityName.Name`, `CityName.IsPrimary`); add the `DbSet`s in `Catalog/Data/CatalogDbContext.cs`
-- [ ] T007 Replace the `City` text with `CityId` and a navigation in `Catalog/Restaurants/Restaurant.cs` and `Catalog/Data/RestaurantConfiguration.cs` (`data-model.md` `Restaurant.CityId`)
-- [ ] T008 Read the city's primary name in `Catalog/Restaurants/GetRestaurant.cs`, `Catalog/Publishing/MenuSnapshots.cs` and `Catalog/Administration/ChangeOpeningHours.cs`, loading the city and its names wherever `ToChanged()` is called
-- [ ] T009 Add the EF migration in `Catalog/Data/Migrations/` that converts existing rows as in research R2 and adds the alternative names from `data-model.md`; its `Down` restores the text column
-- [ ] T010 Fill `Cities` and `CityNames` in `infra/docker/sql/catalog-sample-data.sql`, inserting only missing rows by name, and set `Restaurants.CityId`
-- [ ] T011 Add `tests/Methi.Services.Catalog.IntegrationTests/CityMigrationTests.cs`: migrate to `AddVersionsAndOutbox`, insert restaurants (including "pune" and " Pune "), migrate up, check one city per name, its alternative names and every restaurant's city; also check that loading the sample data twice adds nothing
+- [X] T005 Add `City` and `CityName` in `Catalog/Cities/City.cs` and `Catalog/Cities/CityName.cs` (`data-model.md` `City.Id`, `City.IsActive`, `CityName.Name`, `CityName.CityId`, `CityName.IsPrimary`)
+- [X] T006 Configure them in `Catalog/Data/CityConfiguration.cs`, with a unique index on `CityName.Name` and one primary name per city (`data-model.md` `CityName.Name`, `CityName.IsPrimary`); add the `DbSet`s in `Catalog/Data/CatalogDbContext.cs`
+- [X] T007 Replace the `City` text with `CityId` and a navigation in `Catalog/Restaurants/Restaurant.cs` and `Catalog/Data/RestaurantConfiguration.cs` (`data-model.md` `Restaurant.CityId`)
+- [X] T008 Read the city's primary name in `Catalog/Restaurants/GetRestaurant.cs`, `Catalog/Publishing/MenuSnapshots.cs` and `Catalog/Administration/ChangeOpeningHours.cs`, loading the city and its names wherever `ToChanged()` is called
+- [X] T009 Add the EF migration in `Catalog/Data/Migrations/` that converts existing rows as in research R2 and adds the alternative names from `data-model.md`; its `Down` restores the text column
+- [X] T010 Fill `Cities` and `CityNames` in `infra/docker/sql/catalog-sample-data.sql`, inserting only missing rows by name, and set `Restaurants.CityId`
+- [X] T011 Add `tests/Methi.Services.Catalog.IntegrationTests/CityMigrationTests.cs`: migrate to `AddVersionsAndOutbox`, insert restaurants (including "pune" and " Pune "), migrate up, check one city per name, its alternative names and every restaurant's city; also check that loading the sample data twice adds nothing
 
 **Checkpoint**: all existing tests pass.
 
@@ -32,11 +32,11 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 
 **Independent test**: the city lists together hold every active restaurant exactly once.
 
-- [ ] T012 [P] [US1] Add `tests/Methi.Services.Catalog.IntegrationTests/CityBrowsingTests.cs` for the story's scenarios, paging beyond the end, and missing, malformed, unknown and inactive `cityId`
-- [ ] T013 [P] [US1] Add route tests for anonymous `/api/v1/cities` and `/api/v2/restaurants`, and that the request limit applies to the new list, in `tests/Methi.Gateway.Tests/CatalogRouteTests.cs`
-- [ ] T014 [US1] Add `GET /api/v1/cities` in `Catalog/Cities/ListCities.cs` and map it in `Catalog/Program.cs`
-- [ ] T015 [US1] Add `GET /api/v2/restaurants` in `Catalog/Restaurants/ListRestaurants.cs`, sharing the v1 paging query; 400 and 404 as in the contract
-- [ ] T016 [US1] Add the two public Catalog routes in `backend/src/Methi.Gateway/appsettings.json`
+- [X] T012 [P] [US1] Add `tests/Methi.Services.Catalog.IntegrationTests/CityBrowsingTests.cs` for the story's scenarios, paging beyond the end, and missing, malformed, unknown and inactive `cityId`
+- [X] T013 [P] [US1] Add route tests for anonymous `/api/v1/cities` and `/api/v2/restaurants`, and that the request limit applies to the new list, in `tests/Methi.Gateway.Tests/CatalogRouteTests.cs`
+- [X] T014 [US1] Add `GET /api/v1/cities` in `Catalog/Cities/ListCities.cs` and map it in `Catalog/Program.cs`
+- [X] T015 [US1] Add `GET /api/v2/restaurants` in `Catalog/Restaurants/ListRestaurants.cs`, sharing the v1 paging query; 400 and 404 as in the contract
+- [X] T016 [US1] Add the two public Catalog routes in `backend/src/Methi.Gateway/appsettings.json`
 
 **Checkpoint**: story 1 works on its own.
 

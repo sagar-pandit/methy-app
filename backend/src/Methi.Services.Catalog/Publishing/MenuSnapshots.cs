@@ -42,7 +42,7 @@ public static class MenuSnapshots
         restaurant.Version,
         restaurant.Name,
         restaurant.AddressLine,
-        restaurant.City,
+        restaurant.City.Name,
         restaurant.Pincode,
         restaurant.IsActive,
         [.. restaurant.OpeningPeriods.Select(period =>
