@@ -96,12 +96,17 @@ public partial class AccessibilityTests
     [InlineData("AwaitingRestaurant", null, "Waiting for restaurant")]
     [InlineData("Cancelled", "PaymentDeclined", "Your payment was declined.")]
     [InlineData("Cancelled", "PaymentTimedOut", "Any money held for this order is being released.")]
+    [InlineData("Capturing", null, "Accepted, taking payment")]
+    [InlineData("Preparing", null, "Being prepared")]
+    [InlineData("Ready", null, "Ready")]
+    [InlineData("Cancelled", "RestaurantRejected", "The restaurant could not take your order.")]
+    [InlineData("Cancelled", "PaymentCaptureFailed", "We could not take your payment.")]
     public async Task An_order_in_each_state_has_no_violations(string status, string? reason, string expected)
     {
         var page = await OpenAsCustomerAsync();
         await FakeOrdersAsync(page, Order(status, reason));
         await page.GotoAsync($"{BaseUrl}/{OrderPath}");
-        await Expect(page.GetByText(expected)).ToBeVisibleAsync();
+        await Expect(page.GetByText(expected, new() { Exact = true })).ToBeVisibleAsync();
 
         await ExpectNoViolationsAsync(page);
     }

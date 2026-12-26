@@ -16,7 +16,8 @@ public static class Cancellation
         OrderMetrics.Count(order.Status);
 
         // An unpaid order's items go back, unless the customer has started a new basket.
-        if (order.CancellationReason != CancellationReason.RestaurantDidNotRespond
+        if (order.CancellationReason is CancellationReason.PaymentDeclined
+                or CancellationReason.PaymentTimedOut or CancellationReason.PaymentCaptureFailed
             && !await database.Baskets.AnyAsync(
                 basket => basket.CustomerId == order.CustomerId, cancellationToken))
         {

@@ -1,5 +1,6 @@
 using Methi.Messaging;
 using Methi.Services.Catalog.Administration;
+using Methi.Services.Catalog.Cities;
 using Methi.Services.Catalog.Data;
 using Methi.Services.Catalog.Publishing;
 using Methi.Services.Catalog.Restaurants;
@@ -23,9 +24,10 @@ var app = builder.Build();
 if (args.Contains(MenuSnapshots.Argument))
 {
     await using var scope = app.Services.CreateAsyncScope();
-    var count = await scope.ServiceProvider.GetRequiredService<CatalogDbContext>()
+    var (restaurants, staff) = await scope.ServiceProvider.GetRequiredService<CatalogDbContext>()
         .RepublishAsync(app.Lifetime.ApplicationStopping);
-    app.Logger.LogInformation("Queued {Count} restaurants and their menus", count);
+    app.Logger.LogInformation(
+        "Queued {Restaurants} restaurants and their menus, and {Staff} staff links", restaurants, staff);
     return;
 }
 
@@ -36,6 +38,7 @@ app.UseAuthorization();
 app.MapReadinessCheck();
 app.MapListRestaurants();
 app.MapGetRestaurant();
+app.MapListCities();
 app.MapAdministration();
 
 await app.RunAsync();

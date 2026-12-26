@@ -4,7 +4,7 @@ info:
   description: |
     Baskets and orders, and the caller's account. Basket and order requests need an access token with
     the customer role, and each customer sees only their own data. The gateway adds the token and checks request forgery.
-  version: '0.3.0'
+  version: '0.5.0'
   contact:
     name: Sagar Pandit
 servers:
@@ -15,6 +15,8 @@ tags:
     description: The caller's basket
   - name: Orders
     description: Placing and following orders
+  - name: Staff orders
+    description: The orders of the caller's restaurant, for its staff
   - name: Account
     description: The caller's own details
   - name: Health
@@ -133,7 +135,8 @@ paths:
         '409':
           description: |
             Nothing was ordered. `code` is `basket-empty`, `basket-changed`, `restaurant-closed`,
-            `restaurant-unavailable`, `item-unavailable`, `price-changed` or `menu-not-ready`.
+            `restaurant-unavailable`, `item-unavailable`, `price-changed`, `menu-not-ready` or `delivery-city-mismatch`. The last one also gives `city`,
+            the city the restaurant delivers in.
           content:
             application/problem+json:
               schema:
@@ -241,6 +244,167 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /api/v1/staff/orders:
+    get:
+      summary: Orders of the caller's restaurant
+      description: Orders of the caller's restaurant.
+      operationId: listRestaurantOrders
+      tags: [Staff orders]
+      security:
+        - bearer: []
+      parameters:
+        - name: status
+          in: query
+          description: Waiting orders come oldest first, the others newest first
+          schema:
+            type: string
+            default: AwaitingRestaurant
+            enum: [AwaitingRestaurant, Capturing, Preparing, Ready, Cancelled]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 10000
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        '200':
+          description: One page of orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrderPage'
+        '400':
+          description: Unknown status or page out of range
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant
+  /api/v1/staff/orders/{orderId}:
+    get:
+      summary: One order of the caller's restaurant
+      description: One order of the caller's restaurant.
+      operationId: getRestaurantOrder
+      tags: [Staff orders]
+      security:
+        - bearer: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant
+        '404':
+          description: No such order at the caller's restaurant
+  /api/v1/staff/orders/{orderId}/accept:
+    post:
+      summary: Accept a waiting order
+      description: Accept a waiting order.
+      operationId: acceptOrder
+      tags: [Staff orders]
+      security:
+        - bearer: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant
+        '404':
+          description: No such order at the caller's restaurant
+        '409':
+          description: '`code` is `order-changed`: the order is no longer in a state for this'
+  /api/v1/staff/orders/{orderId}/reject:
+    post:
+      summary: Reject a waiting order
+      description: Reject a waiting order.
+      operationId: rejectOrder
+      tags: [Staff orders]
+      security:
+        - bearer: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant
+        '404':
+          description: No such order at the caller's restaurant
+        '409':
+          description: '`code` is `order-changed`: the order is no longer in a state for this'
+  /api/v1/staff/orders/{orderId}/ready:
+    post:
+      summary: Mark a preparing order ready
+      description: Mark a preparing order ready.
+      operationId: markOrderReady
+      tags: [Staff orders]
+      security:
+        - bearer: []
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The order as it is now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffOrder'
+        '401':
+          description: Not signed in
+        '403':
+          description: Not staff of any restaurant
+        '404':
+          description: No such order at the caller's restaurant
+        '409':
+          description: '`code` is `order-changed`: the order is no longer in a state for this'
   /health:
     get:
       security: []
@@ -284,6 +448,56 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    StaffOrder:
+      type: object
+      required: [id, status, total, placedAt, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [AwaitingRestaurant, Capturing, Preparing, Ready, Cancelled]
+        total:
+          type: number
+        placedAt:
+          type: string
+          format: date-time
+        respondBy:
+          type: string
+          format: date-time
+          nullable: true
+          description: Only while the order waits for the restaurant
+        cancellationReason:
+          type: string
+          nullable: true
+          enum: [RestaurantRejected, RestaurantDidNotRespond, PaymentCaptureFailed]
+        items:
+          type: array
+          items:
+            type: object
+            required: [name, unitPrice, quantity]
+            properties:
+              name:
+                type: string
+              unitPrice:
+                type: number
+              quantity:
+                type: integer
+    StaffOrderPage:
+      type: object
+      required: [items, page, pageSize, totalCount]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffOrder'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
     Basket:
       type: object
       required: [items, total, isOpen]
@@ -372,7 +586,7 @@ components:
           pattern: '^tok_[a-z_]+$'
     OrderStatus:
       type: string
-      enum: [PendingPayment, AwaitingRestaurant, Cancelled]
+      enum: [PendingPayment, AwaitingRestaurant, Capturing, Preparing, Ready, Cancelled]
     OrderSummary:
       type: object
       required: [id, restaurantName, total, placedAt, status]
@@ -412,7 +626,14 @@ components:
             cancellationReason:
               type: string
               nullable: true
-              enum: [PaymentDeclined, PaymentTimedOut, RestaurantDidNotRespond]
+              enum:
+                [
+                  PaymentDeclined,
+                  PaymentTimedOut,
+                  RestaurantDidNotRespond,
+                  RestaurantRejected,
+                  PaymentCaptureFailed,
+                ]
             paymentReleased:
               type: boolean
     Problem:
@@ -429,6 +650,9 @@ components:
           type: string
         code:
           type: string
+        city:
+          type: string
+          description: The city a `delivery-city-mismatch` refusal names
         items:
           type: array
           description: The items a `price-changed` or `item-unavailable` refusal is about

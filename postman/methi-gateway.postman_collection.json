@@ -50,6 +50,87 @@
       }
     },
     {
+      "name": "List Cities",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/cities",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "cities"]
+        }
+      }
+    },
+    {
+      "name": "List a City's Restaurants",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v2/restaurants?cityId={{cityId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v2", "restaurants"],
+          "query": [
+            {
+              "key": "cityId",
+              "value": "{{cityId}}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Admin: List All Cities",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/cities",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "cities"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Add City",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"Surat\", \"alternativeNames\": []}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/cities",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "cities"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Activate or Deactivate City",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"isActive\": false}"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/cities/{{cityId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "cities", "{{cityId}}"]
+        }
+      }
+    },
+    {
       "name": "Get Session",
       "request": {
         "method": "GET",
@@ -70,6 +151,116 @@
           "raw": "{{gatewayUrl}}/api/v1/me",
           "host": ["{{gatewayUrl}}"],
           "path": ["api", "v1", "me"]
+        }
+      }
+    },
+    {
+      "name": "Admin: List Staff",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants/{{restaurantId}}/staff",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "restaurants", "{{restaurantId}}", "staff"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Add Staff",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"userId\": \"{{staffUserId}}\", \"name\": \"Meera Joshi\" }"
+        },
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants/{{restaurantId}}/staff",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "admin", "restaurants", "{{restaurantId}}", "staff"]
+        }
+      }
+    },
+    {
+      "name": "Admin: Remove Staff",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/admin/restaurants/{{restaurantId}}/staff/{{staffUserId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": [
+            "api",
+            "v1",
+            "admin",
+            "restaurants",
+            "{{restaurantId}}",
+            "staff",
+            "{{staffUserId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Staff: List the orders of my restaurant",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/orders",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "orders"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Get an order of my restaurant",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/orders/{{orderId}}",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Accept order",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/orders/{{orderId}}/accept",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}", "accept"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Reject order",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/orders/{{orderId}}/reject",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}", "reject"]
+        }
+      }
+    },
+    {
+      "name": "Staff: Mark order ready",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{gatewayUrl}}/api/v1/staff/orders/{{orderId}}/ready",
+          "host": ["{{gatewayUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}", "ready"]
         }
       }
     }

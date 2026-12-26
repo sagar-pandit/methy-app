@@ -26,6 +26,11 @@ public static class CheckoutRules
             return CheckoutResult.Refused("restaurant-closed");
         }
 
+        if (!DeliversTo(restaurant, request.Delivery.City))
+        {
+            return CheckoutResult.Refused("delivery-city-mismatch") with { City = restaurant.City };
+        }
+
         var unavailable = request.Items
             .Select(item => menu[item.ItemId])
             .Where(copy => !copy.IsActive || !copy.IsAvailable)
@@ -43,4 +48,8 @@ public static class CheckoutRules
             .ToList();
         return changed.Count > 0 ? CheckoutResult.Refused("price-changed", changed) : null;
     }
+
+    private static bool DeliversTo(CopiedRestaurant restaurant, string city) =>
+        restaurant.CityAliases.Append(restaurant.City)
+            .Contains(city.Trim(), StringComparer.OrdinalIgnoreCase);
 }

@@ -19,6 +19,10 @@
     <p>
       @if (reason === 'PaymentDeclined') {
         No money was taken. Your items are back in your basket, unless you had started a new one.
+      } @else if (reason === 'PaymentCaptureFailed') {
+        No money was taken. Your items are back in your basket, unless you had started a new one.
+        Any money held for this order
+        {{ details.paymentReleased ? 'has been released' : 'is being released' }}.
       } @else if (details.paymentReleased) {
         Any money held for this order has been released.
       } @else {

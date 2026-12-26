@@ -12,6 +12,8 @@ public class CatalogRouteTests(GatewayFactory factory)
     [Theory]
     [InlineData(Restaurants + "?page=2&pageSize=5")]
     [InlineData(Restaurants + "/10000000-0000-0000-0000-000000000001")]
+    [InlineData("/api/v1/cities")]
+    [InlineData("/api/v2/restaurants?cityId=10000000-0000-0000-0000-000000000001")]
     public async Task Path_and_query_reach_Catalog_unchanged(string path)
     {
         await using var catalog = await FakeService.StartAsync();

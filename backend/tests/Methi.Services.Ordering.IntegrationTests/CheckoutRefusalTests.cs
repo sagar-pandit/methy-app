@@ -113,6 +113,23 @@ public sealed class CheckoutRefusalTests(ContainerStack stack) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Another_delivery_city_is_refused_and_the_restaurants_city_is_named()
+    {
+        await _client.FillBasketAsync();
+        var request = Shopper.DosaTwice();
+        var elsewhere = request with { Delivery = request.Delivery with { City = "Mumbai" } };
+
+        using var response = await _client.CheckOutAsync(elsewhere);
+
+        await AssertRefusedAsync(response, "delivery-city-mismatch");
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Cancel));
+        Assert.Equal("Pune", problem.RootElement.GetProperty("city").GetString());
+        Assert.Equal(1, await _app.QueryAsync(database => database.Baskets.CountAsync()));
+        Assert.Equal(0, await _app.QueryAsync(database => database.Orders.CountAsync()));
+        Assert.Empty(await _app.QueuedAsync<AuthorisePayment>());
+    }
+
+    [Fact]
     public async Task The_same_key_and_request_give_the_same_order()
     {
         await _client.FillBasketAsync();

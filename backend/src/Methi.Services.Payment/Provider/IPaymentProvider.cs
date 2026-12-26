@@ -11,5 +11,8 @@ public interface IPaymentProvider
     /// <summary>What the provider knows about a key, or null if it has never acted on it.</summary>
     Task<ProviderStatus?> FindAsync(Guid key, CancellationToken cancellationToken);
 
+    /// <summary>Takes held money. The reference says how the mock behaves.</summary>
+    Task<ProviderStatus> CaptureAsync(Guid key, string token, CancellationToken cancellationToken);
+
     Task VoidAsync(Guid key, CancellationToken cancellationToken);
 }

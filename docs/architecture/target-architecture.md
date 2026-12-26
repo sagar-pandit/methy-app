@@ -1,7 +1,9 @@
 # Methi Target Architecture
 
 **Status**: Approved 2026-12-22. **Target design, partly built.** Build steps 1 and 2 are built:
-browsing restaurants, and signing in. The other services exist but have no business endpoints.
+browsing restaurants, and signing in. Of step 3, placing and paying for an order, and the restaurant's
+answer, capture and kitchen (without the reminder, "cannot complete" and refunds) are built. Delivery
+and Notification have no business endpoints yet.
 
 Decisions are recorded in the ADRs listed at the end.
 
@@ -51,7 +53,7 @@ Not drawn: each service has its own database, and Keycloak has one too.
 | Service      | Owns                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------- |
 | Gateway/BFF  | Routing, login session, CSRF protection, rate limits, serving the Angular app. No business logic. |
-| Catalog      | Restaurants, menus, prices, opening hours, restaurant staff                                       |
+| Catalog      | Cities, restaurants, menus, prices, opening hours, restaurant staff                               |
 | Ordering     | Cart, checkout, saved addresses and contact details, order state, saga, deadlines                 |
 | Kitchen      | A module inside Ordering: restaurant acceptance, preparation, ready status                        |
 | Payment      | Authorise, capture, void, refund, reconciliation                                                  |
@@ -75,6 +77,7 @@ Data copied between services:
 | ------------------------------------ | -------- | ---------------------- |
 | Menu items and prices                | Catalog  | Ordering               |
 | Restaurant opening hours and address | Catalog  | Ordering               |
+| City name and alternative names      | Catalog  | Ordering               |
 | Restaurant staff                     | Catalog  | Ordering, Notification |
 | Customer email                       | Ordering | Notification           |
 | Pickup and drop-off addresses        | Ordering | Delivery               |

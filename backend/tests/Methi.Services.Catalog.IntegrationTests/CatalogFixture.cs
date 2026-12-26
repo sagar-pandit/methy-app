@@ -40,6 +40,10 @@ public sealed class CatalogFixture : IAsyncLifetime
 
     public IServiceProvider Services => _catalog.Services;
 
+    /// <summary>A database of its own on the same server, for a test that changes the schema.</summary>
+    public string ConnectionStringTo(string database) =>
+        new SqlConnectionStringBuilder(_connectionString) { InitialCatalog = database }.ConnectionString;
+
     public async ValueTask InitializeAsync()
     {
         await Task.WhenAll(_database.StartAsync(), _broker.StartAsync());
@@ -68,6 +72,7 @@ public sealed class CatalogFixture : IAsyncLifetime
         const string query = """
             SELECT (SELECT COUNT(*) FROM Restaurants) + (SELECT COUNT(*) FROM OpeningPeriods)
                 + (SELECT COUNT(*) FROM MenuSections) + (SELECT COUNT(*) FROM MenuItems)
+                + (SELECT COUNT(*) FROM Cities) + (SELECT COUNT(*) FROM CityNames)
             """;
         await using var connection = new SqlConnection(_connectionString);
         await connection.OpenAsync();

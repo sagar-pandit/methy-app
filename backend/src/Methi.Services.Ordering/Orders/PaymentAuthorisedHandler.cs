@@ -19,7 +19,8 @@ public class PaymentAuthorisedHandler(
             return HandleResult.Done;
         }
 
-        if (order.PaymentHeld(clock.GetUtcNow() + options.Value.RestaurantTimeLimit))
+        var now = clock.GetUtcNow();
+        if (order.PaymentHeld(now, now + options.Value.RestaurantTimeLimit))
         {
             database.AddToOutbox(new OrderAwaitingRestaurant(order.Id, order.RestaurantId));
             OrderMetrics.Count(order.Status);

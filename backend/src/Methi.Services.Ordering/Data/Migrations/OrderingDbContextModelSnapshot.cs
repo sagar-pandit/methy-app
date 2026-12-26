@@ -242,6 +242,10 @@ namespace Methi.Services.Ordering.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.PrimitiveCollection<string>("CityAliases")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
@@ -268,6 +272,9 @@ namespace Methi.Services.Ordering.Data.Migrations
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("AcceptedAt")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("AddressLine")
                         .IsRequired()
@@ -310,6 +317,12 @@ namespace Methi.Services.Ordering.Data.Migrations
                     b.Property<DateTimeOffset>("PlacedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<DateTimeOffset?>("ReachedRestaurantAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ReadyAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("RequestHash")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -347,6 +360,8 @@ namespace Methi.Services.Ordering.Data.Migrations
 
                     b.HasIndex("Status", "DeadlineAt");
 
+                    b.HasIndex("RestaurantId", "Status", "ReachedRestaurantAt");
+
                     b.ToTable("Orders", (string)null);
                 });
 
@@ -373,6 +388,26 @@ namespace Methi.Services.Ordering.Data.Migrations
                     b.HasKey("OrderId", "ItemId");
 
                     b.ToTable("OrderLines", (string)null);
+                });
+
+            modelBuilder.Entity("Methi.Services.Ordering.StaffOrders.StaffCopy", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RestaurantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("StaffCopy", (string)null);
                 });
 
             modelBuilder.Entity("Methi.Services.Ordering.Baskets.BasketLine", b =>

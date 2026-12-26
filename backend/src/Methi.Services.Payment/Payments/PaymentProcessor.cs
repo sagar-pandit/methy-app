@@ -49,7 +49,14 @@ public class PaymentProcessor(
         }
     }
 
-    private sealed record Job(Guid OrderId, decimal Amount, string Token, bool Release, bool AskedBefore, bool Expired);
+    private enum Work
+    {
+        Authorise,
+        Capture,
+        Release,
+    }
+
+    private sealed record Job(Guid OrderId, decimal Amount, string Token, Work Work, bool AskedBefore, bool Expired);
 
     private async Task<List<Guid>> FindDueAsync(int room, CancellationToken cancellationToken)
     {
@@ -76,13 +83,18 @@ public class PaymentProcessor(
             return null;
         }
 
+        var work = WorkFor(payment);
         var job = new Job(
-            orderId, payment.Amount, payment.Token,
-            Release: payment.Status == PaymentStatus.Authorised,
-            AskedBefore: payment.Attempted,
-            Expired: !payment.MayBeCharged(now));
+            orderId, payment.Amount, payment.Token, work,
+            AskedBefore: work == Work.Capture ? payment.CaptureAttempted : payment.Attempted,
+            // The time limit is for holding the money. Held money is taken whenever that is asked.
+            Expired: work == Work.Authorise && !payment.MayBeCharged(now));
         payment.Claim(now + options.Value.Claim);
-        if (!job.Release && !job.Expired)
+        if (work == Work.Capture)
+        {
+            payment.MarkCaptureAttempted();
+        }
+        else if (work == Work.Authorise && !job.Expired)
         {
             payment.MarkAttempted();
         }
@@ -99,11 +111,28 @@ public class PaymentProcessor(
         }
     }
 
+    // Held money is released only if that was asked for, and otherwise taken.
+    private static Work WorkFor(Payment payment)
+    {
+        if (payment.Status != PaymentStatus.Authorised)
+        {
+            return Work.Authorise;
+        }
+
+        return payment.VoidRequested ? Work.Release : Work.Capture;
+    }
+
     private async Task ProcessAsync(Job job, CancellationToken cancellationToken)
     {
-        if (job.Release)
+        if (job.Work == Work.Release)
         {
             await ReleaseAsync(job, cancellationToken);
+            return;
+        }
+
+        if (job.Work == Work.Capture)
+        {
+            await CaptureAsync(job, cancellationToken);
             return;
         }
 
@@ -134,6 +163,40 @@ public class PaymentProcessor(
             },
             cancellationToken);
         logger.LogInformation("Order {OrderId}: the provider says {Answer}", job.OrderId, answer);
+    }
+
+    private async Task CaptureAsync(Job job, CancellationToken cancellationToken)
+    {
+        ProviderStatus answer;
+        try
+        {
+            answer = await AskToCaptureAsync(job, cancellationToken);
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(exception, "No answer to the capture for order {OrderId}", job.OrderId);
+            await SaveAsync(job.OrderId, (_, payment, now) => payment.RetryAt(now + options.Value.RetryAfter), cancellationToken);
+            return;
+        }
+
+        await SaveAsync(
+            job.OrderId,
+            (database, payment, now) => database.ApplyCapture(payment, answer, now),
+            cancellationToken);
+        logger.LogInformation("Order {OrderId}: the provider says {Answer}", job.OrderId, answer);
+    }
+
+    // After an unclear call, what the provider knows decides whether to ask again.
+    private async Task<ProviderStatus> AskToCaptureAsync(Job job, CancellationToken cancellationToken)
+    {
+        if (job.AskedBefore
+            && await CallAsync(token => provider.FindAsync(job.OrderId, token), cancellationToken)
+                is { } known and (ProviderStatus.Captured or ProviderStatus.CaptureRefused))
+        {
+            return known;
+        }
+
+        return await CallAsync(token => provider.CaptureAsync(job.OrderId, job.Token, token), cancellationToken);
     }
 
     // Null means that the provider holds nothing and is not going to be asked to.

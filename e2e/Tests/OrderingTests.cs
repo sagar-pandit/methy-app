@@ -35,7 +35,7 @@ public class OrderingTests : IAsyncLifetime
 
     private record Dish(string Id, string Name, decimal Price);
 
-    private record Kitchen(string Id, Dish First, Dish Second);
+    private record Kitchen(string Id, string City, string Pincode, Dish First, Dish Second);
 
     [Fact]
     public async Task A_basket_can_be_changed_and_is_there_in_another_browser()
@@ -63,7 +63,7 @@ public class OrderingTests : IAsyncLifetime
         var page = await SignInWithAnEmptyBasketAsync();
         var kitchen = await FindOpenKitchenAsync(page);
         await AddAsync(page, kitchen, kitchen.First);
-        await FillCheckoutAsync(page);
+        await FillCheckoutAsync(page, kitchen);
 
         var clock = Stopwatch.StartNew();
         await PressAsync(page, "Place order");
@@ -80,7 +80,7 @@ public class OrderingTests : IAsyncLifetime
         await Expect(newest).ToContainTextAsync("Waiting for restaurant");
         await newest.ClickAsync();
         await Expect(page).ToHaveURLAsync(order);
-        await Expect(page.GetByText("12 Lake Road, Chennai 600002")).ToBeVisibleAsync();
+        await Expect(page.GetByText($"12 Lake Road, {kitchen.City} {kitchen.Pincode}")).ToBeVisibleAsync();
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public class OrderingTests : IAsyncLifetime
         var dish = kitchen.First;
         var admin = await SignInAsync(Admin);
         await AddAsync(page, kitchen, dish);
-        await FillCheckoutAsync(page);
+        await FillCheckoutAsync(page, kitchen);
         try
         {
             var clock = Stopwatch.StartNew();
@@ -124,7 +124,7 @@ public class OrderingTests : IAsyncLifetime
         {
             restaurantId = kitchen.Id,
             items = new[] { new { itemId = dish.Id, quantity = 1, price = dish.Price } },
-            delivery = new { addressLine = "12 Lake Road", city = "Chennai", pincode = "600002", phone = "9876543210" },
+            delivery = new { addressLine = "12 Lake Road", city = kitchen.City, pincode = kitchen.Pincode, phone = "9876543210" },
             paymentToken = "tok_approve",
         };
         var key = Guid.NewGuid().ToString();
@@ -145,7 +145,7 @@ public class OrderingTests : IAsyncLifetime
         var page = await SignInWithAnEmptyBasketAsync();
         var kitchen = await FindOpenKitchenAsync(page);
         await AddAsync(page, kitchen, kitchen.First);
-        await FillCheckoutAsync(page);
+        await FillCheckoutAsync(page, kitchen);
         await page.GetByRole(AriaRole.Radio, new() { Name = "Declines" }).CheckAsync();
 
         await PressAsync(page, "Place order");
@@ -192,10 +192,18 @@ public class OrderingTests : IAsyncLifetime
                 }
 
                 var id = restaurant.GetProperty("id").GetString()!;
-                var dishes = await ReadDishesAsync(page, id);
+                var details = (await page.CallAsync("GET", $"/api/v1/restaurants/{id}")).Body;
+                var dishes = ReadDishes(details);
                 if (dishes.Count >= 2)
                 {
-                    return new Kitchen(id, dishes[0], dishes[1]);
+                    // Delivery is only within the restaurant's own city.
+                    var address = details.GetProperty("address");
+                    return new Kitchen(
+                        id,
+                        address.GetProperty("city").GetString()!,
+                        address.GetProperty("pincode").GetString()!,
+                        dishes[0],
+                        dishes[1]);
                 }
             }
         }
@@ -203,10 +211,8 @@ public class OrderingTests : IAsyncLifetime
         throw new InvalidOperationException("No restaurant with two available dishes is open now.");
     }
 
-    private static async Task<List<Dish>> ReadDishesAsync(IPage page, string restaurantId)
-    {
-        var restaurant = await page.CallAsync("GET", $"/api/v1/restaurants/{restaurantId}");
-        return restaurant.Body.GetProperty("menuSections").EnumerateArray()
+    private static List<Dish> ReadDishes(JsonElement restaurant) =>
+        restaurant.GetProperty("menuSections").EnumerateArray()
             .SelectMany(section => section.GetProperty("items").EnumerateArray())
             .Where(item => item.GetProperty("isAvailable").GetBoolean())
             .Select(item => new Dish(
@@ -214,7 +220,6 @@ public class OrderingTests : IAsyncLifetime
                 item.GetProperty("name").GetString()!,
                 item.GetProperty("price").GetDecimal()))
             .ToList();
-    }
 
     private static async Task AddAsync(IPage page, Kitchen kitchen, Dish dish)
     {
@@ -223,12 +228,12 @@ public class OrderingTests : IAsyncLifetime
         await Expect(page.GetByText("In your basket: 1")).ToBeVisibleAsync();
     }
 
-    private static async Task FillCheckoutAsync(IPage page)
+    private static async Task FillCheckoutAsync(IPage page, Kitchen kitchen)
     {
         await page.GotoAsync($"{Gateway}/checkout");
         await page.GetByLabel("Address").FillAsync("12 Lake Road");
-        await page.GetByLabel("City").FillAsync("Chennai");
-        await page.GetByLabel("PIN code").FillAsync("600002");
+        await page.GetByLabel("City").FillAsync(kitchen.City);
+        await page.GetByLabel("PIN code").FillAsync(kitchen.Pincode);
         await page.GetByLabel("Mobile number").FillAsync("9876543210");
     }
 

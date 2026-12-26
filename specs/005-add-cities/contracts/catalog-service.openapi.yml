@@ -1,0 +1,129 @@
+openapi: '3.0.3'
+info:
+  title: Methi Catalog Service, city additions
+  description: New operations only. Merged into api/catalog-service.openapi.yml and api/gateway.openapi.yml.
+  version: '0.4.0'
+paths:
+  /api/v1/cities:
+    get:
+      summary: List active cities, sorted by name
+      operationId: listCities
+      responses:
+        '200':
+          description: The cities
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/City'
+  /api/v2/restaurants:
+    get:
+      summary: List a city's active restaurants, open ones first, then by name
+      operationId: listCityRestaurants
+      parameters:
+        - {name: cityId, in: query, required: true, schema: {type: string, format: uuid}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, maximum: 10000, default: 1}}
+        - {name: pageSize, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+      responses:
+        '200': {description: The same page shape as v1}
+        '400': {description: Missing or malformed cityId, or invalid paging}
+        '404': {description: No active city has this id}
+  /api/v1/admin/cities:
+    get:
+      summary: List all cities, inactive ones included
+      operationId: listAllCities
+      security: [{bearer: []}]
+      responses:
+        '200':
+          description: The cities
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminCity'
+        '401': {description: Not signed in}
+        '403': {description: Not an administrator}
+    post:
+      summary: Add a city
+      operationId: addCity
+      security: [{bearer: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name: {type: string, minLength: 1, maxLength: 100}
+                alternativeNames:
+                  type: array
+                  maxItems: 5
+                  items: {type: string, minLength: 1, maxLength: 100}
+      responses:
+        '201':
+          description: The new city
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+        '400': {description: Invalid name, or a name repeated in the request}
+        '401': {description: Not signed in}
+        '403': {description: Not an administrator}
+        '409': {description: A name already belongs to a city}
+  /api/v1/admin/cities/{cityId}:
+    patch:
+      summary: Activate or deactivate a city
+      operationId: changeCity
+      security: [{bearer: []}]
+      parameters:
+        - {name: cityId, in: path, required: true, schema: {type: string, format: uuid}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isActive]
+              properties:
+                isActive: {type: boolean}
+      responses:
+        '200':
+          description: The city after the change
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCity'
+        '400': {description: isActive is missing}
+        '401': {description: Not signed in}
+        '403': {description: Not an administrator}
+        '404': {description: No such city}
+        '409': {description: The city still has active restaurants}
+components:
+  securitySchemes:
+    bearer: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    City:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+    AdminCity:
+      type: object
+      required: [id, name, alternativeNames, isActive]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        alternativeNames: {type: array, items: {type: string}}
+        isActive: {type: boolean}

@@ -14,9 +14,12 @@ public class RestaurantConfiguration : IEntityTypeConfiguration<Restaurant>
         builder.Property(restaurant => restaurant.Version).IsConcurrencyToken().HasDefaultValue(1);
         builder.Property(restaurant => restaurant.Cuisine).HasMaxLength(50);
         builder.Property(restaurant => restaurant.AddressLine).HasMaxLength(200);
-        builder.Property(restaurant => restaurant.City).HasMaxLength(100);
         builder.Property(restaurant => restaurant.Pincode).HasMaxLength(6).IsFixedLength().IsUnicode(false);
         builder.HasIndex(restaurant => new { restaurant.IsActive, restaurant.Name });
+        builder.HasIndex(restaurant => new { restaurant.CityId, restaurant.IsActive, restaurant.Name });
+        builder.HasOne(restaurant => restaurant.City).WithMany().HasForeignKey(restaurant => restaurant.CityId)
+            .OnDelete(DeleteBehavior.Restrict);
+        builder.Navigation(restaurant => restaurant.City).AutoInclude();
         builder.HasMany(restaurant => restaurant.OpeningPeriods).WithOne().HasForeignKey(period => period.RestaurantId);
         builder.HasMany(restaurant => restaurant.MenuSections).WithOne().HasForeignKey(section => section.RestaurantId);
     }
