@@ -8,6 +8,16 @@
 
 **Input**: User description: "Restaurant and menu management API, spec 007. Use specs/007-restaurant-menu-management/brief.md as the input." The brief: administrators add and change restaurants; administrators and restaurant staff manage menus, prices and opening hours. Backend and contracts first; screens come later.
 
+## Clarifications
+
+### Session 2026-12-26
+
+- Q: What must a restaurant have before it can be activated? → A: At least one opening period and one dish.
+- Q: May staff change their restaurant's address, as flow 03 allows? → A: No, only administrators; the address's city decides whose orders are accepted.
+- Q: Can staff be linked to a restaurant before it is activated? → A: No. As in spec 006, linking needs an active restaurant, so an administrator enters the first menu.
+- Q: What happens when someone saves over a change made since they last looked? → A: The later save wins for the fields it sends; only changes at the same moment are refused.
+- Q: May the last dish or all opening hours of an active restaurant be removed? → A: Yes. It stays active and shows as empty or closed.
+
 ## User Scenarios & Testing _(mandatory)_
 
 Administrators and restaurant staff use the system's interface directly in this feature, without
@@ -109,9 +119,10 @@ restaurant is added; a list makes daily work practical.
 
 - The same addition is sent twice, also at the same moment: one restaurant, section or dish is created and the other request is told it exists
 - Two people change the same dish or restaurant at the same moment: one change is saved and the other person is told to try again
+- Someone saves a change after another person changed the same record: the fields they send are saved, the others keep the other person's values
 - A city is deactivated at the moment a restaurant in it is activated: one of the two is refused
 - An active restaurant is moved to an inactive city: refused
-- The last dish of an active restaurant is removed, or its hours are emptied: allowed; customers see an empty menu or a closed restaurant
+- The last dish of an active restaurant is removed, or its hours are emptied: allowed; it stays active and customers see an empty menu or a closed restaurant
 - Staff of a deactivated restaurant change its menu: allowed, and customers see it once it is active
 - A removed dish is added again under the same name: allowed, as a new dish
 - A removed dish is changed: it is not found
@@ -159,6 +170,7 @@ restaurant is added; a list makes daily work practical.
 
 - **FR-021**: New and changed requests MUST be described in the published contracts before they are built, with version changes
 - **FR-022**: All input MUST be checked, and a refusal MUST say what to correct
+- **FR-024**: A change MUST alter only the fields it sends; of changes to the same record at the same moment, one MUST be saved and the others MUST be told to try again
 - **FR-023**: Each change MUST be recorded with who made it and be measurable
 
 ### Key Entities
@@ -195,5 +207,4 @@ restaurant is added; a list makes daily work practical.
 - **Approved design**: `docs/architecture/target-architecture.md`, flow 03 and ADR-005 apply. If they conflict with this spec, the design wins, except where a clarification below says otherwise.
 - **Prices**: in Indian rupees, above zero, at most 100,000 with two decimals, as today.
 - **Positions**: whole numbers; two entries with the same position are sorted by name.
-- **Adding staff**: as in spec 006, staff are linked to an active restaurant, so an administrator fills in a new restaurant's first menu.
 - **Sample data**: the existing sample restaurants stay and can be managed like any other.
