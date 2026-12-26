@@ -143,6 +143,96 @@
           "path": ["api", "v1", "orders", "{{orderId}}"]
         }
       }
+    },
+    {
+      "name": "List the orders of my restaurant",
+      "request": {
+        "method": "GET",
+        "description": "Needs the access token of restaurant staff.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/staff/orders",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "staff", "orders"]
+        }
+      }
+    },
+    {
+      "name": "Get an order of my restaurant",
+      "request": {
+        "method": "GET",
+        "description": "Needs the access token of restaurant staff.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/staff/orders/{{orderId}}",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}"]
+        }
+      }
+    },
+    {
+      "name": "Accept order",
+      "request": {
+        "method": "POST",
+        "description": "Needs the access token of restaurant staff.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/staff/orders/{{orderId}}/accept",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}", "accept"]
+        }
+      }
+    },
+    {
+      "name": "Reject order",
+      "request": {
+        "method": "POST",
+        "description": "Needs the access token of restaurant staff.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/staff/orders/{{orderId}}/reject",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}", "reject"]
+        }
+      }
+    },
+    {
+      "name": "Mark order ready",
+      "request": {
+        "method": "POST",
+        "description": "Needs the access token of restaurant staff.",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{orderingServiceUrl}}/api/v1/staff/orders/{{orderId}}/ready",
+          "host": ["{{orderingServiceUrl}}"],
+          "path": ["api", "v1", "staff", "orders", "{{orderId}}", "ready"]
+        }
+      }
     }
   ]
 }

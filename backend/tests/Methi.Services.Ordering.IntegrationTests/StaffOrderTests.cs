@@ -256,6 +256,33 @@ public sealed class StaffOrderTests(ContainerStack stack) : IAsyncLifetime
         await WaitForAsync(id, "Preparing");
     }
 
+    [Fact]
+    public async Task An_inactive_restaurant_finishes_the_orders_it_already_has()
+    {
+        var id = await WaitingOrderAsync();
+        await _app.QueryAsync(database => database.Restaurants
+            .Where(restaurant => restaurant.Id == SampleMenu.SpiceRoute)
+            .ExecuteUpdateAsync(set => set.SetProperty(restaurant => restaurant.IsActive, false), Cancel));
+
+        Assert.Equal("Capturing", await AnswerAsync(id, "accept"));
+    }
+
+    [Fact]
+    public async Task Staff_who_are_added_later_see_the_orders_already_waiting()
+    {
+        var id = await WaitingOrderAsync();
+        await _app.PublishAsync(new StaffChanged("newcomer", SampleMenu.SpiceRoute, 1, true));
+        using var newcomer = Staff("newcomer");
+
+        await ContainerStack.EventuallyAsync(
+            async () =>
+            {
+                using var response = await newcomer.GetAsync($"{Orders}/{id}", Cancel);
+                return response.StatusCode == HttpStatusCode.OK;
+            },
+            "the newcomer sees the order");
+    }
+
     private static StaffCopy Link(string userId, Guid restaurant) =>
         new() { UserId = userId, RestaurantId = restaurant, IsActive = true, Version = 1 };
 
