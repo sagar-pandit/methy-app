@@ -6,8 +6,8 @@ using Microsoft.Extensions.Options;
 namespace Methy.Services.Payment.Payments;
 
 /// <summary>
-/// Does the work that is due, one payment at a time: claim it, call the provider with no transaction
-/// open, then save what came of it.
+/// Does the work that is due. For each payment: claim it, call the provider with no transaction open,
+/// then save what came of it. Payments are worked on side by side, so a slow call holds up only its own.
 /// </summary>
 public class PaymentProcessor(
     IServiceScopeFactory scopes,
@@ -16,22 +16,42 @@ public class PaymentProcessor(
     TimeProvider clock,
     ILogger<PaymentProcessor> logger)
 {
-    private const int BatchSize = 20;
-
-    public async Task ProcessDueAsync(CancellationToken cancellationToken)
+    /// <summary>Claims up to <paramref name="room"/> due payments and starts work on each.</summary>
+    /// <returns>The work that was started. None of it fails: problems are logged.</returns>
+    public async Task<List<Task>> StartDueAsync(int room, CancellationToken cancellationToken)
     {
-        foreach (var orderId in await FindDueAsync(cancellationToken))
+        var started = new List<Task>();
+        foreach (var orderId in await FindDueAsync(room, cancellationToken))
         {
             if (await ClaimAsync(orderId, cancellationToken) is { } job)
             {
-                await ProcessAsync(job, cancellationToken);
+                started.Add(ProcessSafelyAsync(job, cancellationToken));
             }
+        }
+
+        return started;
+    }
+
+    // A payment that could not be saved is taken up again when its claim runs out.
+    private async Task ProcessSafelyAsync(Job job, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await ProcessAsync(job, cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The service is stopping.
+        }
+        catch (Exception exception)
+        {
+            logger.LogWarning(exception, "Could not process the payment for order {OrderId}", job.OrderId);
         }
     }
 
     private sealed record Job(Guid OrderId, decimal Amount, string Token, bool Release, bool AskedBefore, bool Expired);
 
-    private async Task<List<Guid>> FindDueAsync(CancellationToken cancellationToken)
+    private async Task<List<Guid>> FindDueAsync(int room, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<PaymentDbContext>();
@@ -40,7 +60,7 @@ public class PaymentProcessor(
             .Where(payment => payment.NextAttemptAt <= now)
             .OrderBy(payment => payment.NextAttemptAt)
             .Select(payment => payment.OrderId)
-            .Take(BatchSize)
+            .Take(room)
             .ToListAsync(cancellationToken);
     }
 

@@ -88,6 +88,21 @@ public class VoidAndTimeoutTests(ContainerStack stack)
     }
 
     [Fact]
+    public async Task A_call_that_hangs_does_not_hold_up_other_payments()
+    {
+        await using var app = await PaymentApp.StartAsync(stack, services =>
+            services.Configure<PaymentOptions>(options => options.ProviderTimeout = TimeSpan.FromMinutes(5)));
+        var hanging = await AskAsync(app, MockPaymentProvider.NeverAnswers);
+        await ContainerStack.EventuallyAsync(
+            async () => (await app.FindAsync(hanging))?.Attempted == true, "the provider is being asked");
+
+        var other = await AskAsync(app, MockPaymentProvider.Approves);
+
+        await app.WaitForStatusAsync(other, PaymentStatus.Authorised);
+        Assert.Equal(PaymentStatus.Pending, (await app.FindAsync(hanging))!.Status);
+    }
+
+    [Fact]
     public async Task Held_money_is_released_when_asked()
     {
         await using var app = await PaymentApp.StartAsync(stack);
