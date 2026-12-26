@@ -140,7 +140,7 @@ taken, and check the order's state and what was charged.
 **Seeing orders**
 
 - **FR-005**: Staff MUST be able to list and view the orders of their own restaurant that have reached it, and filter them by state; waiting orders MUST come oldest first
-- **FR-006**: Staff MUST see each order's items, quantities, prices, total, state and times, and MUST NOT see the customer's address, phone number or payment details
+- **FR-006**: Staff MUST see each order's items, quantities, prices, total, state, the time placed and, while waiting, the time to answer by, and MUST NOT see the customer's address, phone number or payment details
 - **FR-007**: Staff requests about another restaurant's order MUST be refused without saying whether it exists
 
 **Answering and preparing**

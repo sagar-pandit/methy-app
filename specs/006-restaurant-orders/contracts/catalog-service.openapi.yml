@@ -46,7 +46,7 @@ paths:
         '204': { description: Removed, or already removed }
         '401': { description: Not signed in }
         '403': { description: Not an admin }
-        '404': { description: This person was never staff of this restaurant }
+        '404': { description: 'No record of this person at this restaurant, also after they moved to another' }
 components:
   schemas:
     StaffMember:

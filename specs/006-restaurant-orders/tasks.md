@@ -21,7 +21,7 @@ Blocks every story: messages, queues, staff copy and access, new order fields.
 - [ ] T006 Bind the new routes in `backend/src/Methi.Messaging/Rabbit/Topology.cs` (research.md R8); test in `backend/tests/Methi.Messaging.IntegrationTests/OutboxTests.cs` that each new message can be published
 - [ ] T007 Add `StaffCopy` (data-model.md `StaffCopy.UserId`, `StaffCopy.RestaurantId`, `StaffCopy.IsActive`, `StaffCopy.Version`) in `backend/src/Methi.Services.Ordering/StaffOrders/StaffCopy.cs` with its configuration in `backend/src/Methi.Services.Ordering/Data/`
 - [ ] T008 Add the `StaffChanged` handler in `backend/src/Methi.Services.Ordering/StaffOrders/StaffChangedHandler.cs` and register it in `backend/src/Methi.Services.Ordering/Program.cs`; test older, same and newer versions in `backend/tests/Methi.Services.Ordering.IntegrationTests/StaffCopyTests.cs`
-- [ ] T009 Add data-model.md `Orders.Status`, `Orders.CancellationReason`, `Orders.ReachedRestaurantAt`, `Orders.AcceptedAt`, `Orders.ReadyAt` in `backend/src/Methi.Services.Ordering/Orders/Order.cs` with the transitions of data-model.md and an `Expire` that switches on the state (R6); tests in `backend/tests/Methi.Services.Ordering.Tests/OrderStateTests.cs`
+- [ ] T009 Add data-model.md `Orders.Status`, `Orders.CancellationReason`, `Orders.ReachedRestaurantAt`, `Orders.AcceptedAt`, `Orders.ReadyAt` in `backend/src/Methi.Services.Ordering/Orders/Order.cs` with the transitions of data-model.md and an `Expire` that switches on the state (R6); tests in `backend/tests/Methi.Services.Ordering.Tests/OrderStateTests.cs`; add `CaptureTimeLimit` (5 minutes) to `Orders/OrderingOptions.cs`
 - [ ] T010 Add the EF migration for `StaffCopy` and the order fields and index under `backend/src/Methi.Services.Ordering/Data/Migrations/`, backfilling `ReachedRestaurantAt` (R9); upgrade test in `backend/tests/Methi.Services.Ordering.IntegrationTests/OrderMigrationTests.cs`
 - [ ] T011 Add the `restaurant-staff` policy and the lookup of the caller's restaurant (R2) in `backend/src/Methi.Services.Ordering/StaffOrders/StaffAccess.cs`; add the gateway route `/api/v1/staff/{**rest}` in `backend/src/Methi.Gateway/appsettings.json` with tests in `backend/tests/Methi.Gateway.Tests/OrderingRouteTests.cs`
 
@@ -29,12 +29,12 @@ Blocks every story: messages, queues, staff copy and access, new order fields.
 
 **Independent test**: with a staff link put in place by a `StaffChanged` message, list, accept, and see `Preparing` with one capture.
 
-- [ ] T012 [US1] Tests for the queue and accept, including 403, 404, repeat accept, accept after the deadline and two accepts at once, in `backend/tests/Methi.Services.Ordering.IntegrationTests/StaffOrderTests.cs`
+- [ ] T012 [US1] Tests for the queue and accept, including 403, 404, repeat accept, accept after the deadline and two accepts at once, in `backend/tests/Methi.Services.Ordering.IntegrationTests/StaffOrderTests.cs`; include an inactive restaurant finishing its orders and an order already waiting when staff are added
 - [ ] T013 [US1] Tests for capture and a repeated `CapturePayment` in `backend/tests/Methi.Services.Payment.IntegrationTests/CaptureTests.cs`
 - [ ] T014 [US1] Add the staff list and detail endpoints and views, without address or phone, in `backend/src/Methi.Services.Ordering/StaffOrders/StaffOrderQueries.cs` and `StaffOrderViews.cs`; map them in `backend/src/Methi.Services.Ordering/Program.cs`
-- [ ] T015 [US1] Add accept in `backend/src/Methi.Services.Ordering/StaffOrders/AnswerOrder.cs` with the repeat and race rules of R4, sending `CapturePayment`
+- [ ] T015 [US1] Add accept in `backend/src/Methi.Services.Ordering/StaffOrders/AnswerOrder.cs` with the repeat and race rules of R4, sending `CapturePayment`; log and count each answer (FR-021)
 - [ ] T016 [US1] Add data-model.md `Payments.Status`, `Payments.CaptureRequested`, `Payments.CaptureAttempted`, `Payments.CaptureRefused` in `backend/src/Methi.Services.Payment/Payments/Payment.cs` and `backend/src/Methi.Services.Payment/Data/PaymentConfigurations.cs` with a migration; no release of captured money
-- [ ] T017 [US1] Add `CaptureAsync` and the new `ProviderStatus` values in `backend/src/Methi.Services.Payment/Provider/`, the `CapturePayment` handler in `backend/src/Methi.Services.Payment/Payments/CommandHandlers.cs` and the capture job in `backend/src/Methi.Services.Payment/Payments/PaymentProcessor.cs` (R5)
+- [ ] T017 [US1] Add `CaptureAsync` and the new `ProviderStatus` values in `backend/src/Methi.Services.Payment/Provider/`, the `CapturePayment` handler in `backend/src/Methi.Services.Payment/Payments/CommandHandlers.cs` and the capture job in `backend/src/Methi.Services.Payment/Payments/PaymentProcessor.cs` (R5); release only when `VoidRequested`, never block a capture on `ExpiresAt`, and keep capture answers out of `PaymentOutcomes.Apply`, whose default records a release
 - [ ] T018 [US1] Handle `PaymentCaptured` in `backend/src/Methi.Services.Ordering/Orders/CaptureHandlers.cs`: `Preparing`, publish `OrderConfirmed`, count the metric
 - [ ] T019 [US1] Show `Capturing` and `Preparing` in `frontend/methi-app/src/app/features/orders/order.models.ts`, with tests in `frontend/methi-app/src/app/features/orders/order.page.spec.ts`
 - [ ] T020 [US1] Add the accept path to `backend/tests/Methi.Saga.IntegrationTests/OrderFlowTests.cs`
@@ -44,7 +44,7 @@ Blocks every story: messages, queues, staff copy and access, new order fields.
 **Independent test**: reject, see `Cancelled`, the hold released and the basket untouched.
 
 - [ ] T021 [US2] Tests for reject, its repeat, reject after accept, accept against reject at once, and the release, in `backend/tests/Methi.Services.Ordering.IntegrationTests/StaffOrderTests.cs`
-- [ ] T022 [US2] Add reject in `backend/src/Methi.Services.Ordering/StaffOrders/AnswerOrder.cs`; limit basket restore to the reasons of R7 in `backend/src/Methi.Services.Ordering/Orders/Cancellation.cs`
+- [ ] T022 [US2] Add reject in `backend/src/Methi.Services.Ordering/StaffOrders/AnswerOrder.cs`; limit basket restore to the reasons of R7 in `backend/src/Methi.Services.Ordering/Orders/Cancellation.cs`; log and count each answer (FR-021)
 - [ ] T023 [US2] Add the `RestaurantRejected` words in `frontend/methi-app/src/app/features/orders/order.models.ts` and `order.page.html`, with tests in `order.page.spec.ts`
 
 ## Phase 5: User Story 3, link staff to a restaurant (P2)
@@ -53,7 +53,7 @@ Blocks every story: messages, queues, staff copy and access, new order fields.
 
 - [ ] T024 [US3] Tests for list, add, remove, re-add, 403, 404, 409 and two concurrent adds in `backend/tests/Methi.Services.Catalog.IntegrationTests/StaffAdminTests.cs`, and for republish in `backend/tests/Methi.Services.Catalog.IntegrationTests/RepublishTests.cs`
 - [ ] T025 [US3] Add `Staff` (data-model.md `Staff.UserId`, `Staff.RestaurantId`, `Staff.Name`, `Staff.IsActive`, `Staff.Version`, `Staff.RowVersion`) in `backend/src/Methi.Services.Catalog/Staff/Staff.cs`, `backend/src/Methi.Services.Catalog/Data/StaffConfiguration.cs` and a migration
-- [ ] T026 [US3] Add `backend/src/Methi.Services.Catalog/Administration/ManageStaff.cs`, following `ManageCities.cs`, publishing `StaffChanged`; map it in `Admin.cs`
+- [ ] T026 [US3] Add `backend/src/Methi.Services.Catalog/Administration/ManageStaff.cs`, following `ManageCities.cs`, publishing `StaffChanged`; map it in `Admin.cs`; log and count each link change, without the name (FR-021)
 - [ ] T027 [US3] Send staff links, inactive ones too, from `backend/src/Methi.Services.Catalog/Publishing/MenuSnapshots.cs` and add the count to `backend/src/Methi.Services.Catalog/Administration/Republish.cs`
 - [ ] T028 [US3] Give the sample staff user a fixed id in `infra/docker/keycloak/methi-realm.json` and seed its link in `infra/docker/sql/catalog-sample-data.sql` (R12)
 
@@ -62,7 +62,7 @@ Blocks every story: messages, queues, staff copy and access, new order fields.
 **Independent test**: mark a `Preparing` order ready and see it for staff and customer.
 
 - [ ] T029 [US4] Tests for ready, its repeat and every other state in `backend/tests/Methi.Services.Ordering.IntegrationTests/StaffOrderTests.cs`
-- [ ] T030 [US4] Add mark ready in `backend/src/Methi.Services.Ordering/StaffOrders/AnswerOrder.cs`, publishing `OrderReady`
+- [ ] T030 [US4] Add mark ready in `backend/src/Methi.Services.Ordering/StaffOrders/AnswerOrder.cs`, publishing `OrderReady`; log and count it (FR-021)
 - [ ] T031 [US4] Show `Ready` in `frontend/methi-app/src/app/features/orders/order.models.ts` and stop refreshing a ready order in `frontend/methi-app/src/app/features/orders/order.page.ts`, with tests
 
 ## Phase 7: User Story 5, failed or unanswered capture (P3)
