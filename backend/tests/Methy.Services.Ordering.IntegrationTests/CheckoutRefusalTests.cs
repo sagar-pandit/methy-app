@@ -1,10 +1,14 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Methy.Messaging.Contracts;
+using Methy.Services.Ordering.Data;
 using Methy.Services.Ordering.Orders;
 using Methy.Tests;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Methy.Services.Ordering.IntegrationTests;
 
@@ -12,12 +16,14 @@ public sealed class CheckoutRefusalTests(ContainerStack stack) : IAsyncLifetime
 {
     private OrderingApp _app = null!;
     private HttpClient _client = null!;
+    private readonly BeforeReadingTheBasket _race = new();
 
     private static CancellationToken Cancel => TestContext.Current.CancellationToken;
 
     public async ValueTask InitializeAsync()
     {
-        _app = await OrderingApp.StartAsync(stack);
+        _app = await OrderingApp.StartAsync(stack, services =>
+            services.ConfigureDbContext<OrderingDbContext>(options => options.AddInterceptors(_race)));
         await _app.SaveAsync(SampleMenu.Add);
         _client = _app.CreateClient();
     }
@@ -151,6 +157,23 @@ public sealed class CheckoutRefusalTests(ContainerStack stack) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_copy_that_finds_the_basket_already_ordered_is_given_that_order()
+    {
+        await _client.FillBasketAsync();
+        var key = Guid.NewGuid();
+        HttpResponseMessage? first = null;
+        // The copy sent first looks for its order, finds none, and only then does the other one finish.
+        _race.Meanwhile = async () => first = await _client.CheckOutAsync(Shopper.DosaTwice(), key);
+
+        using var overtaken = await _client.CheckOutAsync(Shopper.DosaTwice(), key);
+
+        using var winner = first!;
+        Assert.Equal(HttpStatusCode.Accepted, overtaken.StatusCode);
+        Assert.Equal(await IdAsync(winner), await IdAsync(overtaken));
+        await AssertOneOrderAsync();
+    }
+
+    [Fact]
     public async Task A_key_cannot_place_a_second_different_order()
     {
         await _client.FillBasketAsync();
@@ -179,5 +202,31 @@ public sealed class CheckoutRefusalTests(ContainerStack stack) : IAsyncLifetime
     {
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         Assert.Equal(code, await response.CodeAsync());
+    }
+
+    /// <summary>Lets something else happen just before the basket is next read.</summary>
+    private sealed class BeforeReadingTheBasket : DbCommandInterceptor
+    {
+        private Func<Task>? _meanwhile;
+
+        public Func<Task> Meanwhile
+        {
+            set => _meanwhile = value;
+        }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command,
+            CommandEventData eventData,
+            InterceptionResult<DbDataReader> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (command.CommandText.Contains("[Baskets]", StringComparison.Ordinal)
+                && Interlocked.Exchange(ref _meanwhile, null) is { } meanwhile)
+            {
+                await meanwhile();
+            }
+
+            return result;
+        }
     }
 }

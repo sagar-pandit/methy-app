@@ -23,6 +23,16 @@ public class Checkout(OrderingDbContext database, TimeProvider clock, IOptions<O
             return placed;
         }
 
+        var result = await PlaceNewAsync(customerId, key, hash, request, cancellationToken);
+        // A copy of this request may have placed the order meanwhile, which also empties the basket.
+        return result.Order is null
+            ? await FindByKeyAsync(customerId, key, hash, cancellationToken) ?? result
+            : result;
+    }
+
+    private async Task<CheckoutResult> PlaceNewAsync(
+        string customerId, Guid key, string hash, CheckoutRequest request, CancellationToken cancellationToken)
+    {
         var basket = await database.Baskets
             .Include(candidate => candidate.Lines)
             .SingleOrDefaultAsync(candidate => candidate.CustomerId == customerId, cancellationToken);
@@ -145,8 +155,7 @@ public class Checkout(OrderingDbContext database, TimeProvider clock, IOptions<O
         catch (DbUpdateException)
         {
             database.ChangeTracker.Clear();
-            return await FindByKeyAsync(order.CustomerId, order.IdempotencyKey, order.RequestHash, cancellationToken)
-                ?? CheckoutResult.Refused("basket-changed");
+            return CheckoutResult.Refused("basket-changed");
         }
     }
 }

@@ -30,7 +30,8 @@ public sealed class OrderingApp : IAsyncDisposable
     public FakeTimeProvider Clock { get; } = new(Now);
     public IServiceProvider Services => _factory.Services;
 
-    public static async Task<OrderingApp> StartAsync(ContainerStack stack)
+    public static async Task<OrderingApp> StartAsync(
+        ContainerStack stack, Action<IServiceCollection>? configure = null)
     {
         var settings = await stack.NewBrokerAsync();
         settings["ConnectionStrings:Default"] = stack.NewDatabase();
@@ -47,6 +48,7 @@ public sealed class OrderingApp : IAsyncDisposable
             {
                 services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, TestTokens.Trust);
                 services.Replace(ServiceDescriptor.Singleton<TimeProvider>(_ => app!.Clock));
+                configure?.Invoke(services);
             });
         });
         app = new OrderingApp(factory);
