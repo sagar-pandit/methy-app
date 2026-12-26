@@ -5,7 +5,7 @@ Needs Docker, the .NET 10 SDK and Node.
 ## Automated
 
 ```bash
-dotnet test --solution backend/Methi.slnx
+dotnet test backend/Methi.slnx
 ```
 
 ```bash
