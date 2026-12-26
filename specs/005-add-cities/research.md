@@ -43,7 +43,8 @@ start at `v1`. Both lists share one query.
 
 **Decision**: trim, then ordinal ignore-case against the copy's city and aliases, in
 `CheckoutRules.Refusal`. Code `delivery-city-mismatch`, status 409 like other refusals. The order
-stores what the customer typed.
+stores what the customer typed. The refusal carries the restaurant's `city`, so the page can name
+it.
 
 ## R6. Finding an inactive city again
 

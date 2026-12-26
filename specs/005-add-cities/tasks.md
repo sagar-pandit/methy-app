@@ -11,7 +11,7 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 
 - [ ] T001 Install the .NET SDK required by `global.json`, start the Docker daemon, and record that `dotnet test backend/Methi.slnx` and `npm test -- --watch=false` in `frontend/methi-app` pass before any change
 - [ ] T002 [P] Add the four operations from `contracts/catalog-service.openapi.yml` to `api/catalog-service.openapi.yml` (version 0.4.0) and `api/gateway.openapi.yml` (version 0.6.0)
-- [ ] T003 Add the `delivery-city-mismatch` code from `contracts/changes.md` to `POST /api/v1/orders` in `api/ordering-service.openapi.yml` (version 0.4.0) and `api/gateway.openapi.yml` (after T002)
+- [ ] T003 Add the `delivery-city-mismatch` code and its `city` field from `contracts/changes.md` to `POST /api/v1/orders` in `api/ordering-service.openapi.yml` (version 0.4.0) and `api/gateway.openapi.yml` (after T002)
 - [ ] T004 [P] Add optional `cityAliases` to `RestaurantChanged` in `api/messaging.asyncapi.yml` (version 0.2.0)
 
 ## Phase 2: Foundational (blocks all stories)
@@ -33,7 +33,7 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 **Independent test**: the city lists together hold every active restaurant exactly once.
 
 - [ ] T012 [P] [US1] Add `tests/Methi.Services.Catalog.IntegrationTests/CityBrowsingTests.cs` for the story's scenarios, paging beyond the end, and missing, malformed, unknown and inactive `cityId`
-- [ ] T013 [P] [US1] Add route tests for anonymous `/api/v1/cities` and `/api/v2/restaurants` in `tests/Methi.Gateway.Tests/CatalogRouteTests.cs`
+- [ ] T013 [P] [US1] Add route tests for anonymous `/api/v1/cities` and `/api/v2/restaurants`, and that the request limit applies to the new list, in `tests/Methi.Gateway.Tests/CatalogRouteTests.cs`
 - [ ] T014 [US1] Add `GET /api/v1/cities` in `Catalog/Cities/ListCities.cs` and map it in `Catalog/Program.cs`
 - [ ] T015 [US1] Add `GET /api/v2/restaurants` in `Catalog/Restaurants/ListRestaurants.cs`, sharing the v1 paging query; 400 and 404 as in the contract
 - [ ] T016 [US1] Add the two public Catalog routes in `backend/src/Methi.Gateway/appsettings.json`
@@ -52,7 +52,7 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 - [ ] T020 [US2] Add optional `CityAliases` to `RestaurantChanged` in `backend/src/Methi.Messaging/Contracts/MenuMessages.cs`, validating up to 5 entries of 1 to 100 characters
 - [ ] T021 [US2] Send the alternative names from `Catalog/Publishing/MenuSnapshots.cs` and cover them in `tests/Methi.Services.Catalog.IntegrationTests/RepublishTests.cs`
 - [ ] T022 [US2] Add `CityAliases` to `Ordering/MenuCopy/CopiedRestaurant.cs` and `RestaurantChangedHandler.cs`, with an EF migration in `Ordering/Data/Migrations/` (`data-model.md` `CopiedRestaurant.CityAliases`)
-- [ ] T023 [US2] Refuse with `delivery-city-mismatch` in `Ordering/Orders/CheckoutRules.cs` (research R5) and give it a title in `Ordering/Orders/PlaceOrder.cs`
+- [ ] T023 [US2] Refuse with `delivery-city-mismatch` in `Ordering/Orders/CheckoutRules.cs` (research R5) returning the restaurant's `city` in the problem through `Ordering/Orders/CheckoutResult.cs` and `PlaceOrder.cs`
 - [ ] T024 [P] [US2] Add the message from `contracts/changes.md` to `frontend/methi-app/src/app/features/checkout/refusal.ts`
 - [ ] T025 [US2] In `e2e/Tests/OrderingTests.cs`, type the chosen restaurant's city and PIN code at checkout instead of "Chennai"
 
@@ -72,7 +72,7 @@ them fail. Paths are from the repository root; `Catalog/`, `Ordering/` and `test
 ## Phase 6: Polish
 
 - [ ] T028 [P] Update the Catalog and Ordering rows and city data in `docs/architecture/target-architecture.md` and `docs/architecture/flows/02-browse-restaurants.md`, and add the new requests to `postman/`
-- [ ] T029 Run `quickstart.md`, including the upgrade from `main`, then the full backend, frontend and E2E tests, Spectral on `api/`, and check coverage stays at 70% or more
+- [ ] T029 Run `quickstart.md`, including the upgrade from `main` and the timing of the city requests (SC-002), then the full backend, frontend and E2E tests, Spectral on `api/`, and check coverage stays at 70% or more
 
 ## Dependencies
 

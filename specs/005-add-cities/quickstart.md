@@ -31,6 +31,11 @@ Then, through the gateway ([contract](./contracts/catalog-service.openapi.yml)):
 | As admin, deactivate Pune | 409 |
 | As admin, add "Surat", then deactivate it | listed, then gone |
 
+## Timing
+
+Request the city list and a city's restaurants 100 times each. At least 95 of each answer within
+1 second (SC-002).
+
 ## Upgrade
 
 Start the stack on `main`, then start this branch on the same volumes. Every restaurant still has

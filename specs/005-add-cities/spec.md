@@ -53,7 +53,7 @@ A customer cannot place an order to be delivered in a different city from the re
 
 1. **Given** a basket from a restaurant in Pune, **When** the customer checks out with a delivery address in Mumbai, **Then** checkout is rejected with that reason, no order is created, no money is held and the basket is unchanged
 2. **Given** the same basket, **When** the delivery city is "pune" with extra spaces around it, **Then** the city is accepted
-3. **Given** the current checkout page, **When** checkout is rejected for the city, **Then** it says delivery must be in the restaurant's city, and the customer can correct the city and place the order
+3. **Given** the current checkout page, **When** checkout is rejected for the city, **Then** it names the city the restaurant delivers in, and the customer can correct the city and place the order
 4. **Given** orders placed before this feature, **When** the customer views them, **Then** they are unchanged
 5. **Given** a basket from a restaurant in Bengaluru, **When** the delivery city is "Bangalore", **Then** the city is accepted and the order keeps what the customer typed
 
@@ -99,7 +99,7 @@ An administrator adds a new city and can turn a city off or on.
 
 **Delivery**
 
-- **FR-006**: Checkout MUST be rejected when the delivery city is neither the restaurant's city name nor one of its alternative names, ignoring letter case and surrounding spaces, with a reason the customer can act on
+- **FR-006**: Checkout MUST be rejected when the delivery city is neither the restaurant's city name nor one of its alternative names, ignoring letter case and surrounding spaces, with a reason that names the city the restaurant delivers in
 - **FR-006a**: The current checkout page MUST show that reason in words, keeping what the customer entered
 - **FR-007**: A rejection for the city MUST leave the basket unchanged and create no order or money hold
 
@@ -145,7 +145,7 @@ An administrator adds a new city and can turn a city off or on.
 ## Assumptions
 
 - **India only**: no country is stored or chosen. All cities use India time, as in 002.
-- **Starting cities**: the 11 cities already in the sample data. Alternative names: Bangalore (Bengaluru), Bombay (Mumbai), Calcutta (Kolkata), Madras (Chennai), Cochin (Kochi), Poona (Pune) and New Delhi (Delhi). They work for existing restaurants without manual steps.
+- **Starting cities**: the 11 cities already in the sample data. Alternative names: Bangalore (Bengaluru), Bombay (Mumbai), Calcutta (Kolkata), Madras (Chennai), Cochin (Kochi), Poona (Pune) and New Delhi (Delhi). They work for existing restaurants without manual steps in the Docker Compose environment.
 - **Same name in two states**: not supported, because states are not stored.
 - **City names**: in English.
 - **Current app**: its checkout page is not redesigned here. Without the new message it would wrongly say the order could not be confirmed.
